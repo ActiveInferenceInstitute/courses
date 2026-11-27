@@ -72,3 +72,25 @@ repository documentation. Generated facts live in
 - **[_generated/README.md](_generated/README.md)** — policy for the generated directory.
 - **[_generated/GATE_METRICS.md](_generated/GATE_METRICS.md)** — counts, pin, exemplar total.
 - **[_generated/ARM_TIMINGS.md](_generated/ARM_TIMINGS.md)** — measured arm wall times and coverage.
+
+## Manuscript
+
+- [Source and render instructions](manuscript/README.md)
+
+## Documentation areas
+
+- [Curriculum structure and contract](curriculum/README.md)
+- [Rendering and verification](operations/README.md)
+
+## Section sources and maintenance guides
+
+- [Curriculum structure and contract guidance](curriculum/AGENTS.md)
+- [Abstract](manuscript/00_abstract.md)
+- [Introduction](manuscript/01_introduction.md)
+- [Methods](manuscript/02_methods.md)
+- [Results and limitations](manuscript/03_results_and_limitations.md)
+- [Discussion](manuscript/04_discussion.md)
+- [References](manuscript/99_references.md)
+- [Manuscript guidance](manuscript/AGENTS.md)
+- [LaTeX preamble](manuscript/preamble.md)
+- [Rendering and verification guidance](operations/AGENTS.md)
