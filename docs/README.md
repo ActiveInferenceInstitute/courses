@@ -68,3 +68,12 @@ match a fresh generation.
 ./run.sh docs      # relative links + generated facts are current
 ./run.sh metrics   # rewrite docs/_generated/ from the current tree
 ```
+
+## Research manuscript
+
+- [Structured Active Inference Curricula and Their Publication Workflow](manuscript/README.md) — paper source and reproducible PDF build.
+
+## Documentation areas
+
+- [Curriculum structure and contract](curriculum/README.md)
+- [Rendering and verification](operations/README.md)
