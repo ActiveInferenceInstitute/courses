@@ -10,8 +10,8 @@
 | Pin file | [`.github/gnn-pin.json`](gnn-pin.json) |
 | Pin schema | `gnn-importer-pin/v1` |
 | Pinned repository | `ActiveInferenceInstitute/Generalized_Notation_Notation` |
-| Pinned release | `v5.1.0` |
-| Pinned revision | `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf` |
+| Pinned release | `v5.2.0` |
+| Pinned revision | `a9ab7fd5e9f7f64bc491de566c2dcf7f92aa5749` |
 
 The job and local arm use the same non-mutating verifier. Select an already
 prepared `COURSES_GNN_PYTHON` and explicit `COURSES_GNN_MODE=source|installed`.
