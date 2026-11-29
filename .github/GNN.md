@@ -10,8 +10,8 @@
 | Pin file | [`.github/gnn-pin.json`](gnn-pin.json) |
 | Pin schema | `gnn-importer-pin/v1` |
 | Pinned repository | `ActiveInferenceInstitute/Generalized_Notation_Notation` |
-| Pinned release | `v5.2.0` |
-| Pinned revision | `4a7cccce6d4d7cb483f00323ec5cdd79300f3464` |
+| Pinned release | `v5.2.1` |
+| Pinned revision | `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` |
 
 The job and local arm use the same non-mutating verifier. Select an already
 prepared `COURSES_GNN_PYTHON` and explicit `COURSES_GNN_MODE=source|installed`.
@@ -43,7 +43,7 @@ changed/missing/extra package files are rejected.
   repository-owned model elsewhere does not change the job's scope.
 - It does not render framework code or execute models. Parse and type-check
   results do not depend on a renderer being installed.
-- Source mode verifies parsing, syntax and types. The v5.2.0 local installed
+- Source mode verifies parsing, syntax and types. The v5.2.1 local installed
   control verifies the same models with genuine VCS origin. Its receipt
   identifies that installation. Scientific execution and a separate foreign
   VCS installation are outside the current checks.
@@ -57,11 +57,11 @@ changed/missing/extra package files are rejected.
 The workflow does **not** use the shared composite action
 `ActiveInferenceInstitute/.github/.github/actions/setup-python-uv@7159e67315330aac8e414aebae0ad1e999a41448`.
 The GNN job selects the exact source artifact and provisions dependencies outside
-the gate. It downloads the reviewed [bootstrap](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/3af3c273f36c568a687d4bd5cd146ae1cbe71ea8/gnn_bootstrap.py) and
-[complete v5.2.0 source manifest](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/3af3c273f36c568a687d4bd5cd146ae1cbe71ea8/v5.2.0-source-manifest.json). The verifier checks
+the gate. It downloads the reviewed [bootstrap](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/b0e32a9d20bf1bb973c70a1cdc30beb88fd758d7/gnn_bootstrap.py) and
+[complete v5.2.1 source manifest](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/b0e32a9d20bf1bb973c70a1cdc30beb88fd758d7/v5.2.1-source-manifest.json). The verifier checks
 bootstrap `e04e9114…` and the 1,254-file
-manifest `74fe9edc…` before importing the pinned
-revision `4a7cccce6d4d7cb483f00323ec5cdd79300f3464`.
+manifest `bbe4899b…` before importing the pinned
+revision `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca`.
 The hosted lane selects source mode. The local installed-origin lane uses
 `COURSES_GNN_INSTALLED_PYTHON` to select a genuine VCS installation.
 
