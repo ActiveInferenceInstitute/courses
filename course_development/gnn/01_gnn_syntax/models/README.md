@@ -50,21 +50,11 @@ the source repository.
 
 ## Running the exemplars
 
-Use a GNN checkout at the [pinned revision](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf). From the GNN checkout root, install the pinned dependencies and set `MODELS` to the absolute path of the courses model directory.
-
-```bash
-uv sync --frozen --python 3.14
-MODELS=/absolute/path/to/courses/course_development/gnn/01_gnn_syntax/models
-uv run --frozen --no-sync python src/gnn/main.py --target-dir "$MODELS" --only-steps "3,5,11,12"
-```
-
-Step 3 parses the specs, Step 5 type-checks them, Step 11 renders framework
-code, and Step 12 executes what the local toolchain supports. Render and execute
-results depend on the frameworks installed in the GNN environment; parse and
-type-check results do not require any renderer.
-
-The repository's `gnn conformance (pinned)` CI job runs steps 3 and 5 over this
-folder with the revision in [`.github/gnn-pin.json`](../../../../.github/gnn-pin.json).
+Follow the [lab commands](../lab.md#part-2-run-the-pipeline) to parse and
+type-check all five exemplars, with an optional PyMDP run for the static
+perception model. The repository's `gnn conformance (pinned)` job uses the
+current runtime in [`.github/gnn-pin.json`](../../../../.github/gnn-pin.json).
+The source-copy provenance above records where the exemplar files originated.
 
 ---
 
