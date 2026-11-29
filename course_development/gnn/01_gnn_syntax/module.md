@@ -271,11 +271,8 @@ to a running simulation:
 | 11 | `render` | Generates framework code (PyMDP, JAX, RxInfer.jl, and others) from the parsed spec. |
 | 12 | `execute` | Runs the rendered scripts and records execution results. |
 
-A minimal run over a folder of specifications:
-
-```bash
-python src/gnn/main.py --target-dir input/gnn_files/basics --only-steps "3,5,11,12"
-```
+A [pinned lab run](./lab.md#part-2-run-the-pipeline) checks the five course
+exemplars and shows how to select one model and backend for execution.
 
 Steps 3 and 5 are pure text processing: they require no simulator. Step 11 and
 step 12 depend on which frameworks the local environment provides, and a
