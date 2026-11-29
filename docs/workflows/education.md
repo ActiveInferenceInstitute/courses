@@ -108,23 +108,24 @@ Schema violations are `EC0xx`; coherence rules are `EC1xx`; adoption rules are `
 
 ## 4. Members
 
-Gate commands are the member's own entry point, quoted from its file. `docs index` is the
-member's documentation hub; `manuscript` is the command that renders its manuscript, or
-`none` when the repository has no manuscript surface.
+The [member registry](../../specs/education/contract.json) owns the roster.
+The table records which public default branches carried an education pointer
+and matching canonical schema on 2026-11-29. The GNN pin is a separate
+conformance record.
 
-| Member | Gate command | Docs index | Manuscript | GNN pin |
-| --- | --- | --- | --- | --- |
-| `courses` | `./run.sh {lint,types,no-mocks,test,test-full,docs,contract,gnn,metrics,all}` (`run.sh:88`) | `docs/README.md`, `docs/documentation-index.md` | [Template PDF build](../manuscript/README.md) (course delivery uses `publish.py`) | `.github/gnn-pin.json` — `v5.1.0`, `75c834b` |
-| `cognitive` | **red**: `./run.sh` execs `code/scripts/gate.py`, which does not exist (`run.sh:4`); CI runs the arms directly (`.github/workflows/quality.yml:37,54-56,62,98-99,170,177`) | `docs/README.md` (no `documentation-index.md`) | `python -m scripts.build_manuscript --no-pdf --output <dir>` (`quality.yml:99`) | `specs/gnn-pin.json` — `v5.0.3`, `commit` |
-| `fundamentals` | `./gate.sh {lint,fast,full,docs,validators,manuscript-check,manuscript,gnn,all}` (`gate.sh:166`) | `docs/README.md` (no `documentation-index.md`) | `./gate.sh manuscript` → `scripts/render_manuscript.py` | `specs/gnn-pin.json` — `v5.0.3`, `commit` |
-| `GEN24` | `./run.sh {lint,test-fast,docs,gnn,test-full,fast,all}` (`run.sh:90`) | `docs/README.md`, `docs/documentation-index.md` | none | `NHIM/gnn-pin.json` — `v5.0.3`, `release` |
-| `gen25` | `./run.sh {lint,links,counts,gnn,check,all,measure}` (`run.sh:136`) | `docs/README.md`, `docs/documentation-index.md` | none | `.github/gnn-pin.json` — `v5.0.3`, `8f293d9` |
-| `Parr_et_al_2022_ActInf_Textbook` | `./run.sh --list` includes hermetic `tests` and explicit-producer `education`; `full` requires `COURSES_ROOT` | `docs/README.md`, `docs/documentation-index.md` | none (`Chapters/` notebooks, `TextbookContent/PlainText`) | `.github/gnn-pin.json` — unchanged `v5.0.3` |
-| `ActiveInferenceImplementations` | `./run.sh {setup,lint,test-fast,test,docs,gnn,notebooks,gate}` (`run.sh:157`) | `docs/README.md`, `docs/documentation-index.md` | none | `specs/gnn-pin.json` — `v5.0.3`, `commit` |
-| `ActiveInferenceCategoryTheory` | `./run.sh {docs,links,metadata,index,gnn,setup,all,measure}` (`run.sh:37`) | `docs/README.md`, `docs/documentation-index.md` | none | `.github/gnn-pin.json` — `v5.0.3`, `8f293d9` |
-| `Symposium` | `./gate.sh {lint,test,test-fast,build,program,site,docs,gnn,list,all}` (`gate.sh:80`) | `docs/README.md`, `docs/documentation-index.md` | none | `.github/gnn-pin.json` — `v5.0.3`, `8f293d9` |
-| `Start` | `uv run start-gate {lint,types,fast,full,docs,numbers,gnn,gnn-exemplar,artifacts,smoke,audit,lock,smoke-macos}` (`scripts/gate.py:65`, `pyproject.toml:73`) | `docs/README.md`, `docs/documentation-index.md` | none | `.github/gnn-pin.json` — `v5.0.3`, `8f293d9` |
-| `Active_Skillference` | `./gates.sh {default,all,record,sync,lint,types,fast,test,artifacts,checks,docs,gnn,render}` (`gates.sh:107`) | `docs/README.md`, `docs/documentation-index.md` | `./gates.sh render` → `scripts/render_manuscript.py` | none — `GNN_ROOT` names a prepared checkout (`gates.sh:89`) |
+| Member | Teaching surface or local gate | Education pointer | GNN pin |
+| --- | --- | --- | --- |
+| `courses` | `./run.sh contract` and the [GNN syntax lab](../../course_development/gnn/01_gnn_syntax/lab.md) | Present | `.github/gnn-pin.json`, v5.2.1 |
+| `cognitive` | Authored glossary and learning roadmap; `./run.sh docs` and `./run.sh gnn` use the current quality runner | Pending | `specs/gnn-pin.json`, v5.2.1 |
+| `fundamentals` | Chapter exercises and weather model; `./gate.sh contract` and `./gate.sh gnn` | Present | `specs/gnn-pin.json`, v5.2.1 |
+| `GEN24` | Existing GEN24 and NHIM source | Held for [archive request #24](https://github.com/ActiveInferenceInstitute/GEN24/issues/24) | `NHIM/gnn-pin.json`, v5.1.0 |
+| `gen25` | Existing course material | Held for [archive request #16](https://github.com/ActiveInferenceInstitute/gen25/issues/16) | `.github/gnn-pin.json`, v5.1.0 |
+| `Parr_et_al_2022_ActInf_Textbook` | Chapter notes and a headless Julia model check; `COURSES_ROOT` selects the producer for `./run.sh education` | Present | `.github/gnn-pin.json`, v5.2.1 |
+| `ActiveInferenceImplementations` | Two RxInfer notebooks; `EDUCATION_ROOT` selects the producer for `./run.sh contract` | Present | `specs/gnn-pin.json`, v5.2.1 |
+| `ActiveInferenceCategoryTheory` | Adventure syllabus and learner perception exercise; `./run.sh gnn` | Present | `.github/gnn-pin.json`, v5.2.1 |
+| `Symposium` | Approved public program; `./gate.sh program` checks the data and builds a temporary site | Pending | `.github/gnn-pin.json`, v5.2.1 |
+| `Start` | Curriculum generator and a local GNN exemplar exercise; `start-gate gnn-exemplar` checks the registered upstream | Pending | `.github/gnn-pin.json`, v5.2.1 |
+| `Active_Skillference` | Validated curriculum graph and learner dashboard; `./gates.sh gnn` checks the discrete agent spec | Pending | `gnn/upstream.json`, v5.2.1 |
 
 Every member carries an `.aii/config.yaml` sidecar. The canonical platform reader
 resolves `docs[]` relative to `.aii/`, whereas `artifacts[].path` is repository-relative.
@@ -197,21 +198,26 @@ The textbook adapter now uses this actual producer and passed its explicit-root
 member controls and real CLI. This does not author missing topics, objectives,
 glossary definitions or prerequisite edges for any other member.
 
-### Migration step per member
+### Work still needed
 
-| Member | Migration step |
-| --- | --- |
-| `courses` | The existing generated core bundle remains. Additional bundles require owner-authored objectives, explicit topics and prerequisite-edge payloads with provenance; directory order is not authority to invent them. |
-| `cognitive` | Fix `run.sh` to exec an existing gate (or delete it and document the CI arms). Emit `specs/education/cognitive.json` from `knowledge_base/`: one unit per knowledge-base page, `glossary_terms` from `knowledge_base/glossary.md` with `term_id` equal to the `[[wikilink]]` target, and `prerequisite_edges` from `knowledge_base/learning_roadmap.md`. |
-| `fundamentals` | Emit `specs/education/fundamentals.json`: one unit per `chapters/chapter_NN`, objectives from the chapter source, terms from `manuscript/98_symbols_glossary.md`. Add `./gate.sh contract` calling the vendored checker. |
-| `GEN24` | Emit `specs/education/gen24.json` for the `GEN-24/` and `NHIM/` units; declare `topic` only where the unit maps to the spine. Normalize `NHIM/gnn-pin.json` to the group's pin spelling in the same change. |
-| `gen25` | Emit `specs/education/gen25.json` for the generated course units; `gen25` has no test arm, so the contract check is its first executable content check. |
-| `Parr_et_al_2022_ActInf_Textbook` | Adopted authored chapter/notebook bundle; real explicit-root consumer passed. Empty glossary remains an author-held limit; hosted qualified-producer delivery remains open. |
-| `ActiveInferenceImplementations` | Emit `specs/education/implementations.json`: one unit per notebook, `objectives` from the notebook's first markdown cell, `prerequisite_edges` from the notebook's stated dependencies. |
-| `ActiveInferenceCategoryTheory` | Emit `specs/education/category-theory.json` from `IntroAdventureSyllabus.md` and `gnn/`; the syllabus is already a learning plan, so its sections become units. |
-| `Symposium` | Emit `specs/education/symposium.json` from the `program` arm's session data; sessions are units, `prerequisite_edges` stay empty unless the program states them. |
-| `Start` | Emit `specs/education/start.json` from `learning/curriculum_creation`; `Start` already generates learning plans, so its plan steps become units and its ordering becomes `prerequisite_edges`. |
-| `Active_Skillference` | **Reference implementation.** Export `build_curriculum()` to `specs/education/skillference.json`: `Skill` → unit (`skill_id` → `unit_id`, `objective` → the first objective, `stratum` → `stratum`), `Skill.prerequisites` → `hard` edges, `Skill.related` → `soft` edges, `prerequisite_edges()` → `prerequisite_edges`. Then run the lead's checker over the export; a disagreement is a real defect in one of the two models. |
+- `courses` owns the generated core bundle. Additional bundles require
+  author-supplied objectives, topics and prerequisite edges with provenance.
+- `cognitive` owns its glossary and roadmap. A bundle can reuse the glossary's
+  term identifiers and the roadmap's explicitly authored learning order.
+- `Active_Skillference` owns the validated curriculum graph. Its authored
+  objectives and required prerequisites support a graph export. Related skills
+  remain advisory unless the curriculum declares an actual requirement.
+- `Symposium` can use its approved program as a source for sessions. An
+  education bundle still needs author-supplied objectives for its units.
+- `Start` needs [a reviewed learner plan](https://github.com/ActiveInferenceInstitute/Start/blob/486e638b47257e78d0516355cb17bb61fc3772dd/learning/curriculum_creation/README.md#education-contract-migration--blocked)
+  with stated objectives and evidence for its learning order.
+- `GEN24` and `gen25` retain their current roster and pin records while the
+  archive requests remain open.
+
+Use the real member checkouts for a group report. The checker reports pending
+or unavailable members, and `--strict` fails when either remains. A member's
+ordinary gate and a focused bundle check can still establish that member's
+own result.
 
 ---
 
