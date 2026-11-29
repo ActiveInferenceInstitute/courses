@@ -10,8 +10,8 @@
 | Pin file | [`.github/gnn-pin.json`](gnn-pin.json) |
 | Pin schema | `gnn-importer-pin/v1` |
 | Pinned repository | `ActiveInferenceInstitute/Generalized_Notation_Notation` |
-| Pinned release | `v5.2.1` |
-| Pinned revision | `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` |
+| Pinned release | `v5.3.0` |
+| Pinned revision | `8db7dab691a9707854f7aa9622b3e2c269383332` |
 
 The job and local arm use the same non-mutating verifier. Select an already
 prepared `COURSES_GNN_PYTHON` and explicit `COURSES_GNN_MODE=source|installed`.
@@ -43,25 +43,23 @@ changed/missing/extra package files are rejected.
   repository-owned model elsewhere does not change the job's scope.
 - It does not render framework code or execute models. Parse and type-check
   results do not depend on a renderer being installed.
-- Source mode verifies parsing, syntax and types. The v5.2.1 local installed
-  control verifies the same models with genuine VCS origin. Its receipt
-  identifies that installation. Scientific execution and a separate foreign
-  VCS installation are outside the current checks.
-- Frozen bootstrap `f638d4c0…` has a disclosed malformed non-GitHub installed-origin
-  URL-normalization limitation. This integration makes no installed-origin/VCS
-  qualification claim; source mode never claims VCS verification. Any replacement
-  bootstrap needs separately qualified producer delivery and consumer adoption.
+- Both modes verify parsing, syntax and types for the same five models.
+  The local installed control also records the genuine VCS origin. Source
+  mode does not verify installed provenance. Scientific execution and foreign
+  VCS environments are outside this qualification.
+- The historical frozen bootstrap `f638d4c0…` had a documented limitation
+  when normalizing malformed non-GitHub installed-origin URLs.
 
 ## Setup actions
 
 The workflow does **not** use the shared composite action
 `ActiveInferenceInstitute/.github/.github/actions/setup-python-uv@7159e67315330aac8e414aebae0ad1e999a41448`.
 The GNN job selects the exact source artifact and provisions dependencies outside
-the gate. It downloads the reviewed [bootstrap](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/b0e32a9d20bf1bb973c70a1cdc30beb88fd758d7/gnn_bootstrap.py) and
-[complete v5.2.1 source manifest](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/b0e32a9d20bf1bb973c70a1cdc30beb88fd758d7/v5.2.1-source-manifest.json). The verifier checks
-bootstrap `e04e9114…` and the 1,254-file
-manifest `bbe4899b…` before importing the pinned
-revision `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca`.
+the gate. It downloads the reviewed [bootstrap](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/854c4d8831c69bcf7be03c62bc3454c9f7be3147/gnn_bootstrap.py) and
+[complete v5.3.0 source manifest](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/854c4d8831c69bcf7be03c62bc3454c9f7be3147/v5.3.0-source-manifest.json). The verifier checks
+bootstrap `e04e9114…` and the 1,256-file
+manifest `d988e582…` before importing the pinned
+revision `8db7dab691a9707854f7aa9622b3e2c269383332`.
 The hosted lane selects source mode. The local installed-origin lane uses
 `COURSES_GNN_INSTALLED_PYTHON` to select a genuine VCS installation.
 
