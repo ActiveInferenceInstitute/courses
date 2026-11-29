@@ -22,9 +22,9 @@ with `./run.sh metrics`; `./run.sh docs` fails if this file is stale.
 | --- | --- |
 | Pin file | `.github/gnn-pin.json` |
 | Schema | `gnn-importer-pin/v1` |
-| Tag | `v5.1.0` |
-| Revision | `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf` |
-| Recorded | 2026-11-16 |
+| Tag | `v5.2.1` |
+| Revision | `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` |
+| Recorded | 2026-11-29 |
 | Exemplars checked | 5 |
 
 The conformance check itself is `software/scripts/verify_gnn_conformance.py`,
