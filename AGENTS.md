@@ -14,7 +14,7 @@ Software commands run from `software/` with [`uv`](https://docs.astral.sh/uv/) o
 
 The gate has one entry point. Each arm is a single command, and
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) calls these same arms
-([`docs/RUN_GUIDE.md`](docs/RUN_GUIDE.md)):
+([gate commands](docs/operations/gate.md)):
 
 ```bash
 ./run.sh lint       # ruff check + ruff format --check (src/ scripts/)
