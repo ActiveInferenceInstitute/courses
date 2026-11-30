@@ -1,0 +1,72 @@
+# Run repository checks
+
+Run `./run.sh <arm>` from the repository root. The
+[CI workflow](../../.github/workflows/ci.yml) calls the same arms.
+---
+
+## Prerequisites
+
+```bash
+# uv (manages Python and the locked environment)
+curl -LsS https://astral.sh/uv/install.sh | sh
+
+# the engine environment (once)
+cd software && uv sync --extra dev
+```
+
+Setup is a separately authorized operation, not a side effect of a gate. Select
+an existing engine interpreter with `COURSES_PYTHON`; the gate preserves that
+selection and does not implicitly synchronize another environment.
+
+`gnn` requires an existing `COURSES_GNN_PYTHON`, explicit `COURSES_GNN_MODE`
+(`source` or `installed`), and independently reviewed `COURSES_GNN_BOOTSTRAP`
+and `COURSES_GNN_MANIFEST`. Source mode additionally requires
+`COURSES_GNN_PACKAGE_ROOT` and import resolution selecting its parent directory.
+No install or environment creation occurs inside the gate; `--install` is removed.
+See [the GNN pointer](../../.github/GNN.md) for guard and provenance boundaries.
+
+---
+
+## Arms
+
+| Arm | What it runs | Proves |
+| --- | --- | --- |
+| `lint` | `uv run ruff check src/ scripts/` then `uv run ruff format --check src/ scripts/` | Style and formatting match the committed configuration. |
+| `types` | `uv run mypy src/` | `src/` type-checks under `disallow_untyped_defs`. |
+| `no-mocks` | `uv run python scripts/verify_no_mocks.py` | No test imports or uses `unittest.mock`, `patch`, `MagicMock`, or a mock library. |
+| `test` *(default)* | `uv run pytest tests/ -m "not requires_internet and not requires_api and not requires_whisper" --cov-report=xml --cov-report=json` | The offline gate: hermetic, no network, no external API, no Whisper. |
+| `test-full` | `uv run pytest tests/` | Every test, including the network/API/Whisper-marked ones. Needs network; see below. |
+| `docs` | `uv run python scripts/check_docs.py` | Every relative link in the documentation surfaces resolves, and `docs/_generated/GATE_METRICS.md` matches a fresh generation. |
+| `contract` | Canonical checker and exporter through the registry in `run.sh` | Explicit roots, contained multi-bundle members, schema/semantic rules, export freshness and one complete JSON value on `--json`; either phase's failure is nonzero. |
+| `gnn` | Selected `COURSES_GNN_PYTHON` and `verify_gnn_conformance.py` | Frozen bootstrap, independent full manifest, explicit origin and real guarded parse/syntax/type verdicts. |
+| `metrics` | `uv run python scripts/generate_gate_metrics.py` | Rewrites `docs/_generated/` from the current tree. Not a check. |
+| `all` | `lint`, `types`, `no-mocks`, `test`, `docs`, `contract` in order | The offline gate in one command. |
+
+Full acceptance includes `test-full`, which needs external services. The
+[qualification record](qualification.md#known-red-arm--test-full)
+contains the historical full-network failure and the scope of later local checks.
+
+---
+
+## CI mapping
+
+| Job key | Display name | Arms |
+| --- | --- | --- |
+| `static` | Static checks (lint, types, no-mocks, docs, contract) | `lint`, `types`, `no-mocks`, `docs`, `contract` |
+| `test` | Tests (Python 3.11 / 3.12) | `test` |
+| `gnn-conformance` | gnn conformance (pinned) | `gnn` |
+
+The Python matrix selects its interpreter explicitly. The GNN job uses a
+separate Python 3.12 runtime, the source commit in the registered pin, and the
+bootstrap and full manifest from the immutable release bundle. The exact URLs
+are in [the workflow](../../.github/workflows/ci.yml). The verifier checks the
+reviewed hashes before it imports the parser. Hosted conformance selects
+`source` mode. [GNN job scope](../../.github/GNN.md)
+---
+
+## Troubleshooting
+
+- **`uv: command not found`** — install uv; the arms assume it is on `PATH`.
+- **WeasyPrint/PDF failures on macOS** — `export DYLD_LIBRARY_PATH="/opt/homebrew/lib:$DYLD_LIBRARY_PATH"` before running the test arms.
+- **GNN admission fails** — check the explicit mode, selected interpreter/import root, frozen bootstrap and full manifest. Do not install implicitly, change the pin, or fall back from failed installed admission to source mode.
+- **`docs` arm reports a stale generated document** — run `./run.sh metrics`; never hand-edit `docs/_generated/`.

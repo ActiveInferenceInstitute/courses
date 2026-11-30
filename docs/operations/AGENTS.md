@@ -1,3 +1,7 @@
 # Rendering and verification guidance
 
-Keep this area grounded in the current source and update the [local guide](README.md) after moving or adding documents. See the [repository documentation](../README.md) for related areas.
+Keep [gate commands](gate.md) aligned with `run.sh` and the configured workflow.
+Put measured and dated evidence in [the qualification record](qualification.md)
+and preserve its original source and runtime scope. Update the
+[operations index](README.md) and [flat index](../documentation-index.md)
+when adding or moving pages.
