@@ -10,15 +10,17 @@ Run `./run.sh <arm>` from the repository root. The
 # uv (manages Python and the locked environment)
 curl -LsS https://astral.sh/uv/install.sh | sh
 
-# the engine environment (once)
-cd software && uv sync --extra dev
+# the locked engine environment (once, from the repository root)
+uv sync --project software --locked --extra dev
 ```
 
-Setup is a separately authorized operation, not a side effect of a gate. Select
-an existing engine interpreter with `COURSES_PYTHON`; the gate preserves that
-selection and does not implicitly synchronize another environment.
+Set `COURSES_PYTHON` to an existing engine interpreter to run it directly.
+Otherwise the gate runs the `software` project through `uv run --no-sync`.
+In that mode, `UV_PYTHON` selects the interpreter when set. Synchronize
+the locked environment as a separate setup step before running the gate.
 
-`gnn` requires an existing `COURSES_GNN_PYTHON`, explicit `COURSES_GNN_MODE`
+The `gnn` arm uses the interpreter selected by `COURSES_GNN_PYTHON` or
+`software/.venv-gnn/bin/python` by default. It requires explicit `COURSES_GNN_MODE`
 (`source` or `installed`), and independently reviewed `COURSES_GNN_BOOTSTRAP`
 and `COURSES_GNN_MANIFEST`. Source mode additionally requires
 `COURSES_GNN_PACKAGE_ROOT` and import resolution selecting its parent directory.
@@ -29,17 +31,20 @@ See [the GNN pointer](../../.github/GNN.md) for guard and provenance boundaries.
 
 ## Arms
 
+The ordinary arms use the selected engine interpreter. The table shows
+the Python commands and scope of each arm.
+
 | Arm | What it runs | Proves |
 | --- | --- | --- |
-| `lint` | `uv run ruff check src/ scripts/` then `uv run ruff format --check src/ scripts/` | Style and formatting match the committed configuration. |
-| `types` | `uv run mypy src/` | `src/` type-checks under `disallow_untyped_defs`. |
-| `no-mocks` | `uv run python scripts/verify_no_mocks.py` | No test imports or uses `unittest.mock`, `patch`, `MagicMock`, or a mock library. |
-| `test` *(default)* | `uv run pytest tests/ -m "not requires_internet and not requires_api and not requires_whisper" --cov-report=xml --cov-report=json` | The offline gate: hermetic, no network, no external API, no Whisper. |
-| `test-full` | `uv run pytest tests/` | Every test, including the network/API/Whisper-marked ones. Needs network; see below. |
-| `docs` | `uv run python scripts/check_docs.py` | Every relative link in the documentation surfaces resolves, and `docs/_generated/GATE_METRICS.md` matches a fresh generation. |
+| `lint` | `python -m ruff check src/ scripts/` then `python -m ruff format --check src/ scripts/` | Style and formatting match the committed configuration. |
+| `types` | `python -m mypy src/` | `src/` type-checks under `disallow_untyped_defs`. |
+| `no-mocks` | `python software/scripts/verify_no_mocks.py` | No test imports or uses `unittest.mock`, `patch`, `MagicMock`, or a mock library. |
+| `test` *(default)* | `python -m pytest tests/ -m "not requires_internet and not requires_api and not requires_whisper" --cov-report=xml --cov-report=json` | The offline gate: hermetic, no network, no external API, no Whisper. |
+| `test-full` | `python -m pytest tests/` | Every test, including the network/API/Whisper-marked ones. Needs network; see below. |
+| `docs` | `python software/scripts/check_docs.py` | Every relative link in the documentation surfaces resolves, and `docs/_generated/GATE_METRICS.md` matches a fresh generation. |
 | `contract` | Canonical checker and exporter through the registry in `run.sh` | Explicit roots, contained multi-bundle members, schema/semantic rules, export freshness and one complete JSON value on `--json`; either phase's failure is nonzero. |
 | `gnn` | Selected `COURSES_GNN_PYTHON` and `verify_gnn_conformance.py` | Frozen bootstrap, independent full manifest, explicit origin and real guarded parse/syntax/type verdicts. |
-| `metrics` | `uv run python scripts/generate_gate_metrics.py` | Rewrites `docs/_generated/` from the current tree. Not a check. |
+| `metrics` | `python software/scripts/generate_gate_metrics.py` | Rewrites `docs/_generated/` from the current tree. Not a check. |
 | `all` | `lint`, `types`, `no-mocks`, `test`, `docs`, `contract` in order | The offline gate in one command. |
 
 Full acceptance includes `test-full`, which needs external services. The
