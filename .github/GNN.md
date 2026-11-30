@@ -10,8 +10,8 @@
 | Pin file | [`.github/gnn-pin.json`](gnn-pin.json) |
 | Pin schema | `gnn-importer-pin/v1` |
 | Pinned repository | `ActiveInferenceInstitute/Generalized_Notation_Notation` |
-| Pinned release | `v5.3.0` |
-| Pinned revision | `8db7dab691a9707854f7aa9622b3e2c269383332` |
+| Pinned release | `v5.4.0` |
+| Pinned revision | `e2bba8ae2bb5c656558a59cfa5927229f3f4e436` |
 
 The job and local arm use the same non-mutating verifier. Select an already
 prepared `COURSES_GNN_PYTHON` and explicit `COURSES_GNN_MODE=source|installed`.
@@ -55,11 +55,11 @@ changed/missing/extra package files are rejected.
 The workflow does **not** use the shared composite action
 `ActiveInferenceInstitute/.github/.github/actions/setup-python-uv@7159e67315330aac8e414aebae0ad1e999a41448`.
 The GNN job selects the exact source artifact and provisions dependencies outside
-the gate. It downloads the reviewed [bootstrap](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/854c4d8831c69bcf7be03c62bc3454c9f7be3147/gnn_bootstrap.py) and
-[complete v5.3.0 source manifest](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/854c4d8831c69bcf7be03c62bc3454c9f7be3147/v5.3.0-source-manifest.json). The verifier checks
+the gate. It downloads the reviewed [bootstrap](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e0ea668cb11c2d941675c24f2c91a91368258901/gnn_bootstrap.py) and
+[complete v5.4.0 source manifest](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e0ea668cb11c2d941675c24f2c91a91368258901/v5.4.0-source-manifest.json). The verifier checks
 bootstrap `e04e9114…` and the 1,256-file
-manifest `d988e582…` before importing the pinned
-revision `8db7dab691a9707854f7aa9622b3e2c269383332`.
+manifest `aa843ab9…` before importing the pinned
+revision `e2bba8ae2bb5c656558a59cfa5927229f3f4e436`.
 The hosted lane selects source mode. The local installed-origin lane uses
 `COURSES_GNN_INSTALLED_PYTHON` to select a genuine VCS installation.
 
