@@ -28,5 +28,6 @@ gate, the CI workflow, and the documentation map.
 ## Related
 
 - [Root operating contract](../AGENTS.md)
-- [Run guide](RUN_GUIDE.md)
+- [Run repository checks](operations/gate.md)
+- [Qualification and measurements](operations/qualification.md)
 - [Documentation index](documentation-index.md)

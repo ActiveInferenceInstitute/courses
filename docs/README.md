@@ -1,6 +1,6 @@
 # docs/ — repository documentation hub
 
-> **Navigation**: [Repository README](../README.md) | [Run guide](RUN_GUIDE.md) | [Documentation index](documentation-index.md) | [Generated facts](_generated/README.md)
+> **Navigation**: [Repository README](../README.md) | [Curriculum](curriculum/README.md) | [Operations](operations/README.md) | [Documentation index](documentation-index.md)
 
 This directory holds the repository-level documentation: how the gate runs, what
 the CI workflow actually checks, and where every long-lived document lives. The
@@ -13,7 +13,7 @@ this hub routes to them rather than copying them.
 
 | Need | Document |
 | --- | --- |
-| Run one gate arm (lint, types, no-mocks, tests, docs, GNN) | [`RUN_GUIDE.md`](RUN_GUIDE.md) |
+| Run one gate arm (lint, types, no-mocks, tests, docs, GNN) | [Run repository checks](operations/gate.md) |
 | Find any long-lived document | [`documentation-index.md`](documentation-index.md) |
 | Source-bound test/module/doc measurements | [`_generated/GATE_METRICS.md`](_generated/GATE_METRICS.md) |
 | Last measured wall time per arm | [`_generated/ARM_TIMINGS.md`](_generated/ARM_TIMINGS.md) |
@@ -22,10 +22,9 @@ this hub routes to them rather than copying them.
 | Engine install, rendering, publishing | [`../software/docs/README.md`](../software/docs/README.md) |
 | Contribution rules and the no-mocks policy | [`../software/docs/CONTRIBUTING.md`](../software/docs/CONTRIBUTING.md) |
 
-The historical full-network arm remains unproved; it is not rerun merely to
-confirm its recorded YouTube failure. The new explicit-source GNN gate passed,
-but installed-origin and hosted artifact delivery remain separate. No fresh
-full-suite or coverage claim is made. See [the run guide](RUN_GUIDE.md).
+The current GNN pin passed local source and installed-origin checks. The
+qualification record identifies their scope and retains the earlier
+full-network failure. [Qualification and measurements](operations/qualification.md)
 
 ---
 
@@ -53,7 +52,7 @@ match a fresh generation.
 
 | Path | Purpose |
 | --- | --- |
-| [`RUN_GUIDE.md`](RUN_GUIDE.md) | The single gate entry point, its arms, and what each arm proves. |
+| [Operations](operations/README.md) | Run checks, render and publish courses, and read the evidence. |
 | [`workflows/education.md`](workflows/education.md) | The education workflow group's contract: unit, prerequisite edge, objective and glossary-term schema, its canonical home, and each member's migration step. |
 | [`documentation-index.md`](documentation-index.md) | Flat index of every long-lived document in the repository. |
 | [`AGENTS.md`](AGENTS.md) | Guidance for agents editing this directory. |
@@ -76,4 +75,3 @@ match a fresh generation.
 ## Documentation areas
 
 - [Curriculum structure and contract](curriculum/README.md)
-- [Rendering and verification](operations/README.md)
