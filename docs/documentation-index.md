@@ -19,7 +19,10 @@ repository documentation. Generated facts live in
 ## Gate and CI
 
 - **[docs/README.md](README.md)** — documentation hub and freshness rules.
-- **[docs/RUN_GUIDE.md](RUN_GUIDE.md)** — the single gate entry point, `./run.sh`, and its arms.
+- **[Operations](operations/README.md)** — publishing, gate arms, and qualification.
+- **[Run repository checks](operations/gate.md)** — `./run.sh` prerequisites, arm selection, CI mapping, and troubleshooting.
+- **[Qualification and measurements](operations/qualification.md)** — measured results, source and runtime boundaries, and generated summaries.
+- **[RUN_GUIDE.md](RUN_GUIDE.md)** — stable entry point for earlier run-guide links.
 - **[docs/documentation-index.md](documentation-index.md)** — this file.
 - **[docs/AGENTS.md](AGENTS.md)** — rules for editing this directory.
 - **[docs/workflows/education.md](workflows/education.md)** — the education group's shared curriculum contract and member migration steps.
@@ -80,7 +83,6 @@ repository documentation. Generated facts live in
 ## Documentation areas
 
 - [Curriculum structure and contract](curriculum/README.md)
-- [Rendering and verification](operations/README.md)
 
 ## Section sources and maintenance guides
 

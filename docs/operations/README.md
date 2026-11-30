@@ -1,7 +1,12 @@
 # Rendering and verification
 
-Course delivery has separate authoring, render and publishing surfaces. Consult the engine guide for local commands and the repository run guide for verification. The generated facts record measured results with their scope.
+Course authors work in [curriculum source](../curriculum/README.md). Use the
+engine's publication guide to render or publish a course, then choose the
+repository check that matches what changed.
 
-- [Repository gate](../RUN_GUIDE.md)
-- [Engine reference](../../software/docs/README.md)
-- [Generated gate facts](../_generated/GATE_METRICS.md)
+- [Render and publish a course](../../software/docs/PIPELINE.md)
+- [Run repository checks](gate.md)
+- [Read the qualification and measurement history](qualification.md)
+- [Consult the generated facts](../_generated/GATE_METRICS.md)
+
+[Documentation hub](../README.md)

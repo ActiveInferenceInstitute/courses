@@ -146,7 +146,7 @@ We maintain `AGENTS.md` files at **every directory level** to provide context-aw
 ## ✅ Gate
 
 One entry point, one arm per check. CI calls these same arms, so a green local
-run and a green CI step cannot diverge ([`docs/RUN_GUIDE.md`](docs/RUN_GUIDE.md)):
+run and a green CI step cannot diverge ([gate commands](docs/operations/gate.md)):
 
 ```bash
 ./run.sh lint      # ruff check + ruff format --check
@@ -205,9 +205,8 @@ We welcome contributions to both the curriculum and the software engine!
 
 The offline gate excludes internet, external-API and Whisper-required tests.
 Use [generated facts](docs/_generated/GATE_METRICS.md) with their source/runtime
-provenance; old counts and coverage do not qualify new source. The
-[run guide](docs/RUN_GUIDE.md) separates focused acceptance, the actual GNN
-source-mode gate, installed-origin limits and the still-unproved full-network arm.
+provenance. The [qualification record](docs/operations/qualification.md)
+records both local GNN origin modes and the historical full-network result.
 
 ```bash
 ./run.sh test      # the offline gate (default arm)
