@@ -26,7 +26,7 @@ Then answer: which two sections separate *declaration* from *value*, and why is 
 
 > **Learning Goal:** Parse and type-check the five course exemplars. Optionally render and run one model with PyMDP.
 
-Use a [GNN v5.3.0 checkout](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/8db7dab691a9707854f7aa9622b3e2c269383332), matching the current [course conformance pin](../../../.github/gnn-pin.json). Run the commands from that checkout. Set `MODELS` to the absolute path of this module's model directory. Keep the generated files in a temporary directory.
+Use a [GNN v5.4.0 checkout](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/e2bba8ae2bb5c656558a59cfa5927229f3f4e436), matching the current [course conformance pin](../../../.github/gnn-pin.json). Run the commands from that checkout. Set `MODELS` to the absolute path of this module's model directory. Keep the generated files in a temporary directory.
 
 ```bash
 uv sync --frozen --python 3.14

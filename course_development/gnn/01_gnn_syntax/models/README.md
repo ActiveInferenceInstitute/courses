@@ -17,11 +17,13 @@ type-check, render, and execute.
 | Release | v5.1.0 |
 | Commit | `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf` |
 | Source folder | `input/gnn_files/` |
-| License | [CC BY-NC-SA 4.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf/LICENSE.md) |
+| License | [Apache-2.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/e2bba8ae2bb5c656558a59cfa5927229f3f4e436/LICENSE) with [NOTICE](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/e2bba8ae2bb5c656558a59cfa5927229f3f4e436/NOTICE), as GNN example models from v5.4.0 (copied at v5.1.0 under CC BY-NC-SA 4.0) |
 
 These copies are verbatim: no edits, no parameter changes. All five are
 byte-identical at the earlier v5.0.3 commit `8f293d9ba810e6eda5c09842d9c7ed9ffa5f92c1`
-and at the v5.1.0 commit above (checked 2026-11-16). Verify a copy with:
+and at the v5.1.0 commit above (checked 2026-11-16). They are also byte-identical at
+GNN v5.4.0 commit `e2bba8ae2bb5c656558a59cfa5927229f3f4e436` (checked 2026-11-30), from which
+GNN example models are licensed under Apache-2.0. Verify a copy with:
 
 ```bash
 # From a GNN checkout at the pinned commit:

@@ -1,5 +1,16 @@
 # Qualification and measurements
 
+## GNN v5.4.0 local checks
+
+The v5.4.0 update (2026-11-30) checked all five sketches in explicit-source mode
+and against a genuine HTTPS Git installation of the pinned release
+(`installed-vcs`, commit `e2bba8a`). Each mode parsed and type-checked five
+sketches. The real-source qualification regressions passed 17 cases; the
+same-version foreign-installation case was skipped because no such installation
+was provisioned, so it is not origin-rejection evidence. GNN publishes its
+example models under Apache-2.0 from v5.4.0; see the
+[model copies](../../course_development/gnn/01_gnn_syntax/models/README.md).
+
 ## GNN v5.3.0 local checks
 
 The v5.3.0 update checked all five sketches in both explicit-source mode and
