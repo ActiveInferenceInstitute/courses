@@ -188,7 +188,8 @@ one of the 14 spiral courses and is not counted in the 464-module total.
 | **Module glob** | `[0-9][0-9]_*` |
 | **Content files** | `module.md`, `questions.md`, `practice_quiz.md`, `lab.md` |
 | **Syllabus** | `README.md` (track overview) |
-| **Source pin** | GNN v5.1.0, commit `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf` |
+| **Exemplar provenance** | GNN v5.1.0, commit `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf` |
+| **Conformance runtime** | [Course GNN pin](../../.github/gnn-pin.json) |
 
 The lesson walks through the Static Perception Model section by section, computes
 its perception update, and runs the GNN pipeline over the shipped exemplars.

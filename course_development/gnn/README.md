@@ -53,22 +53,15 @@ development, including the "triple play" of text, graph, and executable forms.
 
 ## Running the pipeline over the exemplars
 
-Use a GNN checkout at the [pinned revision](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf). From the GNN checkout root, install the pinned dependencies and set `MODELS` to the absolute path of the courses model directory.
+Use the GNN checkout selected by the [course conformance pin](../../.github/gnn-pin.json).
+[Part 2 of the lab](01_gnn_syntax/lab.md#part-2-run-the-pipeline) walks through
+installing that checkout's environment, parsing and type-checking all five
+exemplars, and optionally rendering and running the static perception model
+with PyMDP. It also explains how to verify the execution result.
 
-```bash
-uv sync --frozen --python 3.14
-MODELS=/absolute/path/to/courses/course_development/gnn/01_gnn_syntax/models
-uv run --frozen --no-sync python src/gnn/main.py --target-dir "$MODELS" --only-steps "3,5,11,12"
-```
-
-Steps 3 (parse) and 5 (type check) need no simulator; steps 11 (render) and 12
-(execute) report `unsupported` for frameworks that cannot represent a given
-model, and `skipped` when a toolchain is missing locally.
-
-The repository's `gnn conformance (pinned)` CI job runs the same parser and type
-checker over the five exemplars. It installs the revision recorded in
-[`.github/gnn-pin.json`](../../.github/gnn-pin.json) (GNN `v5.1.0`) and fails if
-an exemplar stops parsing or type-checking.
+The [GNN conformance check](../../.github/GNN.md) verifies parsing, syntax, and
+types for the same five exemplars. The [exemplar provenance](01_gnn_syntax/models/README.md)
+records the GNN release from which the course files were copied.
 
 ---
 

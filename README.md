@@ -7,7 +7,7 @@
 
 > **Minimize surprise. Maximize evidence.**
 
-This repository hosts Active Inference curricula spanning Kindergarten to PhD, a YouTube transcript archive and a GNN syntax track, powered by a modular Python publishing engine. See the [catalogue](software/docs/COURSE_CATALOG.md) and [source-bound measurements](docs/_generated/GATE_METRICS.md) rather than copied counts.
+This repository hosts Active Inference curricula spanning Kindergarten to PhD, a YouTube transcript archive and a [GNN syntax track](course_development/gnn/README.md), powered by a modular Python publishing engine. See the [catalogue](software/docs/COURSE_CATALOG.md) and [source-bound measurements](docs/_generated/GATE_METRICS.md) rather than copied counts.
 
 Maintained by **Dr. Daniel Ari Friedman** ([@docxology](https://github.com/docxology)) at the [Active Inference Institute](https://activeinference.institute).
 
