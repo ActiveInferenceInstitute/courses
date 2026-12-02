@@ -58,7 +58,7 @@ contains the historical full-network failure and the scope of later local checks
 | Job key | Display name | Arms |
 | --- | --- | --- |
 | `static` | Static checks (lint, types, no-mocks, docs, contract) | `lint`, `types`, `no-mocks`, `docs`, `contract` |
-| `test` | Tests (Python 3.11 / 3.12) | `test` |
+| `test` | Tests (Python 3.11 / 3.12 / 3.14) | `test` |
 | `gnn-conformance` | gnn conformance (pinned) | `gnn` |
 
 The Python matrix selects its interpreter explicitly. The GNN job uses a
