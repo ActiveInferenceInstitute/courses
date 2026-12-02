@@ -1,6 +1,6 @@
 # 🧠 Active Inference Institute — Courses
 
-[Course catalogue](software/docs/COURSE_CATALOG.md) · [Module reference](software/docs/MODULES.md)
+[Documentation hub](docs/README.md) · [Research manuscript](docs/manuscript/README.md) · [Course catalogue](software/docs/COURSE_CATALOG.md) · [Module reference](software/docs/MODULES.md)
 [![Formats](https://img.shields.io/badge/output_formats-6-orange)](software/docs/QUICKSTART.md)
 [Measured test facts](docs/_generated/GATE_METRICS.md)
 [![License](https://img.shields.io/badge/license-CC--BY--4.0-lightgrey)](#-license)
@@ -131,7 +131,7 @@ graph TD
 ```
 
 - **[Architecture Guide](software/docs/ARCHITECTURE.md)**: Deep dive into the 5-layer system design.
-- **[CLI Reference](software/docs/CLI_REFERENCE.md)**: Documentation for all 23 CLI scripts.
+- **[CLI Reference](software/docs/CLI_REFERENCE.md)**: Publishing, rendering, and maintenance commands.
 - **[Module API](software/docs/MODULES.md)**: Reference for the Python source modules.
 
 ### 🤖 Agent-Friendly Codebase
