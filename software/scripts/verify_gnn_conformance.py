@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the courses GNN verdicts under the independently qualified v5.4.0 source.
+"""Run the courses GNN verdicts under the independently qualified v5.4.1 source.
 
 Both admission modes require the reviewed bootstrap and independent full
 manifest, supplied as files. Their digests are frozen here, not inferred from
@@ -35,10 +35,10 @@ MODELS_DIR = ROOT / "course_development" / "gnn" / "01_gnn_syntax" / "models"
 PIN_SCHEMA = "gnn-importer-pin/v1"
 EXPECTED_REPOSITORY = "ActiveInferenceInstitute/Generalized_Notation_Notation"
 EXPECTED_EXEMPLARS = 5
-EXPECTED_TAG = "v5.4.0"
-EXPECTED_REVISION = "e2bba8ae2bb5c656558a59cfa5927229f3f4e436"
+EXPECTED_TAG = "v5.4.1"
+EXPECTED_REVISION = "1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91"
 BOOTSTRAP_SHA256 = "e04e9114c860a622f26ee8d323ac44b77c6484f5a29bdc7654fb298a9b58c3b2"
-MANIFEST_SHA256 = "aa843ab98c383d08788c7372bc5fc50131c32d2ba58964154ace656489eee193"
+MANIFEST_SHA256 = "6b6063e2e97df281ea19c7027921f1cead905ce18bd5ba6fc8ef32e3c8276a0f"
 REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -60,7 +60,7 @@ def load_pin() -> dict[str, str]:
     if not isinstance(revision, str) or REVISION_RE.fullmatch(revision) is None:
         raise ConformanceError("GNN pin requires a full lowercase Git revision")
     if revision != EXPECTED_REVISION or pin.get("tag") != EXPECTED_TAG:
-        raise ConformanceError("GNN pin does not match the independently reviewed v5.4.0 manifest")
+        raise ConformanceError("GNN pin does not match the independently reviewed v5.4.1 manifest")
     return pin
 
 
@@ -215,7 +215,7 @@ def main(argv: list[str] | None = None) -> int:
         "--manifest",
         type=Path,
         default=os.getenv("COURSES_GNN_MANIFEST"),
-        help="Independent full v5.4.0 source manifest; never generated from the target",
+        help="Independent full v5.4.1 source manifest; never generated from the target",
     )
     parser.add_argument(
         "--package-root",
