@@ -107,7 +107,7 @@ What works today, and what needs extra setup:
 | YouTube transcript archive | Works from checked-in transcripts; live transcription needs `yt-dlp`/Whisper. |
 | Translation and LLM enrichment | Needs a running Ollama server. |
 | Canvas upload (`canvas_integration`) | Needs Canvas API URL and token; not exercised by CI. |
-| Offline test gate | Runs in CI on Python 3.11 and 3.12. |
+| Offline test gate | Runs in CI on Python 3.11, 3.12, and 3.14. |
 
 ---
 
