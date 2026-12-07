@@ -55,6 +55,13 @@ contains the historical full-network failure and the scope of later local checks
 
 ## CI mapping
 
+**Hosted CI is currently unavailable.** GitHub Actions is turned off for the
+ActiveInferenceInstitute organization, so the workflow does not run and a
+hosted run is not evidence. The evidence for a change is a local `./run.sh all`
+plus `./run.sh gnn` with the qualified source runtime (see
+[`.github/GNN.md`](../../.github/GNN.md)). The workflow stays as the contract for
+when hosted CI returns.
+
 | Job key | Display name | Arms |
 | --- | --- | --- |
 | `static` | Static checks (lint, types, no-mocks, docs, contract) | `lint`, `types`, `no-mocks`, `docs`, `contract` |
