@@ -36,7 +36,7 @@ the Python commands and scope of each arm.
 
 | Arm | What it runs | Proves |
 | --- | --- | --- |
-| `lint` | `python -m ruff check src/ scripts/` then `python -m ruff format --check src/ scripts/` | Style and formatting match the committed configuration. |
+| `lint` | `python -m ruff check src/ scripts/ tests/` then `python -m ruff format --check src/ scripts/ tests/` | Style and formatting match the committed configuration. |
 | `types` | `python -m mypy src/` | `src/` type-checks under `disallow_untyped_defs`. |
 | `no-mocks` | `python software/scripts/verify_no_mocks.py` | No test imports or uses `unittest.mock`, `patch`, `MagicMock`, or a mock library. |
 | `test` *(default)* | `python -m pytest tests/ -m "not requires_internet and not requires_api and not requires_whisper" --cov-report=xml --cov-report=json` | The offline gate: hermetic, no network, no external API, no Whisper. |

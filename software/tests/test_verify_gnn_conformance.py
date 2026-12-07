@@ -31,16 +31,12 @@ from scripts import verify_gnn_conformance as conformance
 SOFTWARE = conformance.ROOT / "software"
 SCRIPT = SOFTWARE / "scripts" / "verify_gnn_conformance.py"
 TMAZE = (
-    conformance.ROOT
-    / "course_development/active_inference/04_computer_science/models/tmaze.gnn.md"
+    conformance.ROOT / "course_development/active_inference/04_computer_science/models/tmaze.gnn.md"
 )
 
 
 def _environment(tmp_path: Path) -> dict[str, str]:
-    env = {
-        key: value for key, value in os.environ.items()
-        if not key.startswith("COURSES_GNN_")
-    }
+    env = {key: value for key, value in os.environ.items() if not key.startswith("COURSES_GNN_")}
     env.update(
         PYTHONPATH=str(SOFTWARE),
         PYTHONNOUSERSITE="1",
@@ -204,10 +200,17 @@ def test_gate_forwards_admission_failure_without_installing(tmp_path: Path) -> N
     env["COURSES_GNN_PYTHON"] = sys.executable
     result = subprocess.run(
         [
-            "bash", str(conformance.ROOT / "run.sh"), "gnn",
-            "--mode", "source", "--bootstrap", str(bootstrap),
-            "--manifest", str(tmp_path / "absent.json"),
-            "--package-root", str(tmp_path / "gnn"),
+            "bash",
+            str(conformance.ROOT / "run.sh"),
+            "gnn",
+            "--mode",
+            "source",
+            "--bootstrap",
+            str(bootstrap),
+            "--manifest",
+            str(tmp_path / "absent.json"),
+            "--package-root",
+            str(tmp_path / "gnn"),
         ],
         env=env,
         cwd=tmp_path,
@@ -238,7 +241,8 @@ def test_real_parser_receipt_is_provisional_until_guard_exit(
             assert receipt["imports_verified"] is False
         result = receipt
         """,
-        source_env, tmp_path,
+        source_env,
+        tmp_path,
     )
     assert result.returncode == 0, (result.stdout, result.stderr)
     receipt = json.loads(result.stdout)
@@ -258,7 +262,8 @@ def test_real_verdicts_remain_inside_the_checked_source_lifetime(
     env = {**source_env, "MODELS": str(valid_models), "GNN_FILE_WORKERS": "4"}
     result = _probe(
         'result = c.verify(**kwargs, models_dir=Path(os.environ["MODELS"]))\n',
-        env, tmp_path,
+        env,
+        tmp_path,
     )
     assert result.returncode == 0, (result.stdout, result.stderr)
     payload = json.loads(result.stdout)
@@ -289,7 +294,8 @@ def test_same_version_package_requires_complete_content(
         with c.qualified_runtime(**kwargs) as receipt:
             result = receipt
         """,
-        source_env, tmp_path,
+        source_env,
+        tmp_path,
     )
     payload = _failure(result, "source-content-mismatch")
     assert payload["gnn_imported"] is False
@@ -311,7 +317,8 @@ def test_target_cannot_supply_its_own_expected_manifest(
         with c.qualified_runtime(**kwargs) as receipt:
             result = receipt
         """,
-        env, tmp_path,
+        env,
+        tmp_path,
     )
     payload = _failure(result, "manifest SHA-256")
     assert payload["gnn_imported"] is False
@@ -331,7 +338,8 @@ def test_explicit_root_cannot_be_replaced_by_same_version_sibling(
         with c.qualified_runtime(**kwargs) as receipt:
             result = receipt
         """,
-        env, tmp_path,
+        env,
+        tmp_path,
     )
     payload = _failure(result, "source-origin-mismatch")
     assert payload["gnn_imported"] is False
@@ -345,7 +353,8 @@ def test_installed_mode_never_falls_back_to_source_artifact(
         with c.qualified_runtime(**kwargs) as receipt:
             result = receipt
         """,
-        {**source_env, "COURSES_GNN_MODE": "installed"}, tmp_path,
+        {**source_env, "COURSES_GNN_MODE": "installed"},
+        tmp_path,
     )
     payload = _failure(result, "source-origin-")
     assert payload["gnn_imported"] is False
@@ -357,7 +366,8 @@ def test_real_invalid_spec_does_not_publish_success(
     (valid_models / "model-0.md").write_text("# Not a GNN specification\n", encoding="utf-8")
     result = _probe(
         'result = c.verify(**kwargs, models_dir=Path(os.environ["MODELS"]))\n',
-        {**source_env, "MODELS": str(valid_models)}, tmp_path,
+        {**source_env, "MODELS": str(valid_models)},
+        tmp_path,
     )
     payload = _failure(result, "GNN")
     assert payload["error_type"] == "ConformanceError"
@@ -375,7 +385,8 @@ def test_real_typechecker_warning_two_is_not_true(
             c._typecheck(Path(os.environ["MODELS"]))
         result = {"result": "verified", "source": receipt}
         """,
-        {**source_env, "MODELS": str(empty)}, tmp_path,
+        {**source_env, "MODELS": str(empty)},
+        tmp_path,
     )
     payload = _failure(result, "GNN type checker did not succeed: 2")
     assert payload["source_status"] == "failed"
@@ -397,7 +408,8 @@ def test_package_change_after_real_verdict_invalidates_guard_exit(
                 stream.write(b"\\nChanged after verdict.\\n")
         result = {"result": "verified", "source": receipt}
         """,
-        {**source_env, "MODELS": str(valid_models)}, tmp_path,
+        {**source_env, "MODELS": str(valid_models)},
+        tmp_path,
     )
     payload = _failure(result, "source-content-mismatch")
     assert payload["source_status"] == "failed"
@@ -416,7 +428,8 @@ def test_previously_qualified_imports_cannot_be_reused(
         with c.qualified_runtime(**kwargs) as receipt:
             result = receipt
         """,
-        source_env, tmp_path,
+        source_env,
+        tmp_path,
     )
     payload = _failure(result, "source-already-imported")
     assert payload["gnn_imported"] is True
@@ -437,7 +450,9 @@ def test_actual_installed_origin_and_content(
     )
     result = _probe(
         'result = c.verify(**kwargs, models_dir=Path(os.environ["MODELS"]))\n',
-        env, tmp_path, python=python,
+        env,
+        tmp_path,
+        python=python,
     )
     assert result.returncode == 0, (result.stdout, result.stderr)
     payload = json.loads(result.stdout)
@@ -470,7 +485,9 @@ def test_actual_same_version_foreign_installed_origin(
         with c.qualified_runtime(**kwargs) as receipt:
             result = receipt
         """,
-        env, tmp_path, python=python,
+        env,
+        tmp_path,
+        python=python,
     )
     payload = _failure(result, "source-origin-mismatch")
     assert payload["gnn_imported"] is False

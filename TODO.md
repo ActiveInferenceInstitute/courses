@@ -127,10 +127,9 @@ Open items from this pass:
   [`docs/RUN_GUIDE.md`](docs/RUN_GUIDE.md#known-red-arm--test-full).
 - [x] Link the repository and engine documentation hubs reciprocally and replace
   copied inventory claims with generated, source-qualified fact references.
-- [ ] `pre-commit` pins ruff `v0.9.0` while the project environment resolves
-  ruff 0.14.x; the two can disagree on formatting. Not changed here. Owner:
-  whoever next touches formatting; blocked on the pin bump itself, which needs a
-  full `ruff format` pass to land with it.
+- [x] `pre-commit` ruff hooks now run from the project environment (`uv run ruff`,
+  the version locked in `software/uv.lock`) instead of `ruff-pre-commit` `v0.9.0`;
+  `software/tests/` formatted with that ruff and the `lint` arm now covers `tests/`.
 
 ### Education-contract pass — 2026-11-12
 

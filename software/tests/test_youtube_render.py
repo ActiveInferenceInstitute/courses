@@ -392,23 +392,36 @@ class TestScaffoldCourseDirectory:
         transcript_dir = tmp_path / "transcription"
         transcripts = transcript_dir / "transcripts"
         transcripts.mkdir(parents=True)
-        (transcripts / "vid001.txt").write_text("An existing authored transcript.", encoding="utf-8")
+        (transcripts / "vid001.txt").write_text(
+            "An existing authored transcript.", encoding="utf-8"
+        )
         youtube_dir = tmp_path / "youtube"
         scaffold_course_directory(
-            "my-course", [{"id": "vid001", "title": "Retained", "playlist_index": 0}],
-            transcript_dir, youtube_dir, {"id": "PLtest", "title": "Existing course", "url": ""},
+            "my-course",
+            [{"id": "vid001", "title": "Retained", "playlist_index": 0}],
+            transcript_dir,
+            youtube_dir,
+            {"id": "PLtest", "title": "Existing course", "url": ""},
         )
         course_dir = youtube_dir / "my-course"
-        before = {p.relative_to(course_dir): p.read_bytes() for p in course_dir.rglob("*") if p.is_file()}
+        before = {
+            p.relative_to(course_dir): p.read_bytes() for p in course_dir.rglob("*") if p.is_file()
+        }
         assert b"An existing authored transcript." in before[Path("01_retained/module.md")]
 
         result = scaffold_course_directory(
-            "my-course", [], transcript_dir, youtube_dir, {"title": "Replacement"},
+            "my-course",
+            [],
+            transcript_dir,
+            youtube_dir,
+            {"title": "Replacement"},
         )
 
         assert result["failed"] == 1
         assert result["created"] == 0
-        assert {p.relative_to(course_dir): p.read_bytes() for p in course_dir.rglob("*") if p.is_file()} == before
+        assert {
+            p.relative_to(course_dir): p.read_bytes() for p in course_dir.rglob("*") if p.is_file()
+        } == before
 
 
 class TestRenderCourseModules:

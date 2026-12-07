@@ -134,12 +134,18 @@ class TestFlattenModule:
         (category / "lesson.md").write_text("generated")
         (module / "lesson.md").write_text("authored root")
         (module / "lecture-content_lesson.md").write_text("authored prefix")
-        before = {path.relative_to(module): path.read_bytes()
-                  for path in module.rglob("*") if path.is_file()}
+        before = {
+            path.relative_to(module): path.read_bytes()
+            for path in module.rglob("*")
+            if path.is_file()
+        }
         with pytest.raises(FileExistsError, match="Ambiguous flattened payload"):
             flatten_module(module)
-        after = {path.relative_to(module): path.read_bytes()
-                 for path in module.rglob("*") if path.is_file()}
+        after = {
+            path.relative_to(module): path.read_bytes()
+            for path in module.rglob("*")
+            if path.is_file()
+        }
         assert after == before
 
     @pytest.mark.parametrize("target_name", ["dashboard.html", "other-category_lesson.md"])
@@ -151,23 +157,33 @@ class TestFlattenModule:
         source.write_text("generated lesson")
         foreign = module / target_name
         foreign.write_text("authored unrelated root payload")
-        (module / ".flatten-receipt.json").write_text(json.dumps({
-            "schema": "courses-publication-flatten/v1",
-            "artifacts": {
-                "lecture-content/lesson.md": {
-                    "path": target_name,
-                    "sha256": hashlib.sha256(foreign.read_bytes()).hexdigest(),
-                },
-            },
-        }))
-        before = {path.relative_to(module): path.read_bytes()
-                  for path in module.rglob("*") if path.is_file()}
+        (module / ".flatten-receipt.json").write_text(
+            json.dumps(
+                {
+                    "schema": "courses-publication-flatten/v1",
+                    "artifacts": {
+                        "lecture-content/lesson.md": {
+                            "path": target_name,
+                            "sha256": hashlib.sha256(foreign.read_bytes()).hexdigest(),
+                        },
+                    },
+                }
+            )
+        )
+        before = {
+            path.relative_to(module): path.read_bytes()
+            for path in module.rglob("*")
+            if path.is_file()
+        }
 
         with pytest.raises(ValueError, match="Invalid flattened publication binding"):
             flatten_module(module)
 
-        assert {path.relative_to(module): path.read_bytes()
-                for path in module.rglob("*") if path.is_file()} == before
+        assert {
+            path.relative_to(module): path.read_bytes()
+            for path in module.rglob("*")
+            if path.is_file()
+        } == before
 
     def test_dry_run_preserves_existing_receipt_and_owned_payload(self, tmp_path):
         """Planning changed bytes must not alter either data or ownership."""
@@ -177,11 +193,17 @@ class TestFlattenModule:
         source.write_text("first generation")
         assert flatten_module(module) == 1
         source.write_text("second generation")
-        before = {path.relative_to(module): path.read_bytes()
-                  for path in module.rglob("*") if path.is_file()}
+        before = {
+            path.relative_to(module): path.read_bytes()
+            for path in module.rglob("*")
+            if path.is_file()
+        }
         assert flatten_module(module, dry_run=True) == 1
-        after = {path.relative_to(module): path.read_bytes()
-                 for path in module.rglob("*") if path.is_file()}
+        after = {
+            path.relative_to(module): path.read_bytes()
+            for path in module.rglob("*")
+            if path.is_file()
+        }
         assert after == before
 
 
@@ -290,7 +312,9 @@ class TestCopySlidesToModules:
         pub = temp_dir / config.PUBLISH_ROOT_NAME
         (pub / "ai-philosophy" / "01_topic").mkdir(parents=True)
         assert copy_slides_to_modules(temp_dir, courses=["ai-philosophy"]) == 1
-        assert (pub / "ai-philosophy" / "01_topic" / "module-1-slides-full.pdf").read_bytes() == b"p"
+        assert (
+            pub / "ai-philosophy" / "01_topic" / "module-1-slides-full.pdf"
+        ).read_bytes() == b"p"
 
     def test_no_match(self, temp_dir):
         slides_dir = temp_dir / _rel_path("ai-philosophy") / "resources" / "slides"

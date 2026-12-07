@@ -47,7 +47,6 @@ class TestProcessModuleToPdf:
 class TestProcessModuleToAudio:
     """Tests for process_module_to_audio function."""
 
-
     def test_process_module_to_audio_nonexistent(self, temp_dir):
         """Test processing non-existent module raises ValueError."""
         with pytest.raises(ValueError, match="does not exist"):
@@ -78,7 +77,6 @@ class TestProcessModuleToText:
 class TestGenerateModuleMedia:
     """Tests for generate_module_media function."""
 
-
     def test_generate_module_media_nonexistent(self, temp_dir):
         """Test generating media for non-existent module raises ValueError."""
         with pytest.raises(ValueError, match="does not exist"):
@@ -98,13 +96,20 @@ class TestProcessModuleByType:
         result = process_module_by_type(str(module), str(module / "output"), formats=["md", "txt"])
         assert result["errors"] == []
         assert result["summary"]["md"] == result["summary"]["txt"] == 4
-        assert (module / "output/lecture-content/01_systems-module.md").read_bytes() == (module / "module.md").read_bytes()
-        assert "Explain a system" in (module / "output/study-guides/01_systems-questions.txt").read_text()
+        assert (module / "output/lecture-content/01_systems-module.md").read_bytes() == (
+            module / "module.md"
+        ).read_bytes()
+        assert (
+            "Explain a system"
+            in (module / "output/study-guides/01_systems-questions.txt").read_text()
+        )
         assert not list((module / "output").rglob("*.mp3"))
 
     def test_missing_source_is_rejected(self, temp_dir):
         with pytest.raises(ValueError, match="does not exist"):
-            process_module_by_type(str(temp_dir / "missing"), str(temp_dir / "output"), formats=["md"])
+            process_module_by_type(
+                str(temp_dir / "missing"), str(temp_dir / "output"), formats=["md"]
+            )
 
     def test_copy_failure_is_retained_with_source_and_destination(self, temp_dir):
         module = temp_dir / "01_systems"
@@ -133,7 +138,9 @@ class TestProcessSyllabus:
         result = process_syllabus(str(syllabus_dir), str(output_dir), formats=["md", "txt"])
 
         assert result["errors"] == []
-        assert (output_dir / "Syllabus.md").read_bytes() == (syllabus_dir / "Syllabus.md").read_bytes()
+        assert (output_dir / "Syllabus.md").read_bytes() == (
+            syllabus_dir / "Syllabus.md"
+        ).read_bytes()
         assert "Course overview" in (output_dir / "Syllabus.txt").read_text()
 
     def test_process_syllabus_nonexistent(self, temp_dir):
@@ -163,12 +170,25 @@ class TestClearAllOutputs:
         for name in ("selected.md", "other.pdf", "README.md", "AGENTS.md", ".keep"):
             (output / name).write_text(name)
         before_inode = output.stat().st_ino
-        result = clear_all_outputs(temp_dir, plans=[{"artifacts": [
-            {"destination": output / name} for name in ("selected.md", "README.md", ".keep")
-        ]}])
+        result = clear_all_outputs(
+            temp_dir,
+            plans=[
+                {
+                    "artifacts": [
+                        {"destination": output / name}
+                        for name in ("selected.md", "README.md", ".keep")
+                    ]
+                }
+            ],
+        )
         assert result["errors"] == []
         assert result["total_files_removed"] == 1
-        assert {path.name for path in output.iterdir()} == {"other.pdf", "README.md", "AGENTS.md", ".keep"}
+        assert {path.name for path in output.iterdir()} == {
+            "other.pdf",
+            "README.md",
+            "AGENTS.md",
+            ".keep",
+        }
         assert output.stat().st_ino == before_inode
 
     def test_escape_rejected_before_any_unlink(self, temp_dir):
@@ -181,16 +201,23 @@ class TestClearAllOutputs:
         alias = root / "escape.md"
         alias.symlink_to(outside)
         with pytest.raises(ValueError):
-            clear_all_outputs(root, plans=[{"artifacts": [
-                {"destination": own}, {"destination": alias},
-            ]}])
+            clear_all_outputs(
+                root,
+                plans=[
+                    {
+                        "artifacts": [
+                            {"destination": own},
+                            {"destination": alias},
+                        ]
+                    }
+                ],
+            )
         assert own.read_text() == "own"
         assert outside.read_text() == "outside"
 
 
 class TestProcessModuleByTypeFormats:
     """Tests for process_module_by_type formats parameter."""
-
 
     def test_formats_txt_only(self, temp_dir):
         """formats=["txt"] only generates TXT, skips others."""
@@ -221,7 +248,6 @@ class TestProcessModuleByTypeFormats:
 
 class TestProcessSyllabusFormats:
     """Tests for process_syllabus formats parameter."""
-
 
     def test_syllabus_formats_txt_only(self, temp_dir):
         """formats=["txt"] only generates TXT."""

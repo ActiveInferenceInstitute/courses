@@ -62,7 +62,6 @@ class TestGenerateAllOutputsCLI:
         )
 
 
-
 class TestGenerateModuleRenderingsCLI:
     """Test CLI for generate_module_renderings.py."""
 
@@ -260,7 +259,6 @@ class TestPublishAllCLI:
         )
         assert result.returncode == 0
         assert "usage:" in result.stdout.lower()
-
 
 
 class TestPublishCourseCLI:
