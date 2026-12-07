@@ -1,5 +1,9 @@
 name: CI
 
+# Hosted GitHub Actions is currently unavailable for the organization, so this
+# workflow does not run. Local evidence: `./run.sh all` and `./run.sh gnn`
+# (see docs/operations/gate.md). The file stays as the contract.
+
 # Every check below is one `./run.sh` arm. The arms are the same commands a
 # contributor runs locally (docs/RUN_GUIDE.md); this workflow adds no second
 # copy of a command, so a green local arm and a green CI step cannot diverge.
@@ -126,11 +130,11 @@ jobs:
             "COURSES_GNN_BOOTSTRAP=$RUNNER_TEMP/courses-gnn-bootstrap.py" \
             "COURSES_GNN_MANIFEST=$RUNNER_TEMP/courses-gnn-manifest.json" >> "$GITHUB_ENV"
 
-      - name: Select the exact v5.4.1 source artifact
+      - name: Select the exact v6.0.0 source artifact
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ActiveInferenceInstitute/Generalized_Notation_Notation
-          ref: 1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91
+          ref: 574a43ed25670d52e1e6c0a8418ab25cb2f47041
           path: .gnn-source
           persist-credentials: false
 
@@ -138,10 +142,10 @@ jobs:
         shell: bash
         run: |
           curl --fail --location --proto '=https' --proto-redir '=https' \
-            'https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/2d8e29898f45cfbea367eb347f7f4a059b439b19/gnn_bootstrap.py' \
+            'https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e9fc507386259a6d04f45ae0e1e5991d0b0cec28/gnn_bootstrap.py' \
             --output "$COURSES_GNN_BOOTSTRAP"
           curl --fail --location --proto '=https' --proto-redir '=https' \
-            'https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/2d8e29898f45cfbea367eb347f7f4a059b439b19/v5.4.1-source-manifest.json' \
+            'https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e9fc507386259a6d04f45ae0e1e5991d0b0cec28/v6.0.0-source-manifest.json' \
             --output "$COURSES_GNN_MANIFEST"
 
       - name: Install uv
@@ -158,6 +162,10 @@ jobs:
           uv pip install --python "$COURSES_GNN_PYTHON" defusedxml psutil pyyaml pytest
 
       - name: Real-source qualification regressions
+        # The test imports `scripts.verify_gnn_conformance`; `-c /dev/null`
+        # drops software/pyproject.toml's `pythonpath = ["."]`, so set it here.
+        env:
+          PYTHONPATH: software
         run: >-
           "$COURSES_GNN_PYTHON" -B -m pytest -c /dev/null --noconftest -q
           software/tests/test_verify_gnn_conformance.py

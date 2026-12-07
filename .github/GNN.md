@@ -10,8 +10,8 @@
 | Pin file | [`.github/gnn-pin.json`](gnn-pin.json) |
 | Pin schema | `gnn-importer-pin/v1` |
 | Pinned repository | `ActiveInferenceInstitute/Generalized_Notation_Notation` |
-| Pinned release | `v5.4.1` |
-| Pinned revision | `1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91` |
+| Pinned release | `v6.0.0` |
+| Pinned revision | `574a43ed25670d52e1e6c0a8418ab25cb2f47041` |
 
 The job and local arm use the same non-mutating verifier. Select an already
 prepared `COURSES_GNN_PYTHON` and explicit `COURSES_GNN_MODE=source|installed`.
@@ -55,11 +55,11 @@ changed/missing/extra package files are rejected.
 The workflow does **not** use the shared composite action
 `ActiveInferenceInstitute/.github/.github/actions/setup-python-uv@7159e67315330aac8e414aebae0ad1e999a41448`.
 The GNN job selects the exact source artifact and provisions dependencies outside
-the gate. It downloads the reviewed [bootstrap](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/2d8e29898f45cfbea367eb347f7f4a059b439b19/gnn_bootstrap.py) and
-[complete v5.4.1 source manifest](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/2d8e29898f45cfbea367eb347f7f4a059b439b19/v5.4.1-source-manifest.json). The verifier checks
-bootstrap `e04e9114…` and the 1,256-file
-manifest `6b6063e2…` before importing the pinned
-revision `1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91`.
+the gate. It downloads the reviewed [bootstrap](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e9fc507386259a6d04f45ae0e1e5991d0b0cec28/gnn_bootstrap.py) and
+[complete v6.0.0 source manifest](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e9fc507386259a6d04f45ae0e1e5991d0b0cec28/v6.0.0-source-manifest.json). The verifier checks
+bootstrap `e04e9114…` and the 1,281-file
+manifest `2913acea…` before importing the pinned
+revision `574a43ed25670d52e1e6c0a8418ab25cb2f47041`.
 The hosted lane selects source mode. The local installed-origin lane uses
 `COURSES_GNN_INSTALLED_PYTHON` to select a genuine VCS installation.
 
