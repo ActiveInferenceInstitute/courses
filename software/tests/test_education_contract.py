@@ -96,10 +96,18 @@ def _document_with(record: str, instance: dict) -> dict:
         ]
     elif record == "edge":
         document["units"] = [
-            {"unit_id": "a", "title": "A", "objectives": [{"objective_id": "o", "statement": "x" * 8}],
-             "prerequisites": []},
-            {"unit_id": "b", "title": "B", "objectives": [{"objective_id": "o", "statement": "y" * 8}],
-             "prerequisites": ["a"]},
+            {
+                "unit_id": "a",
+                "title": "A",
+                "objectives": [{"objective_id": "o", "statement": "x" * 8}],
+                "prerequisites": [],
+            },
+            {
+                "unit_id": "b",
+                "title": "B",
+                "objectives": [{"objective_id": "o", "statement": "y" * 8}],
+                "prerequisites": ["a"],
+            },
         ]
         document["prerequisite_edges"] = [instance]
     else:
@@ -268,7 +276,8 @@ def _adopt(member_dir: Path, *, schema_bytes: bytes, digest: str, bundle: dict |
 def test_member_without_pointer_is_pending(tmp_path: Path) -> None:
     (tmp_path / "member").mkdir()
     state = check_member(
-        tmp_path, MemberSpec("member", "ActiveInferenceInstitute/member"),
+        tmp_path,
+        MemberSpec("member", "ActiveInferenceInstitute/member"),
         canonical_schema=DEFAULT_SCHEMA_PATH,
     )
     assert state.state == PENDING
@@ -283,7 +292,8 @@ def test_member_with_matching_copy_is_adopted(tmp_path: Path, reference: dict) -
         bundle=reference,
     )
     state = check_member(
-        tmp_path, MemberSpec("member", "ActiveInferenceInstitute/member"),
+        tmp_path,
+        MemberSpec("member", "ActiveInferenceInstitute/member"),
         canonical_schema=DEFAULT_SCHEMA_PATH,
     )
     assert state.state == ADOPTED, state.issues
@@ -292,7 +302,9 @@ def test_member_with_matching_copy_is_adopted(tmp_path: Path, reference: dict) -
 
 def test_member_with_stale_schema_copy_diverges(tmp_path: Path, reference: dict) -> None:
     """The drift test: a member that vendored an older schema is reported, not accepted."""
-    stale = DEFAULT_SCHEMA_PATH.read_bytes().replace(b"education-contract/v1", b"education-contract/v0")
+    stale = DEFAULT_SCHEMA_PATH.read_bytes().replace(
+        b"education-contract/v1", b"education-contract/v0"
+    )
     _adopt(
         tmp_path / "member",
         schema_bytes=stale,
@@ -300,7 +312,8 @@ def test_member_with_stale_schema_copy_diverges(tmp_path: Path, reference: dict)
         bundle=reference,
     )
     state = check_member(
-        tmp_path, MemberSpec("member", "ActiveInferenceInstitute/member"),
+        tmp_path,
+        MemberSpec("member", "ActiveInferenceInstitute/member"),
         canonical_schema=DEFAULT_SCHEMA_PATH,
     )
     assert state.state == DIVERGED
@@ -315,7 +328,8 @@ def test_member_with_stale_pointer_digest_diverges(tmp_path: Path, reference: di
         bundle=reference,
     )
     state = check_member(
-        tmp_path, MemberSpec("member", "ActiveInferenceInstitute/member"),
+        tmp_path,
+        MemberSpec("member", "ActiveInferenceInstitute/member"),
         canonical_schema=DEFAULT_SCHEMA_PATH,
     )
     assert state.state == DIVERGED
@@ -332,7 +346,8 @@ def test_member_with_invalid_bundle_diverges(tmp_path: Path, reference: dict) ->
         bundle=broken,
     )
     state = check_member(
-        tmp_path, MemberSpec("member", "ActiveInferenceInstitute/member"),
+        tmp_path,
+        MemberSpec("member", "ActiveInferenceInstitute/member"),
         canonical_schema=DEFAULT_SCHEMA_PATH,
     )
     assert state.state == DIVERGED
@@ -341,7 +356,8 @@ def test_member_with_invalid_bundle_diverges(tmp_path: Path, reference: dict) ->
 
 def test_member_without_checkout_is_unavailable(tmp_path: Path) -> None:
     state = check_member(
-        tmp_path, MemberSpec("absent", "ActiveInferenceInstitute/absent"),
+        tmp_path,
+        MemberSpec("absent", "ActiveInferenceInstitute/absent"),
         canonical_schema=DEFAULT_SCHEMA_PATH,
     )
     assert state.state == "unavailable"
@@ -419,20 +435,31 @@ def test_vendored_copy_helper_round_trips(tmp_path: Path) -> None:
     assert schema_digest(target) == schema_digest()
 
 
-def test_explicit_member_root_uses_actual_isolated_checkout(tmp_path: Path, reference: dict) -> None:
+def test_explicit_member_root_uses_actual_isolated_checkout(
+    tmp_path: Path, reference: dict
+) -> None:
     actual = tmp_path / "unrelated-isolated-lane-name"
-    _adopt(actual, schema_bytes=DEFAULT_SCHEMA_PATH.read_bytes(), digest=schema_digest(), bundle=reference)
+    _adopt(
+        actual,
+        schema_bytes=DEFAULT_SCHEMA_PATH.read_bytes(),
+        digest=schema_digest(),
+        bundle=reference,
+    )
     guessed = tmp_path / "member"
     guessed.mkdir()
     (guessed / "education-contract.json").write_text("not JSON")
     state = check_member(
-        tmp_path, MemberSpec("member", "ActiveInferenceInstitute/member"),
-        canonical_schema=DEFAULT_SCHEMA_PATH, repo_root=actual,
+        tmp_path,
+        MemberSpec("member", "ActiveInferenceInstitute/member"),
+        canonical_schema=DEFAULT_SCHEMA_PATH,
+        repo_root=actual,
     )
     assert state.state == ADOPTED, state.issues
     direct = check_member(
-        None, MemberSpec("member", "ActiveInferenceInstitute/member"),
-        canonical_schema=DEFAULT_SCHEMA_PATH, repo_root=actual,
+        None,
+        MemberSpec("member", "ActiveInferenceInstitute/member"),
+        canonical_schema=DEFAULT_SCHEMA_PATH,
+        repo_root=actual,
     )
     assert direct.state == ADOPTED
     assert direct.bundles == ("specs/education/bundle.json",)
@@ -440,7 +467,9 @@ def test_explicit_member_root_uses_actual_isolated_checkout(tmp_path: Path, refe
 
 
 @pytest.mark.parametrize("field", ["units", "prerequisite_edges", "glossary"])
-def test_malformed_bundle_does_not_abort_valid_peer(tmp_path: Path, reference: dict, field: str) -> None:
+def test_malformed_bundle_does_not_abort_valid_peer(
+    tmp_path: Path, reference: dict, field: str
+) -> None:
     from scripts.check_education_contract import run_bundles
 
     malformed = copy.deepcopy(reference)
@@ -456,14 +485,23 @@ def test_malformed_bundle_does_not_abort_valid_peer(tmp_path: Path, reference: d
     assert report["bundles"][0]["issues"]
 
 
-def test_null_prerequisite_is_schema_failure_not_rule_crash(tmp_path: Path, reference: dict) -> None:
+def test_null_prerequisite_is_schema_failure_not_rule_crash(
+    tmp_path: Path, reference: dict
+) -> None:
     actual = tmp_path / "isolated-member"
     malformed = copy.deepcopy(reference)
     malformed["units"][0]["prerequisites"] = None
-    _adopt(actual, schema_bytes=DEFAULT_SCHEMA_PATH.read_bytes(), digest=schema_digest(), bundle=malformed)
+    _adopt(
+        actual,
+        schema_bytes=DEFAULT_SCHEMA_PATH.read_bytes(),
+        digest=schema_digest(),
+        bundle=malformed,
+    )
     state = check_member(
-        None, MemberSpec("member", "ActiveInferenceInstitute/member"),
-        canonical_schema=DEFAULT_SCHEMA_PATH, repo_root=actual,
+        None,
+        MemberSpec("member", "ActiveInferenceInstitute/member"),
+        canonical_schema=DEFAULT_SCHEMA_PATH,
+        repo_root=actual,
     )
     assert state.state == DIVERGED
     assert state.issues and state.documents == ()
@@ -472,10 +510,18 @@ def test_null_prerequisite_is_schema_failure_not_rule_crash(tmp_path: Path, refe
 @pytest.mark.parametrize("field", ["pointer", "schema_path", "bundle"])
 @pytest.mark.parametrize("escape", ["relative", "absolute", "symlink"])
 def test_member_adoption_paths_are_contained_in_explicit_root(
-    tmp_path: Path, reference: dict, field: str, escape: str,
+    tmp_path: Path,
+    reference: dict,
+    field: str,
+    escape: str,
 ) -> None:
     actual = tmp_path / "isolated"
-    _adopt(actual, schema_bytes=DEFAULT_SCHEMA_PATH.read_bytes(), digest=schema_digest(), bundle=reference)
+    _adopt(
+        actual,
+        schema_bytes=DEFAULT_SCHEMA_PATH.read_bytes(),
+        digest=schema_digest(),
+        bundle=reference,
+    )
     outside = tmp_path / "outside.json"
     outside.write_text(json.dumps(reference))
     if escape == "relative":
@@ -512,7 +558,9 @@ def test_group_rules_see_every_member_bundle(tmp_path: Path, reference: dict) ->
         value["prerequisite_edges"] = []
         value["glossary"] = [copy.deepcopy(reference["glossary"][0])]
         value["glossary"][0].update(
-            term_id=identity, term=f"Concept {identity}", definition=definition,
+            term_id=identity,
+            term=f"Concept {identity}",
+            definition=definition,
         )
         return value
 
@@ -522,22 +570,42 @@ def test_group_rules_see_every_member_bundle(tmp_path: Path, reference: dict) ->
         repository = f"ActiveInferenceInstitute/{identity}"
         root = tmp_path / f"actual-{identity}-lane"
         first = document("shared", repository, f"Definition from {identity}.")
-        _adopt(root, schema_bytes=DEFAULT_SCHEMA_PATH.read_bytes(), digest=schema_digest(), bundle=first)
+        _adopt(
+            root,
+            schema_bytes=DEFAULT_SCHEMA_PATH.read_bytes(),
+            digest=schema_digest(),
+            bundle=first,
+        )
         tail = root / "specs/education/tail.json"
-        tail.write_text(json.dumps(document(
-            f"{identity}-tail", repository, "A distinct concept defined in this member's second bundle.",
-        )))
+        tail.write_text(
+            json.dumps(
+                document(
+                    f"{identity}-tail",
+                    repository,
+                    "A distinct concept defined in this member's second bundle.",
+                )
+            )
+        )
         pointer = load(root / "education-contract.json")
         pointer["bundles"].append("specs/education/tail.json")
         (root / "education-contract.json").write_text(json.dumps(pointer))
         specs.append(MemberSpec(identity, repository))
         paths[identity] = root
     (tmp_path / "contract.md").write_text("Fixture contract document.")
-    registry = Registry(tmp_path / "registry.json", "education-contract/v1", schema_digest(),
-                        "contract.md", tuple(specs))
-    report = check_contract(registry, member_root=tmp_path / "unused-parent",
-                            canonical_schema=DEFAULT_SCHEMA_PATH, repo_root=tmp_path,
-                            member_paths=paths)
+    registry = Registry(
+        tmp_path / "registry.json",
+        "education-contract/v1",
+        schema_digest(),
+        "contract.md",
+        tuple(specs),
+    )
+    report = check_contract(
+        registry,
+        member_root=tmp_path / "unused-parent",
+        canonical_schema=DEFAULT_SCHEMA_PATH,
+        repo_root=tmp_path,
+        member_paths=paths,
+    )
     assert all(len(member.documents) == 2 for member in report.members)
     assert all(member.state == ADOPTED for member in report.members)
     assert {"EC120", "EC121"} <= codes(report.registry_issues)
@@ -547,7 +615,10 @@ def test_group_rules_see_every_member_bundle(tmp_path: Path, reference: dict) ->
 @pytest.mark.parametrize("multi_bundle_owner", ["alpha", "beta"])
 @pytest.mark.parametrize("matching_bundle", [0, 1])
 def test_group_term_drift_checks_every_owner_definition(
-    tmp_path: Path, reference: dict, multi_bundle_owner: str, matching_bundle: int,
+    tmp_path: Path,
+    reference: dict,
+    multi_bundle_owner: str,
+    matching_bundle: int,
 ) -> None:
     """A peer matching either definition must not hide the other bundle's drift."""
     from src.education_contract.registry import Registry
@@ -566,15 +637,20 @@ def test_group_term_drift_checks_every_owner_definition(
             document["provenance"]["repository"] = repository
             document["units"] = [copy.deepcopy(reference["units"][0])]
             document["units"][0].update(
-                unit_id=f"{identity}-{index}", prerequisites=[],
+                unit_id=f"{identity}-{index}",
+                prerequisites=[],
                 glossary_terms=[reference["glossary"][0]["term_id"]],
             )
             document["prerequisite_edges"] = []
             document["glossary"] = [copy.deepcopy(reference["glossary"][0])]
             document["glossary"][0]["definition"] = definition
             if index == 0:
-                _adopt(root, schema_bytes=DEFAULT_SCHEMA_PATH.read_bytes(),
-                       digest=schema_digest(), bundle=document)
+                _adopt(
+                    root,
+                    schema_bytes=DEFAULT_SCHEMA_PATH.read_bytes(),
+                    digest=schema_digest(),
+                    bundle=document,
+                )
             else:
                 (root / "specs/education/tail.json").write_text(json.dumps(document))
                 pointer = load(root / "education-contract.json")
@@ -583,11 +659,20 @@ def test_group_term_drift_checks_every_owner_definition(
         specs.append(MemberSpec(identity, repository))
         paths[identity] = root
     (tmp_path / "contract.md").write_text("Fixture contract document.")
-    registry = Registry(tmp_path / "registry.json", "education-contract/v1", schema_digest(),
-                        "contract.md", tuple(specs))
-    report = check_contract(registry, member_root=tmp_path / "unused-parent",
-                            canonical_schema=DEFAULT_SCHEMA_PATH, repo_root=tmp_path,
-                            member_paths=paths)
+    registry = Registry(
+        tmp_path / "registry.json",
+        "education-contract/v1",
+        schema_digest(),
+        "contract.md",
+        tuple(specs),
+    )
+    report = check_contract(
+        registry,
+        member_root=tmp_path / "unused-parent",
+        canonical_schema=DEFAULT_SCHEMA_PATH,
+        repo_root=tmp_path,
+        member_paths=paths,
+    )
     assert all(member.state == ADOPTED for member in report.members)
     assert [len(member.documents) for member in report.members] == (
         [2, 1] if multi_bundle_owner == "alpha" else [1, 2]

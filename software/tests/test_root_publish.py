@@ -98,20 +98,16 @@ def _run_cli(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
 
 
 @pytest.fixture
-
 def publication_repo(temp_dir: Path) -> Path:
     """Share only real software sources; all writable publishing paths are local."""
     shutil.copy2(REPO_ROOT / "publish.py", temp_dir / "publish.py")
     (temp_dir / "software").mkdir()
-    (temp_dir / "software" / "src").symlink_to(
-        SOFTWARE_ROOT / "src", target_is_directory=True
-    )
+    (temp_dir / "software" / "src").symlink_to(SOFTWARE_ROOT / "src", target_is_directory=True)
     _configure(temp_dir)
     return temp_dir
 
 
 @pytest.fixture
-
 def root_publish() -> ModuleType:
     spec = importlib.util.spec_from_file_location("course_root_publish", REPO_ROOT / "publish.py")
     if spec is None or spec.loader is None:
@@ -126,53 +122,86 @@ def root_publish() -> ModuleType:
     ("courses", "formats", "args", "error"),
     [
         pytest.param(
-            ("ai-philosophy",), ("txt",), ("--course", "unknown-course"),
-            "Unknown course IDs", id="cli-unknown-course",
+            ("ai-philosophy",),
+            ("txt",),
+            ("--course", "unknown-course"),
+            "Unknown course IDs",
+            id="cli-unknown-course",
         ),
         pytest.param(
-            ("unknown-course",), ("txt",), (), "Unknown course IDs",
+            ("unknown-course",),
+            ("txt",),
+            (),
+            "Unknown course IDs",
             id="config-unknown-course",
         ),
         pytest.param(
-            ("ai-philosophy", "unknown-course"), ("txt",), (), "Unknown course IDs",
+            ("ai-philosophy", "unknown-course"),
+            ("txt",),
+            (),
+            "Unknown course IDs",
             id="config-mixed-courses",
         ),
         pytest.param((), ("txt",), (), "No courses selected", id="config-empty-courses"),
         pytest.param(
-            ("ai-philosophy",), ("txt",), ("--course", ""), "Unknown course IDs",
+            ("ai-philosophy",),
+            ("txt",),
+            ("--course", ""),
+            "Unknown course IDs",
             id="cli-empty-course",
         ),
         pytest.param(
-            ("ai-philosophy",), ("txt",), ("--course", "   "), "Unknown course IDs",
+            ("ai-philosophy",),
+            ("txt",),
+            ("--course", "   "),
+            "Unknown course IDs",
             id="cli-whitespace-course",
         ),
         *(
             pytest.param(
-                ("ai-philosophy",), ("txt",), ("--override-formats", value),
-                "Unknown output formats", id=f"cli-invalid-formats-{index}",
+                ("ai-philosophy",),
+                ("txt",),
+                ("--override-formats", value),
+                "Unknown output formats",
+                id=f"cli-invalid-formats-{index}",
             )
             for index, value in enumerate(
                 ["unknown-format", "txt,unknown-format", "", "   ", "txt,", ",txt", "txt,,md"]
             )
         ),
         pytest.param(
-            ("ai-philosophy",), (), (), "No output formats selected",
+            ("ai-philosophy",),
+            (),
+            (),
+            "No output formats selected",
             id="config-empty-formats",
         ),
         pytest.param(
-            ("ai-philosophy",), ("unknown-format",), (), "Unknown output formats",
+            ("ai-philosophy",),
+            ("unknown-format",),
+            (),
+            "Unknown output formats",
             id="config-unknown-format",
         ),
         pytest.param(
-            ("ai-philosophy",), ("txt", "unknown-format"), (), "Unknown output formats",
+            ("ai-philosophy",),
+            ("txt", "unknown-format"),
+            (),
+            "Unknown output formats",
             id="config-mixed-formats",
         ),
         pytest.param(
-            ("ai-philosophy",), ("txt", ""), (), "Unknown output formats",
+            ("ai-philosophy",),
+            ("txt", ""),
+            (),
+            "Unknown output formats",
             id="config-empty-format-token",
         ),
         pytest.param(
-            ("ai-philosophy",), ("txt", "   "), (), "Unknown output formats",
+            ("ai-philosophy",),
+            ("txt", "   "),
+            (),
+            "Unknown output formats",
             id="config-whitespace-format-token",
         ),
     ],
@@ -261,7 +290,9 @@ def test_dry_run_leaves_sources_and_publication_unchanged(
     publication = repo / PUBLICATION_DIR
     if existing:
         _write(publication / "AGENTS.md", b"Authored guidance.\n")
-        _write(publication / "active-inference" / "01_philosophy" / "01_systems" / "old.pdf", b"old\n")
+        _write(
+            publication / "active-inference" / "01_philosophy" / "01_systems" / "old.pdf", b"old\n"
+        )
         (publication / "empty-directory").mkdir()
     before = _snapshot(repo)
     args = ["--dry-run", "--generate-dashboards"]
@@ -333,7 +364,12 @@ def test_selected_cleanup_preserves_other_courses_guides_and_unit_identities(
     sources_before = _snapshot(repo / "course_development")
     identities = {
         path: path.stat().st_ino
-        for path in (selected, selected / "01_cognitive_science", selected / "02_computational_neuroscience", retired)
+        for path in (
+            selected,
+            selected / "01_cognitive_science",
+            selected / "02_computational_neuroscience",
+            retired,
+        )
     }
 
     result = _run_cli(repo, "--publish-only", "--course", "ai-es")
@@ -360,7 +396,9 @@ def test_cleanup_opt_out_retains_stale_files_and_copies_new_outputs(
     _write(source / "output" / "new.txt", b"current output\n")
     _write(destination / "new.txt", b"previous version\n")
     old_pdf = _write(destination / "old.pdf", b"retain old PDF\n")
-    old_md = _write(destination / "study-guides" / "01_systems-practice_quiz.md", b"retain old MD\n")
+    old_md = _write(
+        destination / "study-guides" / "01_systems-practice_quiz.md", b"retain old MD\n"
+    )
     args = ["--publish-only"]
     if skip_clear:
         args.append("--skip-clear")
@@ -403,7 +441,9 @@ def test_static_destinations_preserve_layout_guides_and_cleanup_switches(
 
     assert result.returncode == 0, result.stdout + result.stderr
     for destination in destinations:
-        assert (destination / "package" / "current.py").read_bytes() == b"COURSE_TITLE = 'Active Inference'\n"
+        assert (
+            destination / "package" / "current.py"
+        ).read_bytes() == b"COURSE_TITLE = 'Active Inference'\n"
         assert (destination / "empty-directory").is_dir()
         assert (destination / "README.md").read_bytes() == b"Authored destination readme.\n"
         assert (destination / "GUIDE.md").read_bytes() == b"Authored static guide.\n"

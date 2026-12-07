@@ -47,10 +47,10 @@ We use `ruff` (via `uv`) to enforce standards.
 
 ```bash
 # Format code
-uv run ruff format src/ scripts/
+uv run ruff format src/ scripts/ tests/
 
 # Lint code
-uv run ruff check src/ scripts/
+uv run ruff check src/ scripts/ tests/
 
 # Type check
 uv run mypy src/

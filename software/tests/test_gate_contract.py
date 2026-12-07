@@ -1,4 +1,5 @@
 """Exercise the real gate/checker/exporter, never substitute a passing command."""
+
 import json
 import os
 import shutil
@@ -18,7 +19,9 @@ ROOT = Path(__file__).resolve().parents[2]
 def source_fixture(root):
     module = root / "course_development/active_inference/01_philosophy/01_systems/module.md"
     module.parent.mkdir(parents=True)
-    module.write_text("# Systems\n\n## Learning Objectives\n\n1. Explain the boundary of a system.\n")
+    module.write_text(
+        "# Systems\n\n## Learning Objectives\n\n1. Explain the boundary of a system.\n"
+    )
     rendered = render_bundle(build_bundle("active_inference", repo_root=root))
     output = root / "specs/education/active-inference.json"
     output.parent.mkdir(parents=True)
@@ -39,12 +42,29 @@ def test_gate_forwards_relative_arguments_and_each_failure(tmp_path, failing_pha
         output.write_text(rendered + " ")
     before = output.read_bytes()
     result = subprocess.run(
-        ["bash", str(ROOT / "run.sh"), "contract", "selected.json", "--schema", "schema.json",
-         "--repo-root", str(root), "--json"],
+        [
+            "bash",
+            str(ROOT / "run.sh"),
+            "contract",
+            "selected.json",
+            "--schema",
+            "schema.json",
+            "--repo-root",
+            str(root),
+            "--json",
+        ],
         cwd=caller,
-        env={**os.environ, "COURSES_PYTHON": sys.executable, "GATE_TIMINGS": "0",
-             "UV_OFFLINE": "1", "UV_NO_SYNC": "1", "PYTHONDONTWRITEBYTECODE": "1"},
-        capture_output=True, text=True, check=False,
+        env={
+            **os.environ,
+            "COURSES_PYTHON": sys.executable,
+            "GATE_TIMINGS": "0",
+            "UV_OFFLINE": "1",
+            "UV_NO_SYNC": "1",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        },
+        capture_output=True,
+        text=True,
+        check=False,
     )
     assert result.returncode != 0
     report = json.loads(result.stdout)
@@ -59,11 +79,24 @@ def test_gate_forwards_relative_arguments_and_each_failure(tmp_path, failing_pha
 def test_gate_success_stdout_is_one_complete_json_value(tmp_path):
     output, _ = source_fixture(tmp_path)
     result = subprocess.run(
-        ["bash", str(ROOT / "run.sh"), "contract", str(output),
-         "--repo-root", str(tmp_path), "--json"],
-        env={**os.environ, "COURSES_PYTHON": sys.executable, "GATE_TIMINGS": "0",
-             "PYTHONDONTWRITEBYTECODE": "1"},
-        capture_output=True, text=True, check=False,
+        [
+            "bash",
+            str(ROOT / "run.sh"),
+            "contract",
+            str(output),
+            "--repo-root",
+            str(tmp_path),
+            "--json",
+        ],
+        env={
+            **os.environ,
+            "COURSES_PYTHON": sys.executable,
+            "GATE_TIMINGS": "0",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        },
+        capture_output=True,
+        text=True,
+        check=False,
     )
     assert result.returncode == 0, result.stderr
     payload = json.loads(result.stdout)
@@ -91,9 +124,15 @@ def test_no_mocks_gate_scans_checkout_not_callers_tests(tmp_path, checkout_has_v
     result = subprocess.run(
         ["bash", str(checkout / "run.sh"), "no-mocks"],
         cwd=caller,
-        env={**os.environ, "COURSES_PYTHON": sys.executable, "GATE_TIMINGS": "0",
-             "PYTHONDONTWRITEBYTECODE": "1"},
-        capture_output=True, text=True, check=False,
+        env={
+            **os.environ,
+            "COURSES_PYTHON": sys.executable,
+            "GATE_TIMINGS": "0",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        },
+        capture_output=True,
+        text=True,
+        check=False,
     )
     assert result.returncode == (1 if checkout_has_violation else 0), result.stdout + result.stderr
     assert "test_foreign.py" not in result.stdout + result.stderr
@@ -103,13 +142,29 @@ def test_strict_pending_member_fails_with_machine_readable_report(tmp_path, caps
     (tmp_path / "members/pending").mkdir(parents=True)
     (tmp_path / "contract.md").write_text("Fixture contract authority.")
     registry = tmp_path / "registry.json"
-    registry.write_text(json.dumps({
-        "schema": "education-contract-registry/v1", "contract": "education-contract/v1",
-        "schema_sha256": schema_digest(), "contract_doc": "contract.md",
-        "members": [{"id": "pending", "repository": "ActiveInferenceInstitute/pending"}],
-    }))
-    code = check_main(["--registry", str(registry), "--repo-root", str(tmp_path),
-                       "--member-root", str(tmp_path / "members"), "--strict", "--json"])
+    registry.write_text(
+        json.dumps(
+            {
+                "schema": "education-contract-registry/v1",
+                "contract": "education-contract/v1",
+                "schema_sha256": schema_digest(),
+                "contract_doc": "contract.md",
+                "members": [{"id": "pending", "repository": "ActiveInferenceInstitute/pending"}],
+            }
+        )
+    )
+    code = check_main(
+        [
+            "--registry",
+            str(registry),
+            "--repo-root",
+            str(tmp_path),
+            "--member-root",
+            str(tmp_path / "members"),
+            "--strict",
+            "--json",
+        ]
+    )
     assert code == 1
     report = json.loads(capsys.readouterr().out)
     assert report["ok"] is False

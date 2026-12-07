@@ -1,4 +1,5 @@
 """YouTube CLI regressions using existing local transcripts only."""
+
 import json
 
 from scripts.render_youtube_courses import main
@@ -8,11 +9,18 @@ from src.youtube_transcript.config import TRANSCRIPTS_SUBDIR
 def _manifest(root):
     courses = root / "course_development/youtube"
     courses.mkdir(parents=True)
-    manifest = {"total_playlists": 1, "playlists": {
-        "local-course": {"title": "Local", "id": "playlist", "url": "https://example.invalid",
-                         "video_count": 1,
-                         "videos": [{"id": "video_1", "title": "Intro", "playlist_index": 0}]},
-    }}
+    manifest = {
+        "total_playlists": 1,
+        "playlists": {
+            "local-course": {
+                "title": "Local",
+                "id": "playlist",
+                "url": "https://example.invalid",
+                "video_count": 1,
+                "videos": [{"id": "video_1", "title": "Intro", "playlist_index": 0}],
+            },
+        },
+    }
     path = courses / "youtube_courses.json"
     path.write_text(json.dumps(manifest))
     return courses, path
@@ -24,8 +32,20 @@ def test_local_scaffold_and_render_success(tmp_path):
     source = transcripts / TRANSCRIPTS_SUBDIR / "video_1.txt"
     source.parent.mkdir(parents=True)
     source.write_text("A local authored transcript.")
-    assert main(["--repo-root", str(tmp_path), "--transcript-dir", str(transcripts),
-                 "--formats", "md", "--skip-whisper"]) == 0
+    assert (
+        main(
+            [
+                "--repo-root",
+                str(tmp_path),
+                "--transcript-dir",
+                str(transcripts),
+                "--formats",
+                "md",
+                "--skip-whisper",
+            ]
+        )
+        == 0
+    )
     module = courses / "local-course/01_intro"
     output = module / "output/lecture-content/01_intro-module.md"
     assert "A local authored transcript." in output.read_text()
@@ -38,8 +58,21 @@ def test_empty_local_transcript_is_a_failed_scaffold_without_network(tmp_path):
     source = transcripts / TRANSCRIPTS_SUBDIR / "video_1.txt"
     source.parent.mkdir(parents=True)
     source.write_text("")
-    assert main(["--repo-root", str(tmp_path), "--transcript-dir", str(transcripts),
-                 "--formats", "md", "--skip-whisper", "--skip-render"]) == 1
+    assert (
+        main(
+            [
+                "--repo-root",
+                str(tmp_path),
+                "--transcript-dir",
+                str(transcripts),
+                "--formats",
+                "md",
+                "--skip-whisper",
+                "--skip-render",
+            ]
+        )
+        == 1
+    )
 
 
 def test_render_failure_and_empty_selection_are_nonzero(tmp_path):
@@ -57,7 +90,20 @@ def test_render_failure_and_empty_selection_are_nonzero(tmp_path):
 def test_dry_run_list_playlists_is_local_and_nonmutating(tmp_path):
     courses, manifest = _manifest(tmp_path)
     before = manifest.read_bytes()
-    assert main(["--repo-root", str(tmp_path), "--list-playlists", "--dry-run",
-                 "--formats", "md", "--course", "local-course"]) == 0
+    assert (
+        main(
+            [
+                "--repo-root",
+                str(tmp_path),
+                "--list-playlists",
+                "--dry-run",
+                "--formats",
+                "md",
+                "--course",
+                "local-course",
+            ]
+        )
+        == 0
+    )
     assert manifest.read_bytes() == before
     assert list(courses.iterdir()) == [manifest]

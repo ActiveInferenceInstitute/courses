@@ -1,12 +1,16 @@
 """Source-derived output validation with real authored/generated files."""
+
 import pytest
 
 from src.batch_processing.main import generate_selected_outputs, process_module_by_type
 from src.batch_processing.utils import get_courses_to_process, plan_course, plan_generation
 from src.publish.main import publish_course
 from src.validation.main import (
-    validate_outputs, validate_plan, validate_published,
-    generate_validation_report, get_output_summary,
+    validate_outputs,
+    validate_plan,
+    validate_published,
+    generate_validation_report,
+    get_output_summary,
 )
 from src.validation.utils import check_lab_files
 
@@ -27,7 +31,10 @@ def test_module_md_requires_no_invented_study_guide(tmp_path):
     assert result["modules_valid"] == 1
     assert not (module / "output/study-guides").exists()
     (module / "output/lecture-content/01_systems-module.md").unlink()
-    assert validate_outputs(str(module.parent), ["md", "txt"], generate_website=False)["valid"] is False
+    assert (
+        validate_outputs(str(module.parent), ["md", "txt"], generate_website=False)["valid"]
+        is False
+    )
 
 
 def test_requested_mp3_is_required_without_contacting_a_speech_service(tmp_path):
@@ -45,15 +52,20 @@ def test_only_selected_units_modules_and_website_are_required(tmp_path):
     other.mkdir(parents=True)
     (other / "module.md").write_text("# Systems\n\nOther unit.")
     plans = plan_generation(
-        tmp_path, get_courses_to_process("active-inference"), ["md"],
-        module_filter=1, unit_filter="01_philosophy", generate_website=False,
+        tmp_path,
+        get_courses_to_process("active-inference"),
+        ["md"],
+        module_filter=1,
+        unit_filter="01_philosophy",
+        generate_website=False,
     )
     assert generate_selected_outputs(plans)["errors"] == []
     result = validate_plan(plans[0])
     assert result["valid"] is True
     assert [module["name"] for module in result["modules"]] == ["01_philosophy/01_systems"]
-    assert not validate_outputs(str(first.parents[1]), ["md"], course_id="active-inference",
-                                generate_website=False)["valid"]
+    assert not validate_outputs(
+        str(first.parents[1]), ["md"], course_id="active-inference", generate_website=False
+    )["valid"]
 
 
 def test_directory_syllabus_missing_output_invalidates_entire_course(tmp_path):
@@ -77,8 +89,9 @@ def test_directory_syllabus_missing_output_invalidates_entire_course(tmp_path):
 def test_file_syllabus_is_not_a_generation_obligation(tmp_path):
     module = _module(tmp_path)
     (module.parent / "syllabus.md").write_text("# File syllabus")
-    plans = plan_generation(tmp_path, get_courses_to_process("ai-philosophy"), ["md"],
-                            generate_website=False)
+    plans = plan_generation(
+        tmp_path, get_courses_to_process("ai-philosophy"), ["md"], generate_website=False
+    )
     assert generate_selected_outputs(plans)["errors"] == []
     assert validate_plan(plans[0])["valid"] is True
     assert all(artifact["kind"] != "syllabus" for artifact in plans[0]["artifacts"])
@@ -91,7 +104,10 @@ def test_labs_report_every_missing_selected_format_and_respect_limits(tmp_path):
         (labs / f"lab-{number}.md").write_text(f"# Lab {number}\n\nProtocol.")
     result = check_lab_files(tmp_path, max_lab=1, formats=["pdf", "html"])
     assert result["source_labs"] == 1
-    assert {path.rsplit("/", 1)[-1] for path in result["missing_outputs"]} == {"lab-1.pdf", "lab-1.html"}
+    assert {path.rsplit("/", 1)[-1] for path in result["missing_outputs"]} == {
+        "lab-1.pdf",
+        "lab-1.html",
+    }
     assert not any("dashboard" in issue.lower() for issue in result["issues"])
 
 
@@ -100,8 +116,9 @@ def test_lab_failure_sets_overall_valid_false(tmp_path):
     lab = module.parent / "labs/lab-1.md"
     lab.parent.mkdir()
     lab.write_text("# Lab\n\nProtocol.")
-    plan = plan_course(module.parent, "Philosophy", ["html"], course_id="ai-philosophy",
-                       generate_website=False)
+    plan = plan_course(
+        module.parent, "Philosophy", ["html"], course_id="ai-philosophy", generate_website=False
+    )
     module_plan = {**plan, "artifacts": [a for a in plan["artifacts"] if a["kind"] == "module"]}
     assert generate_selected_outputs([module_plan])["errors"] == []
     result = validate_plan(plan)
@@ -115,21 +132,24 @@ def test_published_current_unit_identity_and_empty_failure(tmp_path):
     other = module.parents[1] / "02_cognitive_science/01_systems"
     other.mkdir(parents=True)
     (other / "module.md").write_text("# Other\n\nContent.")
-    plans = plan_generation(tmp_path, get_courses_to_process("active-inference"), ["md"],
-                            generate_website=False)
+    plans = plan_generation(
+        tmp_path, get_courses_to_process("active-inference"), ["md"], generate_website=False
+    )
     assert generate_selected_outputs(plans)["errors"] == []
     published = tmp_path / "published"
     assert publish_course(str(module.parents[1]), str(published), plan=plans[0])["errors"] == []
     report = validate_published(str(published), ["active-inference"])
     assert report["valid"] is True
     assert {entry["name"] for entry in report["courses"]["active-inference"]["modules"]} == {
-        "01_philosophy/01_systems", "02_cognitive_science/01_systems",
+        "01_philosophy/01_systems",
+        "02_cognitive_science/01_systems",
     }
     assert validate_published(str(tmp_path / "missing"), ["active-inference"])["valid"] is False
     assert validate_published(str(published), ["unknown"])["valid"] is False
     empty = tmp_path / "empty-publication/active-inference"
     empty.mkdir(parents=True)
     assert validate_published(str(empty.parent), ["active-inference"])["valid"] is False
+
 
 class TestGetOutputSummary:
     """Tests for get_output_summary function."""
@@ -198,7 +218,7 @@ class TestGenerateValidationReport:
             generate_validation_report("nonexistent-course", str(temp_dir))
 
     def test_report_uses_registry_path_and_selected_publication(self, temp_dir):
-        module = _module(temp_dir)
+        _module(temp_dir)
         result = generate_validation_report("ai-philosophy", str(temp_dir))
         assert result["source_validation"]["modules_checked"] == 1
         assert result["source_validation"]["valid"] is False

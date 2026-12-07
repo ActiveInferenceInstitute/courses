@@ -1,4 +1,5 @@
 """Flatten only known generated categories without destroying website assets."""
+
 import subprocess
 import sys
 from pathlib import Path

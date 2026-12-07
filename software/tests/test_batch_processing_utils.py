@@ -143,7 +143,10 @@ def test_get_courses_to_process():
     paths = [Path(relative) for relative, _, _ in entries]
     assert all(not left.is_relative_to(right) for left in paths for right in paths if left != right)
     assert any(identity == "active-inference" for _, _, identity in entries)
-    assert get_courses_to_process("ai-philosophy")[0][0] == config.COURSE_REGISTRY["ai-philosophy"]["rel_path"]
+    assert (
+        get_courses_to_process("ai-philosophy")[0][0]
+        == config.COURSE_REGISTRY["ai-philosophy"]["rel_path"]
+    )
     with pytest.raises(ValueError):
         get_courses_to_process("nonexistent-course")
 
@@ -165,8 +168,9 @@ def test_generate_dry_run_report(temp_dir):
     module.mkdir(parents=True)
     (module / "module.md").write_text("# Systems\n\nExplanation.")
     (course / "syllabus.md").write_text("# File syllabus")
-    report = generate_dry_run_report(temp_dir, get_courses_to_process("ai-philosophy"),
-                                     ["md"], generate_website=False)
+    report = generate_dry_run_report(
+        temp_dir, get_courses_to_process("ai-philosophy"), ["md"], generate_website=False
+    )
     assert str(module / "output/lecture-content/01_systems-module.md") in report
     assert "syllabus/output" not in report
     assert not (module / "output").exists()
@@ -176,5 +180,6 @@ def test_generate_dry_run_report_filter(temp_dir):
     course = temp_dir / config.COURSE_REGISTRY["ai-philosophy"]["rel_path"]
     (course / "01_systems").mkdir(parents=True)
     with pytest.raises(ValueError, match="No modules"):
-        generate_dry_run_report(temp_dir, get_courses_to_process("ai-philosophy"),
-                                ["md"], module_filter=99)
+        generate_dry_run_report(
+            temp_dir, get_courses_to_process("ai-philosophy"), ["md"], module_filter=99
+        )

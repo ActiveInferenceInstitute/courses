@@ -13,7 +13,7 @@ arms below run from the repository root and are the same commands CI runs
 ([`docs/RUN_GUIDE.md`](docs/RUN_GUIDE.md)):
 
 ```bash
-./run.sh lint      # ruff check + ruff format --check (src/ scripts/)
+./run.sh lint      # ruff check + ruff format --check (src/ scripts/ tests/)
 ./run.sh types     # mypy src/
 ./run.sh no-mocks  # no-mocks policy scan
 ./run.sh test      # offline test gate (default arm)
@@ -36,10 +36,10 @@ cd software && uv run pytest tests/test_batch_processing_main.py -v
 cd software && uv run pytest tests/ -k "test_name_pattern"
 
 # Lint
-cd software && uv run ruff check src/ scripts/
+cd software && uv run ruff check src/ scripts/ tests/
 
 # Format
-cd software && uv run ruff format src/ scripts/
+cd software && uv run ruff format src/ scripts/ tests/
 
 # Type check
 cd software && uv run mypy src/
