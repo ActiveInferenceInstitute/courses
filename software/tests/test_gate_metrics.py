@@ -1,6 +1,6 @@
 """Exercise receipt binding and stale-evidence rejection with real files."""
+
 import json
-from pathlib import Path
 
 import pytest
 

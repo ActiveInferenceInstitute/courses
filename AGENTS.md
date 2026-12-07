@@ -17,7 +17,7 @@ The gate has one entry point. Each arm is a single command, and
 ([gate commands](docs/operations/gate.md)):
 
 ```bash
-./run.sh lint       # ruff check + ruff format --check (src/ scripts/)
+./run.sh lint       # ruff check + ruff format --check (src/ scripts/ tests/)
 ./run.sh types      # mypy src/
 ./run.sh no-mocks   # no-mocks policy scan
 ./run.sh test       # offline test gate (default arm)

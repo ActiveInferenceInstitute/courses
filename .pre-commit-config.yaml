@@ -1,20 +1,29 @@
 repos:
-  # Ruff: fast Python linter and formatter
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.9.0
+  # Ruff: run from the project environment so the hook uses the ruff version
+  # pinned in software/uv.lock (the same one ./run.sh lint uses).
+  - repo: local
     hooks:
       - id: ruff
-        args: [--fix, --exit-non-zero-on-fix]
+        name: ruff check
+        entry: bash -c 'cd software && uv run --extra dev ruff check --fix --exit-non-zero-on-fix .'
+        language: system
+        pass_filenames: false
         files: ^software/
+        types: [python]
       - id: ruff-format
+        name: ruff format
+        entry: bash -c 'cd software && uv run --extra dev ruff format .'
+        language: system
+        pass_filenames: false
         files: ^software/
+        types: [python]
 
   # mypy: static type checking
   - repo: local
     hooks:
       - id: mypy
         name: mypy type check
-        entry: bash -c 'cd software && uv run mypy src/'
+        entry: bash -c 'cd software && uv run --extra dev mypy src/'
         language: system
         pass_filenames: false
         files: ^software/src/

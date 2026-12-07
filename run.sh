@@ -83,8 +83,8 @@ run_arm() {
 }
 
 arm_lint() {
-    ( cd "$SOFTWARE" && project_python -m ruff check src/ scripts/ "$@" \
-        && project_python -m ruff format --check src/ scripts/ "$@" )
+    ( cd "$SOFTWARE" && project_python -m ruff check src/ scripts/ tests/ "$@" \
+        && project_python -m ruff format --check src/ scripts/ tests/ "$@" )
 }
 
 arm_types() {
