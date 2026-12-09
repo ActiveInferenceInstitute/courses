@@ -228,8 +228,8 @@ Open items found in this pass, left for the owner:
 - [x] ✓ `published/` subdirectories moved out of Git on 2026-12-09 (user decision: one
   archive per course folder in a GitHub release): untracked with `git rm --cached` and
   attached to the `published-2026-12` release as 19 deterministic `.tar.zst` bundles,
-  listed in `published/release-manifest.tsv` and `published/release-members.tsv` and
-  restored by `software/scripts/fetch_release_assets.sh published` (see
+  listed in `published/release-manifest.tsv` with a per-bundle `<asset>.sha256s`
+  inventory and restored by `software/scripts/fetch_release_assets.sh published` (see
   `software/docs/PIPELINE.md`, "Publishing Renders to a Release").
 - [x] ✓ Test-count arithmetic — resolved by measurement, not by argument:
   `uv run pytest tests/ --collect-only` on 2026-11-12 reports 1,062 collected, 1,028 in

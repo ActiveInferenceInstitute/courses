@@ -34,7 +34,7 @@ One top-level directory per course ID (as registered in `COURSE_REGISTRY` in
 published/
 ├── AGENTS.md                 # this guide
 ├── release-manifest.tsv      # asset, bytes, sha256, path — one row per course bundle
-├── release-members.tsv       # asset, path, bytes, sha256 — one row per rendered file
+├── published-<course>.tar.zst.sha256s   # per-member digest inventory per bundle
 ├── active-inference/         # Consolidated core (units -> modules)
 ├── ai-philosophy/            # Individual track / level / domain courses
 ├── ...
@@ -57,7 +57,8 @@ software/scripts/fetch_release_assets.sh published
 ```
 
 The fetch script verifies the archive SHA-256, extracts it, verifies every member
-against `published/release-members.tsv`, and only then replaces `published/<course>/`.
+against the bundle's `published/<asset>.sha256s` inventory, and only then replaces
+`published/<course>/`.
 Set `PUBLISHED_RELEASE_TAG=published-<date>` to fetch a later snapshot; the runbook is
 in [`software/docs/PIPELINE.md`](../software/docs/PIPELINE.md#publishing-renders-to-a-release).
 

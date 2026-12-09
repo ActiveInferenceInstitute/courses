@@ -8,14 +8,17 @@
 #   software/scripts/build_published_bundles.sh --out DIR          write archives to DIR
 #
 # Archives are written to dist/published-bundles/published-<course>.tar.zst
-# (dist/ is gitignored) and are byte-reproducible for the same tree and zstd
-# version. Manifests (tracked, supplied to every clone and to the fetch script):
-#   published/release-manifest.tsv   asset, bytes, sha256, path
-#   published/release-members.tsv    asset, path, bytes, sha256
+# (dist/ is gitignored) and are byte-reproducible for a given tree and zstd
+# version. Tracked files supplied to every clone and to the fetch script:
+#   published/release-manifest.tsv          asset, bytes, sha256, path (one bundle row)
+#   published/<asset>.sha256s               per-member sha256 and repository path
 #
+# The tar/zstd command is the one agents/release-assets.sh documents for bundle
+# rows, so its build/upload/fetch/check modes work against this manifest.
 # Requires GNU tar (`brew install gnu-tar`) and zstd.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+ROOT=$PWD
 
 OUT="dist/published-bundles"
 VERIFY=""
@@ -42,7 +45,8 @@ while [ $# -gt 0 ]; do
     esac
 done
 
-# The nonzero tar --sort=name / --mtime / --owner options are GNU tar only.
+# The nonzero tar --sort=name / --mtime / --owner options and --format=gnu are
+# GNU tar only.
 GNU_TAR=${GNU_TAR:-}
 if [ -z "$GNU_TAR" ]; then
     for candidate in gtar tar; do
@@ -71,13 +75,11 @@ fi
 
 mkdir -p "$OUT"
 BUNDLES_TSV=$(mktemp "${TMPDIR:-/tmp}/published-bundles.XXXXXX")
-MEMBERS_TSV=$(mktemp "${TMPDIR:-/tmp}/published-members.XXXXXX")
 REBUILT=$(mktemp "${TMPDIR:-/tmp}/published-rebuilt.XXXXXX")
-cleanup() { rm -f "$BUNDLES_TSV" "$MEMBERS_TSV" "$REBUILT"; }
+cleanup() { rm -f "$BUNDLES_TSV" "$REBUILT"; }
 trap cleanup EXIT
 
 printf 'asset\tbytes\tsha256\tpath\n' > "$BUNDLES_TSV"
-printf 'asset\tpath\tbytes\tsha256\n' > "$MEMBERS_TSV"
 
 total_bytes=0
 bundle_count=0
@@ -88,27 +90,24 @@ for course in $COURSES; do
     src="published/$course"
     [ -d "$src" ] || { echo "missing course folder: $src" >&2; exit 66; }
     asset="published-$course.tar.zst"
-    tar_tmp="$OUT/.$asset.tar"
 
-    "$GNU_TAR" --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
-        -C published -cf "$tar_tmp" "$course"
-    zstd -19 -T1 -q -f "$tar_tmp" -o "$OUT/$asset"
-    rm -f "$tar_tmp"
+    if ! LC_ALL=C "$GNU_TAR" --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
+            --format=gnu -cf - -C published "$course" \
+        | zstd -q -19 -T1 -f -o "$OUT/$asset"; then
+        echo "deterministic tar/zstd pipeline failed: $asset" >&2
+        exit 1
+    fi
 
     bytes=$(wc -c < "$OUT/$asset" | tr -d ' ')
     sha=$(sha256sum "$OUT/$asset" | cut -d' ' -f1)
     printf '%s\t%s\t%s\t%s\n' "$asset" "$bytes" "$sha" "published/$course" >> "$BUNDLES_TSV"
     printf '%s\n' "$asset" >> "$REBUILT"
 
-    # One row per regular file; the archive itself is checked with --verify and,
-    # after upload, by the fetch script. Fail if sha256sum drops a filename.
+    # One inventory per bundle, sorted by path: sha256, two spaces, repository path.
+    # This is the member list agents/release-assets.sh verifies after fetch/upload.
     expected=$(find "$src" -type f | wc -l | tr -d ' ')
-    produced=0
-    while read -r file_sha file_path; do
-        [ -n "$file_path" ] || continue
-        printf '%s\t%s\t%s\t%s\n' "$asset" "$file_path" "$(wc -c < "$file_path" | tr -d ' ')" "$file_sha" >> "$MEMBERS_TSV"
-        produced=$((produced + 1))
-    done < <(find "$src" -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum)
+    find "$src" -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > "published/$asset.sha256s"
+    produced=$(wc -l < "published/$asset.sha256s" | tr -d ' ')
     if [ "$produced" -ne "$expected" ]; then
         echo "member inventory incomplete for $asset: $produced of $expected files" >&2
         exit 1
@@ -118,8 +117,7 @@ for course in $COURSES; do
         stage=$(mktemp -d "${TMPDIR:-/tmp}/published-verify.XXXXXX")
         mkdir -p "$stage/published"
         zstd -dc "$OUT/$asset" | "$GNU_TAR" -xf - -C "$stage/published"
-        awk -F'\t' -v a="$asset" 'NR > 1 && $1 == a { print $4 "  " $2 }' "$MEMBERS_TSV" > "$stage/members.check"
-        if ! ( cd "$stage" && sha256sum -c --status "$stage/members.check" ); then
+        if ! ( cd "$stage" && sha256sum -c --status "$ROOT/published/$asset.sha256s" ); then
             echo "verification failed: $asset" >&2
             rm -rf "$stage"
             exit 1
@@ -134,7 +132,7 @@ for course in $COURSES; do
     member_count=$((member_count + produced))
 done
 
-# A partial rebuild keeps rows for untouched assets, so the manifests continue to
+# A partial rebuild keeps rows for untouched assets, so the manifest continues to
 # describe every archive in the release. Rows are sorted for a stable diff.
 merge_manifest() {  # <new-tsv> <tracked-tsv>
     local new=$1 existing=$2 merged
@@ -151,9 +149,8 @@ merge_manifest() {  # <new-tsv> <tracked-tsv>
     fi
 }
 merge_manifest "$BUNDLES_TSV" published/release-manifest.tsv
-merge_manifest "$MEMBERS_TSV" published/release-members.tsv
 trap - EXIT
 rm -f "$REBUILT"
 
 echo "wrote $bundle_count bundles, $member_count members, $total_bytes bytes to $OUT"
-echo "manifests: published/release-manifest.tsv, published/release-members.tsv"
+echo "manifest: published/release-manifest.tsv (member inventories: published/<asset>.sha256s)"
