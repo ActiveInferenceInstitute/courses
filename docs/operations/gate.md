@@ -82,3 +82,4 @@ reviewed hashes before it imports the parser. Hosted conformance selects
 - **WeasyPrint/PDF failures on macOS** — `export DYLD_LIBRARY_PATH="/opt/homebrew/lib:$DYLD_LIBRARY_PATH"` before running the test arms.
 - **GNN admission fails** — check the explicit mode, selected interpreter/import root, frozen bootstrap and full manifest. Do not install implicitly, change the pin, or fall back from failed installed admission to source mode.
 - **`docs` arm reports a stale generated document** — run `./run.sh metrics`; never hand-edit `docs/_generated/`.
+- **`git status` shows `docs/_generated/arm-timings-v2.jsonl`** — it is a host receipt and is ignored; if you see it, your checkout predates the ignore rule. Publish it only deliberately (see [`docs/_generated/README.md`](../_generated/README.md)).
