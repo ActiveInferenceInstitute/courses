@@ -225,10 +225,12 @@ Open items found in this pass, left for the owner:
   and restored by `software/scripts/fetch_release_assets.sh` from the
   `transcription-captions-v1` / `transcription-transcripts-v1` releases (see
   `software/docs/YOUTUBE.md`).
-- [ ] `published/` subdirectories are tracked in Git even though `.gitignore` ignores
-  `published/*/` — the tracked rendered outputs are stale relative to the pipeline and
-  will churn on every publish (14,799 tracked files, re-counted 2026-11-12). Owner: the
-  repository owner; blocked on whether to keep tracking them.
+- [x] ✓ `published/` subdirectories moved out of Git on 2026-12-09 (user decision: one
+  archive per course folder in a GitHub release): untracked with `git rm --cached` and
+  attached to the `published-2026-12` release as 19 deterministic `.tar.zst` bundles,
+  listed in `published/release-manifest.tsv` with a per-bundle `<asset>.sha256s`
+  inventory and restored by `software/scripts/fetch_release_assets.sh published` (see
+  `software/docs/PIPELINE.md`, "Publishing Renders to a Release").
 - [x] ✓ Test-count arithmetic — resolved by measurement, not by argument:
   `uv run pytest tests/ --collect-only` on 2026-11-12 reports 1,062 collected, 1,028 in
   the offline selection, 34 deselected. The 1,014 versus 995 + 34 split was measured

@@ -109,7 +109,7 @@ and [`transcription-transcripts-v1`](https://github.com/ActiveInferenceInstitute
 size and SHA-256. Restore them before a re-render so finished videos are not downloaded again:
 
 ```bash
-software/scripts/fetch_release_assets.sh              # both trees
+software/scripts/fetch_release_assets.sh              # all trees (about 1.0 GB)
 software/scripts/fetch_release_assets.sh transcripts  # text only
 ```
 
