@@ -219,10 +219,12 @@ Open items found in this pass, left for the owner:
   Decide whether to preserve it (e.g. teach the clean step to keep it) or generate it.
   Re-checked 2026-11-12: `published/README.md` is still absent and `published/AGENTS.md`
   is tracked. Owner: whoever owns the publish clean step; blocked on that decision.
-- [ ] `software/transcription/captions/` and `software/transcription/transcripts/` (775
-  tracked files each, re-counted 2026-11-12) have no folder guide. They are bulk generated
-  transcript data, so no README was added under the "skip generated/vendored data" rule.
-  Owner: the docs pass; blocked on that rule decision.
+- [x] `software/transcription/captions/` and `software/transcription/transcripts/` (775
+  files each, 535 MB) moved out of Git on 2026-12-08 (user decision: large generated files
+  go to GitHub releases): gitignored, listed in `software/transcription/*-release-manifest.tsv`
+  and restored by `software/scripts/fetch_release_assets.sh` from the
+  `transcription-captions-v1` / `transcription-transcripts-v1` releases (see
+  `software/docs/YOUTUBE.md`).
 - [ ] `published/` subdirectories are tracked in Git even though `.gitignore` ignores
   `published/*/` — the tracked rendered outputs are stale relative to the pipeline and
   will churn on every publish (14,799 tracked files, re-counted 2026-11-12). Owner: the

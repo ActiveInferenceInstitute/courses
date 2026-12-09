@@ -100,6 +100,19 @@ in its output directory (default `software/transcription/`), recording which vid
 already been processed so re-runs can resume. That manifest is separate from the playlist
 metadata above.
 
+**Caption and transcript caches**: the 775 captions (`software/transcription/captions/*.en.vtt`,
+484 MB) and 775 plain-text transcripts (`software/transcription/transcripts/*.txt`, 51 MB)
+produced by past runs are not tracked in Git. They are attached to the GitHub releases
+[`transcription-captions-v1`](https://github.com/ActiveInferenceInstitute/courses/releases/tag/transcription-captions-v1)
+and [`transcription-transcripts-v1`](https://github.com/ActiveInferenceInstitute/courses/releases/tag/transcription-transcripts-v1);
+`software/transcription/{captions,transcripts}-release-manifest.tsv` list every file with its
+size and SHA-256. Restore them before a re-render so finished videos are not downloaded again:
+
+```bash
+software/scripts/fetch_release_assets.sh              # both trees
+software/scripts/fetch_release_assets.sh transcripts  # text only
+```
+
 ---
 
 ## 📂 Output Structure
