@@ -5,7 +5,7 @@
 #   software/scripts/fetch_release_assets.sh                    all trees (about 1.0 GB)
 #   software/scripts/fetch_release_assets.sh transcripts        only the plain-text YouTube transcripts (51 MB)
 #   software/scripts/fetch_release_assets.sh captions <regex>   only caption paths matching a grep -E pattern
-#   software/scripts/fetch_release_assets.sh published          the published/ course bundles (about 486 MB)
+#   software/scripts/fetch_release_assets.sh published          the published/ course bundles (about 111 MB)
 #   software/scripts/fetch_release_assets.sh published <regex>  only course folders matching a pattern
 #
 # published/ archives come from the release named by PUBLISHED_RELEASE_TAG
@@ -40,8 +40,8 @@ fetch_files() {  # <tree> <tag> [pattern]
 }
 
 fetch_published() {  # [pattern]
-  local manifest=published/release-manifest.tsv members=published/release-members.tsv
-  local pattern=${1:-.} stage asset bytes sha path actual course
+  local manifest=published/release-manifest.tsv
+  local pattern=${1:-.} stage asset bytes sha path actual course inventory
   [ -f "$manifest" ] || { echo "missing $manifest" >&2; exit 66; }
   command -v rsync >/dev/null 2>&1 || { echo "rsync is required" >&2; exit 69; }
   PUBLISHED_STAGE=$(mktemp -d "${TMPDIR:-/tmp}/courses-published.XXXXXX")
@@ -49,14 +49,15 @@ fetch_published() {  # [pattern]
   while IFS=$'\t' read -r asset bytes sha path; do
     [ -n "$asset" ] || continue
     printf '%s\n' "$asset" | grep -Eq -- "$pattern" || continue
-    awk -F'\t' -v a="$asset" 'NR > 1 && $1 == a { print $4 "  " $2 }' "$members" > "$stage/present.check"
-    if [ -s "$stage/present.check" ] \
-        && sha256sum -c --quiet "$stage/present.check" >/dev/null 2>&1; then
+    inventory="published/$asset.sha256s"
+    [ -f "$inventory" ] || { echo "missing member inventory: $inventory" >&2; exit 66; }
+
+    # Idempotent re-run: every member already present and hashing correctly.
+    if sha256sum -c --quiet "$inventory" >/dev/null 2>&1; then
       echo "present $path"
-      rm -f "$stage/present.check"
       continue
     fi
-    rm -f "$stage/present.check"
+
     curl -fsSL --retry 5 --retry-all-errors -o "$stage/$asset.part" "$releases/$PUBLISHED_RELEASE_TAG/$asset"
     actual=$(wc -c < "$stage/$asset.part" | tr -d ' ')
     if [ "$actual" != "$bytes" ]; then
@@ -67,19 +68,18 @@ fetch_published() {  # [pattern]
       || { echo "archive checksum mismatch: $asset" >&2; exit 1; }
     mv "$stage/$asset.part" "$stage/$asset"
 
-    mkdir -p "$stage/extract/published"
-    zstd -dc "$stage/$asset" | tar -xf - -C "$stage/extract/published"
-    awk -F'\t' -v a="$asset" 'NR > 1 && $1 == a { print $4 "  " $2 }' "$members" > "$stage/members.check"
-    if ! ( cd "$stage/extract" && sha256sum -c --status "$stage/members.check" ); then
+    mkdir -p "$stage/published"
+    zstd -dc "$stage/$asset" | tar -xf - -C "$stage/published"
+    if ! ( cd "$stage" && sha256sum -c --status "$ROOT/$inventory" ); then
       echo "member checksum mismatch: $asset" >&2
       exit 1
     fi
 
     course=${path#published/}
     mkdir -p published
-    rsync -a --delete "$stage/extract/published/$course/" "published/$course/"
+    rsync -a --delete "$stage/published/$course/" "published/$course/"
     echo "restored $path ($asset, $bytes bytes)"
-    rm -rf "$stage/extract" "$stage/$asset" "$stage/members.check"
+    rm -rf "$stage/published" "$stage/$asset"
   done < <(tail -n +2 "$manifest")
 }
 

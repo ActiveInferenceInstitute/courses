@@ -89,7 +89,7 @@ Rendered material is collected under the `output_dir` from `publish.toml`
 published/
 ├── AGENTS.md                     # guide for this generated tree
 ├── release-manifest.tsv          # one row per course bundle (asset, bytes, sha256, path)
-├── release-members.tsv           # one row per rendered file (asset, path, bytes, sha256)
+├── published-<course>.tar.zst.sha256s   # per-member digest inventory per bundle
 ├── <course-id>/
 │   ├── <module>/                 # one directory per module
 │   │   ├── module.pdf / .docx / .html / .txt / .md
@@ -105,10 +105,10 @@ The `published/` subdirectories are generated; edit the Markdown sources in
 ### Where Rendered Outputs Live
 
 The per-course directories under `published/` are **not tracked in Git**; only
-`published/AGENTS.md` and the two release manifests are. Each publish run snapshots the
+`published/AGENTS.md`, `published/release-manifest.tsv`, and the per-bundle inventories are. Each publish run snapshots the
 tree into one deterministic `.tar.zst` per course folder and attaches it to a GitHub
 release — currently [`published-2026-12`](https://github.com/ActiveInferenceInstitute/courses/releases/tag/published-2026-12)
-(19 bundles, about 486 MB). Restore them with:
+(19 bundles, about 111 MB compressed). Restore them with:
 
 ```bash
 software/scripts/fetch_release_assets.sh published           # every course bundle
@@ -116,8 +116,8 @@ software/scripts/fetch_release_assets.sh published 'ai-hs'   # only matching fol
 ```
 
 The fetch script checks each archive's size and SHA-256 against
-`published/release-manifest.tsv`, extracts it, verifies every member against
-`published/release-members.tsv`, then replaces `published/<course>/`. Set
+`published/release-manifest.tsv`, extracts it, verifies every member against that
+bundle's `published/<asset>.sha256s` inventory, then replaces `published/<course>/`. Set
 `PUBLISHED_RELEASE_TAG=published-<date>` to fetch a later snapshot.
 
 ---
@@ -125,7 +125,7 @@ The fetch script checks each archive's size and SHA-256 against
 ## Publishing Renders to a Release
 
 `published/` is a release snapshot, not a source tree. Each publish run produces a new
-release tag, and the tag plus both manifests move together in one PR:
+release tag, and the tag plus the manifest and inventories move together in one PR:
 
 1. Render with `python publish.py` (or a scoped run such as
    `python publish.py --course ai-hs`). The clean stage removes stale course folders.
@@ -136,8 +136,8 @@ release tag, and the tag plus both manifests move together in one PR:
    for a given tree and zstd version (GNU `tar --sort=name --mtime=@0 --owner=0
    --group=0 --numeric-owner`, then `zstd -19 -T1`).
 3. Review the tracked `published/release-manifest.tsv` (asset, bytes, sha256, path) and
-   `published/release-members.tsv` (asset, path, bytes, sha256); the diff shows every
-   changed artifact and digest.
+   each `published/<asset>.sha256s` inventory (sha256, repository path); the diff shows
+   every changed artifact and digest.
 4. Set `PUBLISHED_RELEASE_TAG` in `software/scripts/fetch_release_assets.sh` to the new
    tag (`published-<date>`, for example `published-2027-01`) and run `./run.sh docs`,
    `./run.sh contract`, and `./run.sh test`.
