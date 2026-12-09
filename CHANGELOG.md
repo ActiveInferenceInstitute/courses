@@ -2,6 +2,19 @@
 
 All notable changes to the Active Inference Institute courses repository.
 
+## [Unreleased] — 2026-12-09 (published/ release bundles)
+
+- Move the rendered `published/<course>/` tree (14,799 tracked files, about 499 MB) out
+  of Git: `git rm --cached` the course folders and attach one deterministic
+  `published-<course>.tar.zst` per folder to the `published-2026-12` release.
+- Track `published/release-manifest.tsv` (archive size and SHA-256) and one
+  `published/<asset>.sha256s` inventory per bundle; restore the tree with
+  `software/scripts/fetch_release_assets.sh published`, which verifies archive and
+  members before replacing a folder.
+- Add `software/scripts/build_published_bundles.sh` (GNU tar `--sort=name
+  --mtime=@0 --owner=0 --group=0 --numeric-owner`, `zstd -19 -T1`) and the
+  per-publish release runbook in `software/docs/PIPELINE.md`.
+
 ## [Unreleased] — 2026-11-17 (canonical parser reconciliation)
 
 - Preserve upstream PR #33's v5.1.0 parser pin and reconcile the guarded verifier
