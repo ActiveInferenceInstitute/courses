@@ -32,20 +32,41 @@ One top-level directory per course ID (as registered in `COURSE_REGISTRY` in
 
 ```text
 published/
-├── active-inference/   # Consolidated core (units -> modules)
-├── ai-philosophy/      # Individual track / level / domain courses
+├── AGENTS.md                 # this guide
+├── release-manifest.tsv      # asset, bytes, sha256, path — one row per course bundle
+├── release-members.tsv       # asset, path, bytes, sha256 — one row per rendered file
+├── active-inference/         # Consolidated core (units -> modules)
+├── ai-philosophy/            # Individual track / level / domain courses
 ├── ...
-└── youtube/            # Rendered YouTube transcript archive
+└── youtube/                  # Rendered YouTube transcript archive
 ```
 
 Rendered formats per module include PDF, DOCX, HTML, TXT, MD (and MP3 when
 `[formats] mp3` is enabled in `publish.toml`), plus `dashboard.html` and per-element
 `output/` subdirectories.
 
-### 4. Clean Before Publish
+### 4. The Tree Comes From a Release
+
+The course folders are **not tracked in Git** (`.gitignore` holds `published/*/`). Each
+publish run attaches one deterministic `.tar.zst` per folder to a GitHub release — see
+[`published-2026-12`](https://github.com/ActiveInferenceInstitute/courses/releases/tag/published-2026-12)
+— and the tracked manifests record every archive and member digest. Restore them with:
+
+```bash
+software/scripts/fetch_release_assets.sh published
+```
+
+The fetch script verifies the archive SHA-256, extracts it, verifies every member
+against `published/release-members.tsv`, and only then replaces `published/<course>/`.
+Set `PUBLISHED_RELEASE_TAG=published-<date>` to fetch a later snapshot; the runbook is
+in [`software/docs/PIPELINE.md`](../software/docs/PIPELINE.md#publishing-renders-to-a-release).
+
+### 5. Clean Before Publish
 
 `publish.toml` sets `clean_before_publish = true` by default: the pipeline clears
 `published/` before regenerating, so stale renderings are removed automatically.
+Local folders that are not in the release (for example an older layout left behind by
+a previous run) are not restored and can be deleted.
 
 ---
 
