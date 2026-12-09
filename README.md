@@ -193,6 +193,24 @@ See **[YouTube Documentation](software/docs/YOUTUBE.md)** for the transcription 
 
 ---
 
+## 📦 Published Corpus
+
+`published/` holds the rendered course tree (19 course folders, about 486 MB). Those
+folders are not tracked in Git; each is attached to a GitHub release as a deterministic
+`.tar.zst` bundle (currently [`published-2026-12`](https://github.com/ActiveInferenceInstitute/courses/releases/tag/published-2026-12)),
+with sizes and SHA-256 digests in `published/release-manifest.tsv` and per-file digests
+in `published/release-members.tsv`. Restore the tree before browsing or re-publishing:
+
+```bash
+software/scripts/fetch_release_assets.sh published
+```
+
+The script verifies the archive and every extracted file. See the
+[publishing runbook](software/docs/PIPELINE.md#publishing-renders-to-a-release) for how a
+publish run becomes a new release.
+
+---
+
 ## 🤝 Contributing
 
 We welcome contributions to both the curriculum and the software engine!
