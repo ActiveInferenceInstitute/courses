@@ -109,9 +109,8 @@ Schema violations are `EC0xx`; coherence rules are `EC1xx`; adoption rules are `
 ## 4. Members
 
 The [member registry](../../specs/education/contract.json) owns the roster.
-The table records which public default branches carried an education pointer
-and matching canonical schema on 2026-11-29. The GNN pin is a separate
-conformance record.
+The table records the 2026-11-29 snapshot and later dated updates. The GNN
+pin records parser conformance separately from Education contract adoption.
 
 | Member | Teaching surface or local gate | Education pointer | GNN pin |
 | --- | --- | --- | --- |
@@ -124,7 +123,7 @@ conformance record.
 | `ActiveInferenceImplementations` | Two RxInfer notebooks; `EDUCATION_ROOT` selects the producer for `./run.sh contract` | Present | `specs/gnn-pin.json`, v5.2.1 |
 | `ActiveInferenceCategoryTheory` | Adventure syllabus and learner perception exercise; `./run.sh gnn` | Present | `.github/gnn-pin.json`, v5.2.1 |
 | `Symposium` | Approved public program; `./gate.sh program` checks the data and builds a temporary site | Pending | `.github/gnn-pin.json`, v5.2.1 |
-| `Start` | Curriculum generator and a local GNN exemplar exercise; `start-gate gnn-exemplar` checks the registered upstream | Pending | `.github/gnn-pin.json`, v5.2.1 |
+| `Start` | [Authored Gaussian perception lab](https://github.com/ActiveInferenceInstitute/Start/blob/9237d701bc67885953841242572090c565def9d7/docs/guides/gaussian_perception_lab.md) | [Present on 2026-12-10](https://github.com/ActiveInferenceInstitute/Start/blob/9237d701bc67885953841242572090c565def9d7/education-contract.json) | [v6.0.0](https://github.com/ActiveInferenceInstitute/Start/blob/9237d701bc67885953841242572090c565def9d7/.github/gnn-pin.json) |
 | `Active_Skillference` | Validated curriculum graph and learner dashboard; `./gates.sh gnn` checks the discrete agent spec | Pending | `gnn/upstream.json`, v5.2.1 |
 
 Every member carries an `.aii/config.yaml` sidecar. The canonical platform reader
@@ -209,8 +208,6 @@ glossary definitions or prerequisite edges for any other member.
   remain advisory unless the curriculum declares an actual requirement.
 - `Symposium` can use its approved program as a source for sessions. An
   education bundle still needs author-supplied objectives for its units.
-- `Start` needs [a reviewed learner plan](https://github.com/ActiveInferenceInstitute/Start/blob/486e638b47257e78d0516355cb17bb61fc3772dd/learning/curriculum_creation/README.md#education-contract-migration--blocked)
-  with stated objectives and evidence for its learning order.
 - `GEN24` and `gen25` retain their current roster and pin records while the
   archive requests remain open.
 
