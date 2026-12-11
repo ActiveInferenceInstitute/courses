@@ -9,13 +9,17 @@
 - π₁: Go to known food source (certain food, no new information)
 - π₂: Explore unknown area (uncertain food, high information gain)
 
-Preferences: C = [food: +3, no_food: -1]
+Use outcome scores `C = [food: +3, no_food: -1]`. In this exercise,
+pragmatic value is the expected outcome score and epistemic value is expected
+information gain in nats. Use equal numerical weights for the two terms and
+define the cost as `G = -(pragmatic value + epistemic value)`.
 
 1. For π₁: Expected observation = food (100% certain). Compute pragmatic value.
 2. For π₁: Information gain = 0 (already knows this area). Compute epistemic value.
 3. For π₂: Expected observation = food (50%) or no_food (50%). Compute pragmatic value.
-4. For π₂: Information gain = high (will learn about new area). Estimate epistemic value as +2.
-5. Compute G(π) for each policy. Which policy is selected?
+4. For π₂: A cue reveals which of two equally likely contexts applies. The cue
+   reduces uncertainty from `ln(2)` nats to zero, giving epistemic value `ln(2)`.
+5. Compute G(π) for each policy. Which has the lower cost?
 
 {fill:textarea}
 
@@ -23,15 +27,19 @@ Preferences: C = [food: +3, no_food: -1]
 
 > **Learning Goal:** See how the balance shifts with uncertainty.
 
-**Exercise**: The same agent, but now with varying uncertainty about the known food source:
+**Exercise**: Change only the known source's predicted probability of food.
+Its epistemic value stays at zero. The exploratory policy retains its expected
+outcome score and information gain from Part 1.
 
-| Certainty about known source | Pragmatic value (π₁) | Epistemic value (π₂) | Which policy wins? |
-|-----------------------------|----------------------|---------------------|-------------------|
-| 100% certain food there | +3 | +2 | |
-| 70% certain food there | +1.8 | +2 | |
-| 50% certain food there | +1 | +2 | |
+| Food probability at the known source | Pragmatic value (π₁) | Pragmatic value (π₂) | Epistemic value (π₂) | Which policy has lower cost? |
+| --- | ---: | ---: | ---: | --- |
+| 100% | +3 | +1 | ln(2) | |
+| 70% | +1.8 | +1 | ln(2) | |
+| 50% | +1 | +1 | ln(2) | |
 
-What pattern do you see? How does uncertainty shift the balance?
+As a check, the exploratory cost is `-(1 + ln(2))`, about `-1.693`. It lies
+between the exploitation costs at 70% and 50%. Explain which term changed and
+why the preference switches across these cases.
 
 {fill:textarea}
 
