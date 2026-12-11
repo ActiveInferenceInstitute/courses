@@ -117,8 +117,8 @@ pin records parser conformance separately from Education contract adoption.
 | `courses` | `./run.sh contract` and the [GNN syntax lab](../../course_development/gnn/01_gnn_syntax/lab.md) | Present | `.github/gnn-pin.json`, v5.2.1 |
 | `cognitive` | Authored glossary and learning roadmap; `./run.sh docs` and `./run.sh gnn` use the current quality runner | Pending | `specs/gnn-pin.json`, v5.2.1 |
 | `fundamentals` | Chapter exercises and weather model; `./gate.sh contract` and `./gate.sh gnn` | Present | `specs/gnn-pin.json`, v5.2.1 |
-| `GEN24` | Existing GEN24 and NHIM source | Held for [archive request #24](https://github.com/ActiveInferenceInstitute/GEN24/issues/24) | `NHIM/gnn-pin.json`, v5.1.0 |
-| `gen25` | Existing course material | Held for [archive request #16](https://github.com/ActiveInferenceInstitute/gen25/issues/16) | `.github/gnn-pin.json`, v5.1.0 |
+| `GEN24` (archived) | Archived read-only reference; existing GEN24 and NHIM source | Archived 2026-12-09; [archive request #24](https://github.com/ActiveInferenceInstitute/GEN24/issues/24) remains open | `NHIM/gnn-pin.json`, v5.1.0 |
+| `gen25` (archived) | Archived read-only reference; existing course material | Archived 2026-12-09; [archive request #16](https://github.com/ActiveInferenceInstitute/gen25/issues/16) remains open | `.github/gnn-pin.json`, v5.1.0 |
 | `Parr_et_al_2022_ActInf_Textbook` | Chapter notes and a headless Julia model check; `COURSES_ROOT` selects the producer for `./run.sh education` | Present | `.github/gnn-pin.json`, v5.2.1 |
 | `ActiveInferenceImplementations` | Two RxInfer notebooks; `EDUCATION_ROOT` selects the producer for `./run.sh contract` | Present | `specs/gnn-pin.json`, v5.2.1 |
 | `ActiveInferenceCategoryTheory` | Adventure syllabus and learner perception exercise; `./run.sh gnn` | Present | `.github/gnn-pin.json`, v5.2.1 |
@@ -208,8 +208,8 @@ glossary definitions or prerequisite edges for any other member.
   remain advisory unless the curriculum declares an actual requirement.
 - `Symposium` can use its approved program as a source for sessions. An
   education bundle still needs author-supplied objectives for its units.
-- `GEN24` and `gen25` retain their current roster and pin records while the
-  archive requests remain open.
+- `GEN24` and `gen25` are archived read-only references. Their roster and pin
+  records stay as recorded; the open archive requests do not reopen them.
 
 Use the real member checkouts for a group report. The checker reports pending
 or unavailable members, and `--strict` fails when either remains. A member's
