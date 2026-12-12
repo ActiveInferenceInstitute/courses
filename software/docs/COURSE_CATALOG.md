@@ -75,6 +75,7 @@ Modules link to their counterparts via README files:
 | Notation Table | `resources/notation_table.md` | Symbol definitions used across all units |
 | Glossary | `resources/glossary.md` | Term definitions |
 | References | `resources/references.md` | Bibliographic citations |
+| Perception and policy selection | [Institute Skills learning path](https://github.com/ActiveInferenceInstitute/aii-active-inference-skills/blob/v0.2.0/docs/guides/learning-paths.md#from-perception-to-policy-selection) | Gaussian and categorical perception exercises followed by a two-policy comparison |
 
 ```bash
 # Render the full consolidated core course
