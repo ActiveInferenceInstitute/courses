@@ -90,7 +90,9 @@ Convert Markdown file to HTML.
 
 #### `convert_markdown_to_docx(input_file: Path, output_file: Path) -> None`
 
-Convert Markdown file to DOCX.
+Convert Markdown to DOCX. Markdown tables become editable Word tables in document
+order, preserving empty answer cells, inline text and repeated header rows.
+Rendered lab response prompts remain visible after conversion.
 
 #### `convert_html_to_pdf(input_file: Path, output_file: Path) -> None`
 
