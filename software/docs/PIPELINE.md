@@ -107,8 +107,8 @@ The `published/` subdirectories are generated; edit the Markdown sources in
 The per-course directories under `published/` are **not tracked in Git**; only
 `published/AGENTS.md`, `published/release-manifest.tsv`, and the per-bundle inventories are. Each publish run snapshots the
 tree into one deterministic `.tar.zst` per course folder and attaches it to a GitHub
-release — currently [`published-2026-12`](https://github.com/ActiveInferenceInstitute/courses/releases/tag/published-2026-12)
-(19 bundles, about 111 MB compressed). Restore them with:
+release. The current [`published-2026-12-12`](https://github.com/ActiveInferenceInstitute/courses/releases/tag/published-2026-12-12)
+snapshot contains 19 bundles. Restore them with:
 
 ```bash
 software/scripts/fetch_release_assets.sh published           # every course bundle
@@ -117,8 +117,10 @@ software/scripts/fetch_release_assets.sh published 'ai-hs'   # only matching fol
 
 The fetch script checks each archive's size and SHA-256 against
 `published/release-manifest.tsv`, extracts it, verifies every member against that
-bundle's `published/<asset>.sha256s` inventory, then replaces `published/<course>/`. Set
-`PUBLISHED_RELEASE_TAG=published-<date>` to fetch a later snapshot.
+bundle's `published/<asset>.sha256s` inventory, then replaces `published/<course>/`.
+Use a checkout with the matching manifest and member inventories for each release.
+For example, the [previous archive manifest](https://github.com/ActiveInferenceInstitute/courses/blob/d8f374c68282a91245c6c67c496bbafb36968195/published/release-manifest.tsv)
+belongs to `published-2026-12`.
 
 ---
 
