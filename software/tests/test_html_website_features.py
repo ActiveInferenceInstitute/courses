@@ -156,6 +156,11 @@ class TestHTMLWebsiteConfig:
         assert "--sidebar-width" in DEFAULT_CSS
         assert "--header-height" in DEFAULT_CSS
         assert "--resizer-width" in DEFAULT_CSS
+        # A clipped comparison column would hide the learner's answer cells.
+        table_styles = DEFAULT_CSS.split(".section-content table {", 1)[1].split("}", 1)[0]
+        assert "overflow-x: auto" in table_styles
+        assert "display: block" in table_styles
+        assert "max-width: 100%" in table_styles
 
     def test_default_css_contains_sidebar_styles(self):
         """Test that DEFAULT_CSS includes sidebar styles."""

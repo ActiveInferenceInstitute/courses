@@ -152,14 +152,14 @@ def convert_text_to_html(input_path: Path, output_path: Path) -> None:
 def convert_markdown_to_docx(input_path: Path, output_path: Path) -> None:
     """Convert Markdown file to DOCX.
 
-    Preserves headings (H1-H6), ordered/unordered lists, and paragraphs so the
-    DOCX keeps the course document's structure instead of flattening it.
+    Keep headings, list items, paragraphs and editable Markdown tables in order.
 
     Args:
         input_path: Path to input Markdown file
         output_path: Path to output DOCX file
     """
     from docx import Document
+    from docx.oxml import OxmlElement
 
     from ..markdown_to_pdf.utils import markdown_to_html, read_markdown_file
 
@@ -182,8 +182,21 @@ def convert_markdown_to_docx(input_path: Path, output_path: Path) -> None:
             self.list_depth = 0
             self.in_heading = False
             self._heading_level = 1
+            self.rows: list[list[tuple[str, bool]]] | None = None
+            self.cell: list[str] | None = None
 
         def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+            if tag == "table":
+                self.rows = []
+                return
+            if self.rows is not None:
+                if tag == "tr":
+                    self.rows.append([])
+                elif tag in ("th", "td"):
+                    self.cell = []
+                elif tag == "br" and self.cell is not None:
+                    self.cell.append("\n")
+                return
             if tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
                 self._flush_para()
                 self._heading_level = int(tag[1])
@@ -202,10 +215,19 @@ def convert_markdown_to_docx(input_path: Path, output_path: Path) -> None:
                 self.pending.append(" ")
 
         def handle_endtag(self, tag: str) -> None:
+            if self.rows is not None:
+                if tag in ("th", "td") and self.cell is not None and self.rows:
+                    self.rows[-1].append(("".join(self.cell).strip(), tag == "th"))
+                    self.cell = None
+                elif tag == "table":
+                    self._emit_table(self.rows)
+                    self.rows = None
+                    self.cell = None
+                return
             if tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
                 self._flush_heading()
                 self.in_heading = False
-            elif tag == "p":
+            elif tag in ("p", "div"):
                 self._flush_paragraph()
             elif tag in ("ul", "ol"):
                 self.list_depth = max(0, self.list_depth - 1)
@@ -214,7 +236,25 @@ def convert_markdown_to_docx(input_path: Path, output_path: Path) -> None:
                 self.in_li = False
 
         def handle_data(self, data: str) -> None:
-            self.pending.append(data.strip())
+            if self.cell is not None:
+                self.cell.append(data)
+            elif self.rows is None:
+                self.pending.append(data.strip())
+
+        def _emit_table(self, rows: list[list[tuple[str, bool]]]) -> None:
+            columns = max((len(row) for row in rows), default=0)
+            if not columns:
+                return
+            table = self.doc.add_table(rows=0, cols=columns, style="Table Grid")
+            for cells in rows:
+                row = table.add_row()
+                header = bool(cells) and all(is_heading for _, is_heading in cells)
+                if header:
+                    row._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
+                for cell, (text, bold) in zip(row.cells, cells):
+                    paragraph = cell.paragraphs[0]
+                    paragraph.paragraph_format.keep_with_next = header
+                    paragraph.add_run(text).bold = bold
 
         def _text(self) -> str:
             return " ".join(t for t in self.pending if t).strip()
