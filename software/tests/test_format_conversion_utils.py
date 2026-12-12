@@ -177,6 +177,45 @@ class TestConvertMarkdownToDocx:
 
         assert docx_file.exists()
 
+    def test_tables_keep_inline_content_blank_answers_and_document_order(self, temp_dir):
+        from docx import Document
+
+        source = temp_dir / "lesson.md"
+        output = temp_dir / "lesson.docx"
+        source.write_text(
+            "Before\n\n"
+            "| Probability | Information | Which policy? |\n"
+            "| --- | --- | --- |\n"
+            "| 70% | **ln**(2) | |\n"
+            "| 50% | ln(2) | π₂ |\n\n"
+            "<div><em>Write your response here</em></div>\n\n"
+            "| First | Second |\n|---|---|\n| A & B | C |\n\nAfter\n",
+            encoding="utf-8",
+        )
+        convert_markdown_to_docx(source, output)
+        document = Document(output)
+        first, second = document.tables
+        assert [[cell.text for cell in row.cells] for row in first.rows] == [
+            ["Probability", "Information", "Which policy?"],
+            ["70%", "ln(2)", ""],
+            ["50%", "ln(2)", "π₂"],
+        ]
+        assert first.cell(0, 0).paragraphs[0].runs[0].bold
+        assert second.cell(1, 0).text == "A & B"
+        assert [p.text for p in document.paragraphs] == [
+            "Before",
+            "Write your response here",
+            "After",
+        ]
+        assert [child.tag.split("}")[-1] for child in document.element.body] == [
+            "p",
+            "tbl",
+            "p",
+            "tbl",
+            "p",
+            "sectPr",
+        ]
+
 
 class TestConvertDocxToMarkdown:
     """Tests for convert_docx_to_markdown function."""
