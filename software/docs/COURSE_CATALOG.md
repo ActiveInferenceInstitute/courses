@@ -133,6 +133,9 @@ All level-adapted courses share:
 | College 101 | University-level prose | Standard textbook depth | Research-oriented |
 | Advanced 401 | Graduate-level academic | Full mathematical rigor | Research proposals |
 
+After the College 101 Action lab, learners can practice comparing two policies
+and explaining how policy precision shifts the probabilities. [Active Inference Skills learning path (v0.2.0)](https://github.com/ActiveInferenceInstitute/aii-active-inference-skills/blob/v0.2.0/docs/guides/learning-paths.md#from-perception-to-policy-selection)
+
 ```bash
 # Render all level-adapted courses
 for course in ai-es ai-family ai-ms ai-hs ai-101 ai-401; do
