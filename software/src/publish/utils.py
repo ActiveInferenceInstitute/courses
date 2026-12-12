@@ -1,6 +1,9 @@
 """Utility functions for the publish module."""
 
 import hashlib
+from html import escape
+from html.parser import HTMLParser
+from urllib.parse import quote, unquote
 import json
 import shutil
 import os
@@ -12,6 +15,7 @@ import logging
 from . import config
 from ..batch_processing.utils import (
     find_modules_for_course,
+    module_artifacts,
     get_courses_to_process,
     require_contained,
 )
@@ -42,7 +46,7 @@ def clean_directory(path: Path, *, files: List[Path]) -> None:
             file.unlink()
 
 
-def copy_file(source: Path, destination: Path, *, root: Path) -> None:
+def copy_file(source: Path, destination: Path, *, root: Path, content: bytes | None = None) -> None:
     """Atomically replace one admitted payload without risking the previous bytes."""
     require_contained(destination, root)
     if not source.is_file():
@@ -56,7 +60,11 @@ def copy_file(source: Path, destination: Path, *, root: Path) -> None:
     try:
         with tempfile.NamedTemporaryFile(dir=destination.parent, delete=False) as stream:
             temporary = Path(stream.name)
-        shutil.copy2(source, temporary)
+        if content is None:
+            shutil.copy2(source, temporary)
+        else:
+            temporary.write_bytes(content)
+            shutil.copymode(source, temporary)
         os.replace(temporary, destination)
     finally:
         if temporary is not None and temporary.exists():
@@ -295,6 +303,96 @@ def _course_paths(repo_root: Path, courses: Optional[List[str]]) -> List[tuple]:
     return entries
 
 
+class _DashboardLinks(HTMLParser):
+    """Patch only navigation start tags, keeping inline quizzes and styles intact."""
+
+    def __init__(self, document: str, links: dict[str, str]) -> None:
+        super().__init__()
+        self.links = links
+        self.document = document
+        self.offsets = [0]
+        for line in document.split("\n"):
+            self.offsets.append(self.offsets[-1] + len(line) + 1)
+        self.edits: list[tuple[int, int, str]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag != "a":
+            return
+        href = unquote(dict(attrs).get("href") or "")
+        if href not in {"module.md", "questions.md", "practice_quiz.md", "lab.md"} and not (
+            href.startswith("../") and href.endswith("/dashboard.html")
+        ):
+            return
+        attributes = [
+            name if value is None else f'{name}="{escape(value)}"'
+            for name, value in attrs
+            if name != "href"
+        ]
+        if href in self.links:
+            attributes.append(f'href="{quote(self.links[href])}"')
+        else:
+            attributes.append('aria-disabled="true" title="Unavailable in this edition"')
+        line, column = self.getpos()
+        start = self.offsets[line - 1] + column
+        original = self.get_starttag_text()
+        assert original is not None
+        self.edits.append((start, start + len(original), "<a " + " ".join(attributes) + ">"))
+
+    def render(self) -> bytes:
+        self.feed(self.document)
+        self.close()
+        parts: list[str] = []
+        previous = 0
+        for start, end, replacement in self.edits:
+            parts.extend((self.document[previous:start], replacement))
+            previous = end
+        return ("".join(parts) + self.document[previous:]).encode("utf-8")
+
+
+def publish_dashboards(
+    course: Path,
+    destination: Path,
+    modules: list[Path],
+    *,
+    root: Path,
+    emitted: set[Path] | None = None,
+    flattened: bool = False,
+) -> int:
+    """Bind links to this publication's lessons and selected same-unit dashboards."""
+    dashboards = {module for module in modules if (module / "dashboard.html").is_file()}
+    for module in sorted(dashboards):
+        source = module / "dashboard.html"
+        require_contained(source, course)
+        relative = module.relative_to(course)
+        folder = destination / relative
+        require_contained(folder, root)
+        links = {
+            f"../{other.name}/dashboard.html": f"../{other.name}/dashboard.html"
+            for other in dashboards
+            if other.parent == module.parent
+        }
+        bindings = _load_flatten_receipt(folder) if flattened else {}
+        for item in module_artifacts(
+            module, ["html", "pdf", "md", "txt", "docx", "mp3"], output_dir=folder
+        ):
+            target = item["destination"]
+            if emitted is not None and target not in emitted:
+                continue
+            binding = bindings.get(target.relative_to(folder).as_posix())
+            if binding:
+                target = folder / binding["path"]
+                if not target.is_file():
+                    target = destination / "homework" / relative / binding["path"]
+            require_contained(target, root)
+            if target.is_file() and (not binding or _file_sha256(target) == binding["sha256"]):
+                links.setdefault(
+                    item["source"].name, Path(os.path.relpath(target, folder)).as_posix()
+                )
+        html = _DashboardLinks(source.read_bytes().decode("utf-8"), links).render()
+        copy_file(source, folder / source.name, root=root, content=html)
+    return len(dashboards)
+
+
 def copy_labs_and_dashboards(
     repo_root: Path,
     courses: Optional[List[str]] = None,
@@ -302,6 +400,7 @@ def copy_labs_and_dashboards(
     *,
     plans: Optional[List[dict]] = None,
     skip_labs: bool = False,
+    flattened: bool = False,
 ) -> int:
     """Copy selected lab sources/outputs and module-owned dashboards."""
     published = repo_root / config.PUBLISH_ROOT_NAME
@@ -310,16 +409,21 @@ def copy_labs_and_dashboards(
     for identity, course, meta in _course_paths(repo_root, courses):
         plan = by_id.get(identity)
         modules = plan["modules"] if plan is not None else find_modules_for_course(course, identity)
-        for module in modules:
-            dashboard = module / "dashboard.html"
-            if dashboard.is_file():
-                require_contained(dashboard, course)
-                copy_file(
-                    dashboard,
-                    published / identity / module.relative_to(course) / dashboard.name,
-                    root=published,
-                )
-                total += 1
+        destination = published / identity
+        emitted = (
+            None
+            if plan is None
+            else {
+                destination
+                / artifact["module"].relative_to(course)
+                / artifact["destination"].relative_to(artifact["module"] / "output")
+                for artifact in plan["artifacts"]
+                if artifact.get("module") is not None
+            }
+        )
+        total += publish_dashboards(
+            course, destination, modules, root=published, emitted=emitted, flattened=flattened
+        )
         if skip_labs or (plan is not None and not plan.get("include_course_extras", True)):
             continue
         base = course / "course" if meta.get("has_course_subdir", False) else course

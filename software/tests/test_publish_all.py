@@ -180,3 +180,37 @@ def test_cli_relative_repo_root_generates_publishes_and_copies_module_extras(tmp
     published = tmp_path / "published/ai-philosophy/01_systems"
     assert (published / "01_systems-module.md").read_bytes() == (module / "module.md").read_bytes()
     assert (published / "dashboard.html").read_bytes() == (module / "dashboard.html").read_bytes()
+
+
+def test_dashboard_follows_flattened_and_reorganized_artifacts(tmp_path):
+    module = tmp_path / "course_development/active_inference/01_philosophy/01_systems"
+    module.mkdir(parents=True)
+    (module / "module.md").write_text("# Systems")
+    (module / "questions.md").write_text("# Questions")
+    (module / "dashboard.html").write_text(
+        '<a href="module.md">Lecture</a><a href="questions.md">Questions</a>'
+    )
+    published = tmp_path / "published/ai-philosophy/01_systems"
+    published.mkdir(parents=True)
+    (published / "01_systems-module.md").write_text("Foreign content")
+    assert (
+        main(
+            [
+                "--repo-root",
+                str(tmp_path),
+                "--course",
+                "ai-philosophy",
+                "--formats",
+                "md",
+                "--no-website",
+            ]
+        )
+        == 0
+    )
+    page = (published / "dashboard.html").read_text()
+    for href, expected in [
+        ("lecture-content_01_systems-module.md", "# Systems"),
+        ("../homework/01_systems/01_systems-questions.md", "# Questions"),
+    ]:
+        assert f'href="{href}"' in page
+        assert (published / href).read_text() == expected
