@@ -57,7 +57,13 @@ Remove all content from PUBLISHED directory.
 
 ##### `copy_labs_and_dashboards(repo_root: Path, courses: Optional[List[str]] = None, verbose: bool = False) -> int`
 
-Copy labs and dashboards to PUBLISHED directory.
+Copy labs and publish dashboards after the selected outputs reach their final locations.
+Both publishing commands use `publish_dashboards` to bind each lesson to the
+first available HTML, PDF, Markdown, text, DOCX or audio rendering, in that order.
+The flattened layout uses its digest-bound receipt for renamed files and the
+homework directory for relocated questions. Only dashboards in the selected
+unit are linked as siblings. When a rendering or sibling is absent, its label
+stays visible without a link. Keep the original authoring dashboard unchanged.
 
 ##### `copy_slides(repo_root: Path, courses: Optional[List[str]] = None, verbose: bool = False) -> int`
 

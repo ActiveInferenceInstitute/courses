@@ -48,6 +48,7 @@ except ImportError:
 sys.path.insert(0, str(Path(__file__).resolve().parent / "software"))
 from src.batch_processing.config import AVAILABLE_FORMATS, COURSE_REGISTRY
 from src.batch_processing.utils import find_modules_for_course
+from src.publish.utils import publish_dashboards
 
 
 logging.basicConfig(
@@ -348,6 +349,8 @@ def run_publish(
                         course_pub / static_dir, publication_root=published_path
                     )
 
+        emitted: set[Path] = set()
+        selected_modules = []
         for module_dir in modules:
             output_dir_path = module_dir / "output"
             if not output_dir_path.exists():
@@ -381,13 +384,13 @@ def run_publish(
                         dest.parent.mkdir(parents=True, exist_ok=True)
                         shutil.copy2(f, dest)
                         total_copied += 1
+                        emitted.add(dest)
+                selected_modules.append(module_dir)
 
-            # Copy dashboard.html if present
-            dashboard = module_dir / "dashboard.html"
-            if dashboard.exists():
-                if not dry_run:
-                    shutil.copy2(dashboard, module_pub / "dashboard.html")
-                    total_copied += 1
+        if not dry_run:
+            total_copied += publish_dashboards(
+                course_path, course_pub, selected_modules, root=published_path, emitted=emitted
+            )
 
         logger.info(f"  {reg['display_name']}: published {len(modules)} modules")
 
