@@ -14,6 +14,7 @@ from typing import Dict, Any, Optional
 import logging
 
 from . import config
+from .restore import check_restore as check_restore
 from .utils import clean_directory, copy_file, get_course_config
 from ..batch_processing.config import COURSE_REGISTRY
 from ..batch_processing.utils import require_contained, resolve_course_id, select_modules

@@ -7,11 +7,11 @@ with `./run.sh metrics`; `./run.sh docs` fails if this file is stale.
 
 | Fact | Value |
 | --- | --- |
-| Tests collected (`pytest --collect-only`) | 1177 |
-| Test files (`software/tests/test_*.py`) | 72 |
-| Files scanned by the no-mocks check | 73 |
+| Tests collected (`pytest --collect-only`) | 1185 |
+| Test files (`software/tests/test_*.py`) | 73 |
+| Files scanned by the no-mocks check | 74 |
 | Importable modules (`software/src/*/__init__.py`) | 22 |
-| Python scripts (`software/scripts/*.py`) | 29 |
+| Python scripts (`software/scripts/*.py`) | 30 |
 | Pages under `docs/` (excluding `_generated/`) | 20 |
 | Pages under `software/docs/` | 18 |
 | Tracked Markdown files (excluding `docs/_generated/`) | 6781 |

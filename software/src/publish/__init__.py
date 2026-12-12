@@ -1,6 +1,6 @@
 """Publishing module for exporting course materials."""
 
-from .main import publish_course
+from .main import check_restore, publish_course
 from .utils import (
     clean_directory,
     clean_published,
@@ -16,6 +16,7 @@ from .utils import (
 )
 
 __all__ = [
+    "check_restore",
     "publish_course",
     "clean_directory",
     "clean_published",
