@@ -217,7 +217,12 @@ re-publishing:
 software/scripts/fetch_release_assets.sh published
 ```
 
-The script verifies the archive and every extracted file. See the
+The script verifies the archive and every extracted file. Some dashboards in the
+December 9 snapshot point to missing lesson files or videos. To read College 101
+offline, create a [separate copy with working navigation](software/docs/PIPELINE.md#checking-offline-navigation).
+The reading copy keeps the archived lesson text, so use the corrected Action lab above.
+
+See the
 [publishing runbook](software/docs/PIPELINE.md#publishing-renders-to-a-release) for how a
 publish run becomes a new release.
 
