@@ -509,3 +509,45 @@ def test_publication_root_cannot_overlap_authored_course(publication_repo: Path)
     assert result.returncode != 0
     assert "overlaps authored course source" in result.stdout + result.stderr
     assert _snapshot(repo) == before
+
+
+@pytest.mark.parametrize(
+    ("course", "unit"),
+    [("ai-philosophy", ""), ("ai-101", "01_philosophy"), ("youtube", "bookstreams")],
+)
+def test_dashboard_targets_only_current_outputs_and_siblings(
+    publication_repo: Path, root_publish: ModuleType, course: str, unit: str
+) -> None:
+    repo = publication_repo
+    first = _module(repo, course, str(Path(unit) / "01_systems"))
+    second = _module(repo, course, str(Path(unit) / "02_agents"))
+    omitted = _module(repo, course, str(Path(unit) / "03_missing"))
+    dashboard = b"""<a href="module.md">Lecture</a>
+<a href="lab.md">Lab</a>
+<a href="../02_agents/dashboard.html">Next</a>
+<a href="../03_missing/dashboard.html">Missing</a>
+<a href="#">Here</a><a href="https://example.org">Reference</a>
+<script>const example = '<a href="module.md">';</script>"""
+    _write(first / "dashboard.html", dashboard)
+    _write(second / "dashboard.html", b'<a href="module.md">Lecture</a>')
+    _write(omitted / "dashboard.html", b"<h1>No outputs</h1>")
+    lesson = Path("lecture-content/01_systems-module.html")
+    _write(first / "output" / lesson, b"<h1>Lecture</h1>")
+    _write(first / "output/lecture-content/01_systems-module.pdf", b"Other format")
+    _write(second / "output/lecture-content/02_agents-module.txt", b"Agents")
+    before = _snapshot(repo / "course_development")
+    target = repo / PUBLICATION_DIR / course / unit
+    _write(target / "01_systems/lab-protocols/01_systems-lab.html", b"Previous edition")
+    assert root_publish.run_publish(repo, [course], PUBLICATION_DIR, skip_clear=True)
+    assert _snapshot(repo / "course_development") == before
+    page = (target / "01_systems/dashboard.html").read_text()
+    assert f'href="{lesson.as_posix()}">Lecture' in page
+    assert 'href="../02_agents/dashboard.html"' in page
+    assert page.count('aria-disabled="true"') == 2
+    assert "03_missing" not in page and "lab.md" not in page
+    assert page.endswith(dashboard.decode().splitlines()[-1])
+    assert '<a href="#">Here</a><a href="https://example.org">' in page
+    assert (
+        'href="lecture-content/02_agents-module.txt"'
+        in (target / "02_agents/dashboard.html").read_text()
+    )

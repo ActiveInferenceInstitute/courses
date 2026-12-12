@@ -169,9 +169,6 @@ def main(argv=None) -> int:
             courses = [plan["course_id"] for plan in plans]
             selected = {plan["course_id"]: plan["modules"] for plan in plans}
             if not args.skip_copy_extras:
-                copy_labs_and_dashboards(
-                    root, courses, args.verbose, plans=plans, skip_labs=args.skip_labs
-                )
                 if "pdf" in formats:
                     copy_slides_to_modules(root, courses, args.verbose, selected_modules=selected)
                 if (
@@ -191,6 +188,15 @@ def main(argv=None) -> int:
                 ]
                 flatten_published(published, modules=modules)
                 reorganize_to_categories(published, courses, modules=modules)
+            if not args.skip_copy_extras:
+                copy_labs_and_dashboards(
+                    root,
+                    courses,
+                    args.verbose,
+                    plans=plans,
+                    skip_labs=args.skip_labs,
+                    flattened=not args.skip_flatten,
+                )
         return 0
     except (OSError, ValueError) as error:
         logger.error("Publication failed: %s", error)
