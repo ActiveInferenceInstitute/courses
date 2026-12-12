@@ -49,7 +49,7 @@ Rendered formats per module include PDF, DOCX, HTML, TXT, MD (and MP3 when
 
 The course folders are **not tracked in Git** (`.gitignore` holds `published/*/`). Each
 publish run attaches one deterministic `.tar.zst` per folder to a GitHub release — see
-[`published-2026-12-12`](https://github.com/ActiveInferenceInstitute/courses/releases/tag/published-2026-12-12)
+[`published-2026-12`](https://github.com/ActiveInferenceInstitute/courses/releases/tag/published-2026-12)
 — and the tracked manifests record every archive and member digest. Restore them with:
 
 ```bash
