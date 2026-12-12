@@ -120,6 +120,37 @@ The fetch script checks each archive's size and SHA-256 against
 bundle's `published/<asset>.sha256s` inventory, then replaces `published/<course>/`.
 Use a checkout with the matching manifest and member inventories for each release.
 
+### Checking Offline Navigation
+
+From the repository root, run the following commands in the course Python environment.
+The first command checks a restored course. The second creates a reading copy in
+a **new** directory outside the checkout and the restored tree.
+
+```bash
+python software/scripts/check_published_restore.py --course ai-101
+python software/scripts/check_published_restore.py --course ai-101 --recover-to ../college-reading
+```
+
+Open `../college-reading/ai-101/03_mathematical_frameworks/05_action/dashboard.html`.
+Use `--root /path/to/published` for an external restore, or omit `--course` to
+check every catalogued course. Both commands work offline. They match the files
+in each selected folder against the checkout's member inventory, then check local
+dashboard links within that course. They skip external URLs and page fragments.
+
+The JSON report separates `original` from `reading_copy`. Exit code 0 means
+no unresolved local links in the requested tree, 1 means unresolved links
+(see `examples`), and 2 indicates an input, integrity or filesystem error.
+Recovery reuses the publisher only when the affected course's authoring
+dashboards match the archived bytes. It links available lessons, labels
+unavailable items as disabled, and checks every non-dashboard digest again.
+Other broken links remain visible in the report. Always start with a fresh
+destination. A failed copy may be incomplete.
+
+Keep the original restore for release verification. The copy changes navigation
+only and retains the older Action exercise in the December 9 snapshot. Use the
+[corrected lesson](../../course_development/active_inference_101/03_mathematical_frameworks/05_action/lab.md)
+for the policy comparison.
+
 ---
 
 ## Publishing Renders to a Release
@@ -154,7 +185,9 @@ release tag, and the tag plus the manifest and inventories move together in one 
 7. Verify what the release serves, not what was uploaded: download the assets back,
    compare `sha256sum` with `published/release-manifest.tsv`, and run the fetch command
    in a fresh clone. The restored `published/` tree must match the publisher's tree
-   byte-for-byte.
+   byte-for-byte. Run `python software/scripts/check_published_restore.py` without
+   `--recover-to` and inspect both unresolved links and disabled labels before
+   recommending the release to learners.
 
 ---
 
