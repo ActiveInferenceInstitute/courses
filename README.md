@@ -195,18 +195,19 @@ See **[YouTube Documentation](software/docs/YOUTUBE.md)** for the transcription 
 
 ## 📦 Published Corpus
 
-> **College 101 Action lab correction.** The December 12 snapshot includes the
-> [corrected Action lab](course_development/active_inference_101/03_mathematical_frameworks/05_action/lab.md).
+> **College 101 Action lab correction.** Use the
+> [corrected Action lab](course_development/active_inference_101/03_mathematical_frameworks/05_action/lab.md)
+> or its [updated rendered formats](course_development/active_inference_101/03_mathematical_frameworks/05_action/output/lab-protocols/).
 > A perfect observation of a fair binary state gives `ln(2)` nats of information.
 > Compare both policies’ total costs. Exploration costs `-(1 + ln(2))`, about
 > `-1.693`. At 70% the known source costs `-1.8`, so it wins. At 50% it costs
-> `-1`, so exploration wins. The
-> [December 9 snapshot](https://github.com/ActiveInferenceInstitute/courses/releases/tag/published-2026-12)
-> contains the original worksheet.
+> `-1`, so exploration wins. The December 9 snapshot contains the original
+> worksheet. Follow [the replacement snapshot issue](https://github.com/ActiveInferenceInstitute/courses/issues/62)
+> for publication status.
 
 `published/` holds the rendered course tree (19 course folders, about 486 MB of
 members). Those folders are not tracked in Git; each is attached to a GitHub release as
-a deterministic `.tar.zst` bundle (currently [`published-2026-12-12`](https://github.com/ActiveInferenceInstitute/courses/releases/tag/published-2026-12-12)),
+a deterministic `.tar.zst` bundle (currently [`published-2026-12`](https://github.com/ActiveInferenceInstitute/courses/releases/tag/published-2026-12)),
 with sizes and SHA-256 digests in
 `published/release-manifest.tsv` and per-member digests in each bundle's
 `published/<asset>.sha256s` inventory. Restore the tree before browsing or
