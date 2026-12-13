@@ -146,10 +146,27 @@ unavailable items as disabled, and checks every non-dashboard digest again.
 Other broken links remain visible in the report. Always start with a fresh
 destination. A failed copy may be incomplete.
 
-Keep the original restore for release verification. The copy changes navigation
-only and retains the older Action exercise in the December 9 snapshot. Use the
-[corrected lesson](../../course_development/active_inference_101/03_mathematical_frameworks/05_action/lab.md)
-for the policy comparison.
+Keep the original restore for reproducibility. By default only navigation changes.
+To teach the [corrected lesson](../../course_development/active_inference_101/03_mathematical_frameworks/05_action/lab.md)
+from the December 9 snapshot, request the erratum explicitly.
+
+```bash
+python software/scripts/check_published_restore.py --course ai-101 --recover-to ../college-corrected --correct-action
+```
+
+The corrected exercise compares the complete costs of both policies. It uses
+`ln(2)` nats for perfect information about a fair binary state, making the known
+option preferable at 70% and exploration preferable at 50%. Open the module’s
+`lab-protocols/05_action-lab.html` to read the worked comparison.
+
+The option requires a separate copy that includes College 101. It checks the
+reviewed lesson source, the lab’s Word, HTML, Markdown, PDF and text files, and the
+module website against distinct SHA-256 digests before copying. If a source or
+render changes, review the complete set before updating the pins in
+[`restore.py`](../src/publish/restore.py). Inspect `action_correction` for the source
+digest and both hashes of every replaced member. All other lesson files must
+retain their published digests. The procedure neither renders new output nor
+changes the release manifest, tag or public downloads.
 
 ---
 
