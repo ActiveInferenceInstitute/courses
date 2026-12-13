@@ -173,3 +173,28 @@ def test_action_correction_needs_separate_copy_and_archived_members(tmp_path: Pa
     with pytest.raises(ValueError, match="missing"):
         check_restore(repo, restored, recover_to=tmp_path / "copy", correct_action=True)
     assert not (tmp_path / "copy").exists()
+
+
+def test_lesson_recovery_is_opt_in_and_rechecks_resource_digests(tmp_path: Path) -> None:
+    repo, restored, source = _edition(tmp_path, '<a href="#here">Here</a>')
+    member = "unit/01_action/lecture-content/01_action-module.html"
+    lecture = restored / "ai-101" / member
+    old = hashlib.sha256(lecture.read_bytes()).hexdigest()
+    lecture.write_text('<a href="../../resources/glossary.md">Terms</a>')
+    digest = hashlib.sha256(lecture.read_bytes()).hexdigest()
+    record = repo / "published/published-ai-101.tar.zst.sha256s"
+    record.write_text(record.read_text().replace(old, digest))
+    glossary = source.parents[1] / "resources/glossary.md"
+    glossary.parent.mkdir()
+    glossary.write_text("# Terms\n\nA **policy** specifies a sequence of controls.")
+    assert check_restore(repo, restored)[0]["original"]["broken"] == 0
+    out = tmp_path / "recovered"
+    (report,) = check_restore(repo, restored, recover_to=out, link_lessons=True)
+    assert report["original"]["broken"] == 1 and report["reading_copy"]["broken"] == 0
+    assert report["lesson_links"]["changed"][member]["original"] == digest
+    guide = out / "ai-101/resources/glossary.html"
+    assert report["lesson_links"]["added"]["resources/glossary.html"]["replacement"] == (
+        hashlib.sha256(guide.read_bytes()).hexdigest()
+    )
+    assert hashlib.sha256(lecture.read_bytes()).hexdigest() == digest
+    assert not (restored / "ai-101/resources").exists()

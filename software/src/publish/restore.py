@@ -11,6 +11,7 @@ from urllib.parse import unquote, urlsplit
 
 from ..batch_processing.config import COURSE_REGISTRY
 from ..batch_processing.utils import require_contained
+from .lessons import publish_lesson_links
 from .utils import copy_file, publish_dashboards
 
 
@@ -76,13 +77,15 @@ class _Links(HTMLParser):
             self.paths.append(unquote(url.path))
 
 
-def _navigation(folder: Path, members: dict[str, str]) -> dict:
-    dashboards = broken_pages = resolved = broken = disabled = 0
+def _navigation(folder: Path, members: dict[str, str], *, lessons: bool = False) -> dict:
+    dashboards = pages = broken_dashboards = broken_pages = resolved = broken = disabled = 0
     examples: list[dict[str, str]] = []
     for name in sorted(members):
-        if Path(name).name != "dashboard.html":
+        if Path(name).name != "dashboard.html" and not (lessons and name.endswith(".html")):
             continue
-        dashboards += 1
+        is_dashboard = Path(name).name == "dashboard.html"
+        dashboards += is_dashboard
+        pages += 1
         links = _Links()
         links.feed((folder / name).read_text(encoding="utf-8"))
         links.close()
@@ -96,11 +99,15 @@ def _navigation(folder: Path, members: dict[str, str]) -> dict:
                 missing = True
                 broken += 1
                 if len(examples) < 5:
-                    examples.append({"dashboard": name, "target": path})
+                    examples.append(
+                        {"dashboard" if is_dashboard else "lesson": name, "target": path}
+                    )
         broken_pages += missing
+        broken_dashboards += missing and is_dashboard
     return dict(
         dashboards=dashboards,
-        broken_dashboards=broken_pages,
+        broken_dashboards=broken_dashboards,
+        **({"pages": pages, "broken_pages": broken_pages} if lessons else {}),
         resolved=resolved,
         broken=broken,
         disabled=disabled,
@@ -150,6 +157,7 @@ def check_restore(
     course: str | None = None,
     recover_to: Path | None = None,
     correct_action: bool = False,
+    link_lessons: bool = False,
 ) -> list[dict]:
     """Check selected restored course folders against this checkout's release inventories."""
     if correct_action and (recover_to is None or course not in (None, "ai-101")):
@@ -181,7 +189,7 @@ def check_restore(
     for identity, members in inventory.items():
         folder = restored / identity
         _verify(folder, members)
-        navigation = _navigation(folder, members)
+        navigation = _navigation(folder, members, lessons=link_lessons)
         results.append(dict(course=identity, members=len(members), original=navigation))
         if recover_to is None or not navigation["broken"]:
             continue
@@ -218,6 +226,14 @@ def check_restore(
                     copy_file(render, copy / name, root=copy)
                     expected[name] = digests["replacement"]
                 result["action_correction"] = correction
+            if link_lessons and identity in plans:
+                details = publish_lesson_links(plans[identity][0], copy, set(expected))
+                for key in ("changed", "added"):
+                    for page, entry in details[key].items():
+                        if key == "changed" and expected[page] != entry["original"]:
+                            raise ValueError(f"Unexpected lesson digest: {page}")
+                        expected[page] = entry["replacement"]
+                result["lesson_links"] = details
             _verify(copy, expected, reading_copy=True)
-            result["reading_copy"] = _navigation(copy, inventory[identity])
+            result["reading_copy"] = _navigation(copy, expected, lessons=link_lessons)
     return results
