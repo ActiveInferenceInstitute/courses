@@ -24,12 +24,17 @@ def main() -> int:
     parser.add_argument(
         "--recover-to",
         type=Path,
-        help="Make a separate reading copy in a new directory, changing only dashboard links",
+        help="Make a separate reading copy in a new directory, repairing dashboard links",
     )
     parser.add_argument(
         "--correct-action",
         action="store_true",
         help="Include six reviewed College 101 Action renders in a separate --recover-to copy",
+    )
+    parser.add_argument(
+        "--link-lessons",
+        action="store_true",
+        help="Check all HTML links and rebase lesson links in a separate --recover-to copy",
     )
     args = parser.parse_args()
     try:
@@ -39,6 +44,7 @@ def main() -> int:
             course=args.course,
             recover_to=args.recover_to,
             correct_action=args.correct_action,
+            link_lessons=args.link_lessons,
         )
     except (ValueError, OSError) as error:
         parser.error(str(error))
