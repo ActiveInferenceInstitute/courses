@@ -39,3 +39,19 @@ the source checkout. Stage 4 records its verdict in
 `output/reports/validation_report.md`. The source and artifact bindings are
 recorded in `output/reports/rendered_provenance.json`. Use a disposable
 checkout to keep the generated files separate from source edits.
+
+## Cover and graphical abstract
+
+A source module produces HTML, PDF, text and Word documents. Identity and prerequisites can be checked independently of the rendered bytes. The [cover drawing](art/cover.svg) appears on physical page 1.
+
+Follow a module from its source identity to an offline edition. See the [graphical abstract](art/graphical-abstract.svg) on page 2.
+
+The editable SVG drawings contain titles and text descriptions. The renderer
+reads their checked-in PNG exports. After editing a drawing, reproduce both
+exports from the repository root using librsvg and Arial.
+
+```sh
+for figure in cover graphical-abstract; do
+  rsvg-convert -z 2 -o "docs/manuscript/art/$figure.png" "docs/manuscript/art/$figure.svg"
+done
+```
