@@ -86,7 +86,11 @@ Canonical definitions for all key terms used across the Active Inference curricu
 
 - **Generalized Coordinates** — An extended state description including position, velocity, acceleration, and higher-order derivatives. Used in continuous-time Active Inference to handle temporal dynamics.
 
-- **Generative Model** — A probabilistic model of how observations are generated from hidden causes. Specified by matrices `A, B, C, D, E` in discrete state-spaces. The agent's "model of the world" that generates predictions. Distinguished from the generative process.
+- **Generative Model** — A generative model is the agent's internal representation of the environment, expressed as the joint distribution `p(x, y) = p(y | x) p(x)` over hidden states `x` and observations `y`.
+
+  In the [course notation](notation_table.md), `x` corresponds to the hidden state `s` and `y` to the observation `o`. Suppose a noisy sensor reports whether a light is on. The initial state distribution `D` assigns probability 0.4 to the light being on. The likelihood matrix `A` assigns a positive reading probability of 0.8 if the light is on and 0.2 if it is off. The joint probability of an on state and a positive reading is `0.4 × 0.8 = 0.32`. A positive reading has probability `0.32 + 0.6 × 0.2 = 0.44`, so observing it raises the probability of the light being on to `0.32 / 0.44 = 8/11`.
+
+  In a sequence, `B` describes transitions under actions. For policy selection, `C` encodes preferences over outcomes and `E` the prior over policies. These play different roles from the likelihood. The physical light and sensor form part of the **generative process**. Their actual error rates can differ from those in the model.
 
 - **Generative Process** — The actual process that generates the agent's observations. The "real world" that the generative model attempts to capture. The generative process is never directly accessible; only observations are.
 
