@@ -26,10 +26,19 @@ def main() -> int:
         type=Path,
         help="Make a separate reading copy in a new directory, changing only dashboard links",
     )
+    parser.add_argument(
+        "--correct-action",
+        action="store_true",
+        help="Include six reviewed College 101 Action renders in a separate --recover-to copy",
+    )
     args = parser.parse_args()
     try:
         reports = check_restore(
-            SOFTWARE.parent, args.root, course=args.course, recover_to=args.recover_to
+            SOFTWARE.parent,
+            args.root,
+            course=args.course,
+            recover_to=args.recover_to,
+            correct_action=args.correct_action,
         )
     except (ValueError, OSError) as error:
         parser.error(str(error))

@@ -100,3 +100,76 @@ def test_check_restore_rejects_escape_in_inventory(tmp_path: Path) -> None:
     inventory.write_text(f"{'0' * 64}  published/ai-101/../other\n")
     with pytest.raises(ValueError, match="Invalid or duplicate inventory"):
         check_restore(repo, restored)
+
+
+ACTION = Path("03_mathematical_frameworks/05_action")
+
+
+def _action_edition(tmp_path: Path) -> tuple[Path, Path, Path]:
+    repo, restored, _ = _edition(tmp_path, '<a href="module.md">Lesson</a>')
+    source = Path("course_development/active_inference_101") / ACTION
+    current = Path(__file__).resolve().parents[2] / source
+    target = repo / source
+    target.mkdir(parents=True)
+    (target / "lab.md").write_bytes((current / "lab.md").read_bytes())
+    records = next((repo / "published").glob("*.sha256s"))
+    names = [
+        "website/index.html",
+        *(f"lab-protocols/05_action-lab.{ext}" for ext in ("docx", "html", "md", "pdf", "txt")),
+    ]
+    with records.open("a") as stream:
+        for name in names:
+            output = target / "output" / name
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_bytes((current / "output" / name).read_bytes())
+            original = restored / "ai-101" / ACTION / name
+            original.parent.mkdir(parents=True, exist_ok=True)
+            original.write_text("Archived exercise")
+            digest = hashlib.sha256(original.read_bytes()).hexdigest()
+            stream.write(f"{digest}  published/ai-101/{ACTION}/{name}\n")
+    return repo, restored, target
+
+
+def test_action_correction_changes_only_requested_copy(tmp_path: Path) -> None:
+    repo, restored, source = _action_edition(tmp_path)
+    ordinary = tmp_path / "ordinary"
+    corrected = tmp_path / "corrected"
+    check_restore(repo, restored, recover_to=ordinary)
+    (report,) = check_restore(repo, restored, recover_to=corrected, correct_action=True)
+    assert report["reading_copy"]["broken"] == 0
+    evidence = report["action_correction"]
+    assert evidence["lesson_sha256"] == hashlib.sha256((source / "lab.md").read_bytes()).hexdigest()
+    assert len(evidence["outputs"]) == 6
+    for name, digests in evidence["outputs"].items():
+        member = Path("ai-101") / name
+        assert (
+            (restored / member).read_text()
+            == (ordinary / member).read_text()
+            == "Archived exercise"
+        )
+        assert digests["original"] == hashlib.sha256((restored / member).read_bytes()).hexdigest()
+        replacement = (source / "output" / Path(name).relative_to(ACTION)).read_bytes()
+        assert (corrected / member).read_bytes() == replacement
+        assert digests["replacement"] == hashlib.sha256(replacement).hexdigest()
+    assert (corrected / "ai-101/unit/01_action/more reading.txt").read_text() == "Notes"
+
+
+@pytest.mark.parametrize(
+    "target", ["lab.md", "output/website/index.html", "output/lab-protocols/05_action-lab.docx"]
+)
+def test_unreviewed_action_revision_stops_before_copy(tmp_path: Path, target: str) -> None:
+    repo, restored, source = _action_edition(tmp_path)
+    (source / target).write_text("New revision")
+    out = tmp_path / "copy"
+    with pytest.raises(ValueError, match="Action correction"):
+        check_restore(repo, restored, recover_to=out, correct_action=True)
+    assert not out.exists()
+
+
+def test_action_correction_needs_separate_copy_and_archived_members(tmp_path: Path) -> None:
+    repo, restored, _ = _edition(tmp_path, "<h1>Lesson</h1>")
+    with pytest.raises(ValueError, match="reading copy"):
+        check_restore(repo, restored, correct_action=True)
+    with pytest.raises(ValueError, match="missing"):
+        check_restore(repo, restored, recover_to=tmp_path / "copy", correct_action=True)
+    assert not (tmp_path / "copy").exists()

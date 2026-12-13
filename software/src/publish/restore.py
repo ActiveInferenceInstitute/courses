@@ -11,7 +11,7 @@ from urllib.parse import unquote, urlsplit
 
 from ..batch_processing.config import COURSE_REGISTRY
 from ..batch_processing.utils import require_contained
-from .utils import publish_dashboards
+from .utils import copy_file, publish_dashboards
 
 
 def _digest(path: Path) -> str:
@@ -108,10 +108,52 @@ def _navigation(folder: Path, members: dict[str, str]) -> dict:
     )
 
 
+# Reviewed College 101 lesson and renders for the December 9 erratum (#62).
+# A new lesson or any changed format requires a fresh review of the complete set.
+_ACTION = "03_mathematical_frameworks/05_action"
+_LESSON = "dd02bf6065ceb5ebd9cd14fa4b74c8ecc55ed3f8630229be5952f612ed709731"
+_RENDERS = {
+    "lab-protocols/05_action-lab.docx": "2d3f0004d19e352d880339657a3076e471ed918e0a96da669a3096057858d37a",
+    "lab-protocols/05_action-lab.html": "9d3dc16165fa8660a7790d741d76ad6d7caa06a360986cb016272ae7da01d74b",
+    "lab-protocols/05_action-lab.md": "8aacdbfbbfc88025a255926acbd04712342a2dffe3998a2f6d594110a6e0aa0b",
+    "lab-protocols/05_action-lab.pdf": "36166d73ac22cac8a5ca5fa183a95e14e09e6c49a58c4af21a36391252be49f3",
+    "lab-protocols/05_action-lab.txt": "defab7b1ac906daa225b4924ff12a7852481a91611b1ba745e4c84694a8f9768",
+    "website/index.html": "4d810fc61c8c2c7bd1030889ee9ca83d00bc308ecc3a0aefb1e5b97bd4b87d46",
+}
+
+
+def _action_correction(repo: Path, members: dict[str, str]) -> dict:
+    """Bind each reviewed render to its own digest, separate from the lesson source."""
+    module = repo / COURSE_REGISTRY["ai-101"]["rel_path"] / _ACTION
+    lesson = module / "lab.md"
+    outputs = {}
+    for name, replacement in _RENDERS.items():
+        member = f"{_ACTION}/{name}"
+        if member not in members:
+            raise ValueError(f"Action correction missing archived member: {member}")
+        outputs[member] = {"original": members[member], "replacement": replacement}
+    require_contained(lesson, repo)
+    if _digest(lesson) != _LESSON:
+        raise ValueError(f"Action correction source changed: {lesson}")
+    for name, digest in _RENDERS.items():
+        render = module / "output" / name
+        require_contained(render, repo)
+        if _digest(render) != digest:
+            raise ValueError(f"Action correction render changed: {render}")
+    return {"lesson_sha256": _LESSON, "outputs": outputs}
+
+
 def check_restore(
-    repo: Path, restored: Path, *, course: str | None = None, recover_to: Path | None = None
+    repo: Path,
+    restored: Path,
+    *,
+    course: str | None = None,
+    recover_to: Path | None = None,
+    correct_action: bool = False,
 ) -> list[dict]:
     """Check selected restored course folders against this checkout's release inventories."""
+    if correct_action and (recover_to is None or course not in (None, "ai-101")):
+        raise ValueError("The Action correction requires a separate reading copy including ai-101")
     catalog = repo / "published"
     with (catalog / "release-manifest.tsv").open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream, delimiter="\t"))
@@ -133,6 +175,7 @@ def check_restore(
     if course is not None:
         inventory = {course: inventory[course]}
 
+    correction = _action_correction(repo, inventory.get("ai-101", {})) if correct_action else None
     results: list[dict] = []
     plans: dict[str, tuple[Path, list[Path]]] = {}
     for identity, members in inventory.items():
@@ -167,6 +210,14 @@ def check_restore(
             if identity in plans:
                 source, modules = plans[identity]
                 publish_dashboards(source, copy, modules, root=copy)
-            _verify(copy, inventory[identity], reading_copy=True)
+            expected = inventory[identity].copy()
+            if identity == "ai-101" and correction is not None:
+                source = repo / COURSE_REGISTRY[identity]["rel_path"] / _ACTION / "output"
+                for name, digests in correction["outputs"].items():
+                    render = source / Path(name).relative_to(_ACTION)
+                    copy_file(render, copy / name, root=copy)
+                    expected[name] = digests["replacement"]
+                result["action_correction"] = correction
+            _verify(copy, expected, reading_copy=True)
             result["reading_copy"] = _navigation(copy, inventory[identity])
     return results

@@ -15,7 +15,7 @@ Scripts in this directory are entry points for manual or automated workflows. Th
 |--------|---------|-------------------|
 | `publish_all.py` | Full generation & publishing pipeline | `src.publish`, `batch_processing` |
 | `generate_all_outputs.py` | Generate PDFs, HTML, MP3 for a course | `src.batch_processing` |
-| `check_published_restore.py` | Check restored member digests and dashboard links, optionally create a reading copy | `src.publish.check_restore` |
+| `check_published_restore.py` | Check member digests and dashboard links, optionally create a reading copy with the reviewed Action correction | `src.publish.check_restore` |
 | `validate_outputs.py` | Verify file existence and quality | `src.validation` |
 
 ### Content Maintenance
