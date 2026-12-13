@@ -137,6 +137,29 @@ check every catalogued course. Both commands work offline. They match the files
 in each selected folder against the checkout's member inventory, then check local
 dashboard links within that course. They skip external URLs and page fragments.
 
+For a complete HTML path check, include `--link-lessons`. Use a new directory
+for every attempt. This example also applies the reviewed Action correction.
+
+```bash
+python software/scripts/check_published_restore.py --root ../restored \
+  --link-lessons --correct-action --recover-to ../reading
+```
+
+A lecture written in `module.md` can link to `../02_agents/module.md`.
+The exported lecture is one directory deeper. The publisher looks up the
+target from the original module folder, then builds a relative link to the
+emitted HTML file. A stale file left by a previous run cannot qualify a target.
+Unit introductions and the glossary, notation table and cross-course map
+are rendered on demand from the trusted checkout. Related material absent
+from the edition stays visible as a disabled label in those guides.
+
+With the flag, the report counts local anchor paths in **all** HTML files.
+`lesson_links.changed` records both hashes of each revised page.
+`lesson_links.added` records the source path, source digest and new guide
+digest. Original inputs remain unchanged. This checks relative file targets
+only. Fragment IDs, external destinations and embedded assets require
+separate checks.
+
 The JSON report separates `original` from `reading_copy`. Exit code 0 means
 no unresolved local links in the requested tree, 1 means unresolved links
 (see `examples`), and 2 indicates an input, integrity or filesystem error.

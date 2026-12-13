@@ -315,13 +315,17 @@ class _DashboardLinks(HTMLParser):
             self.offsets.append(self.offsets[-1] + len(line) + 1)
         self.edits: list[tuple[int, int, str]] = []
 
+    def select(self, href: str) -> bool:
+        """Only authoring links understood by this publication format are candidates."""
+        return href in {"module.md", "questions.md", "practice_quiz.md", "lab.md"} or (
+            href.startswith("../") and href.endswith("/dashboard.html")
+        )
+
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag != "a":
             return
         href = unquote(dict(attrs).get("href") or "")
-        if href not in {"module.md", "questions.md", "practice_quiz.md", "lab.md"} and not (
-            href.startswith("../") and href.endswith("/dashboard.html")
-        ):
+        if not self.select(href):
             return
         attributes = [
             name if value is None else f'{name}="{escape(value)}"'

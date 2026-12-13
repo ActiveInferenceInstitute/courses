@@ -48,6 +48,7 @@ except ImportError:
 sys.path.insert(0, str(Path(__file__).resolve().parent / "software"))
 from src.batch_processing.config import AVAILABLE_FORMATS, COURSE_REGISTRY
 from src.batch_processing.utils import find_modules_for_course
+from src.publish.lessons import publish_lesson_links
 from src.publish.utils import publish_dashboards
 
 
@@ -391,6 +392,12 @@ def run_publish(
             total_copied += publish_dashboards(
                 course_path, course_pub, selected_modules, root=published_path, emitted=emitted
             )
+
+            if emitted:
+                navigation = publish_lesson_links(
+                    course_path, course_pub, {p.relative_to(course_pub).as_posix() for p in emitted}
+                )
+                total_copied += len(navigation["added"])
 
         logger.info(f"  {reg['display_name']}: published {len(modules)} modules")
 
