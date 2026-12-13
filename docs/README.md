@@ -75,3 +75,12 @@ match a fresh generation.
 ## Documentation areas
 
 - [Curriculum structure and contract](curriculum/README.md)
+
+## Does the published module match its source?
+
+Follow the [publication method](manuscript/02_methods.md) from an authored
+module through the course and format choices in `publish.toml`. Locate the
+corresponding output. The
+[reported limitations](manuscript/03_results_and_limitations.md) explain
+why a file's presence alone cannot establish freshness. Compare its contents
+with a replay under the same configuration.
