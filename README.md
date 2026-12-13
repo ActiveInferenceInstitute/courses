@@ -220,7 +220,16 @@ software/scripts/fetch_release_assets.sh published
 The script verifies the archive and every extracted file. Some dashboards in the
 December 9 snapshot point to missing lesson files or videos. To read College 101
 offline, create a [separate copy with working navigation](software/docs/PIPELINE.md#checking-offline-navigation).
-The reading copy keeps the archived lesson text, so use the corrected Action lab above.
+By default the copy preserves the archived lesson text. To include the corrected
+Action exercise in all six formats, use the course Python environment after restoring
+the release and choose a new directory outside this checkout.
+
+```bash
+python software/scripts/check_published_restore.py --course ai-101 --recover-to ../college-corrected --correct-action
+```
+
+The report lists the original and replacement hashes. Your local copy leaves the
+downloaded release unchanged.
 
 See the
 [publishing runbook](software/docs/PIPELINE.md#publishing-renders-to-a-release) for how a
