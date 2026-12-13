@@ -1,5 +1,7 @@
 # Structured Active Inference Curricula and Their Publication Workflow
 
+**[Daniel Ari Friedman](https://orcid.org/0000-0001-6232-9096)** · Active Inference Institute
+
 A source review of the Active Inference Institute courses repository. [Pinned source tree](https://github.com/ActiveInferenceInstitute/courses/tree/486b4dae7d0af33d5ec95b50faed7643173fc1f6).
 
 - [Abstract](00_abstract.md)
