@@ -21,13 +21,14 @@ Publishes course materials to the published directory.
 
 - Dictionary with keys: `course`, `modules_published`, `syllabus_files`, `total_files`, `modules`, `errors`
 
-#### `check_restore(repo, restored, *, course=None, recover_to=None, correct_action=False)`
+#### `check_restore(repo, restored, *, course=None, recover_to=None, correct_action=False, link_lessons=False)`
 
 Check extracted course folders against the checkout's tracked inventory and
 return per-course navigation counts with examples. Supply a new external
 directory to rebuild links from matching authoring dashboards in a separate
 reading copy. Set `correct_action=True` only for a copy including College 101
 to replace the six reviewed Action renders and record both sets of digests.
+Use `link_lessons=True` to check every HTML page and rebase nested lesson links in the new reading copy. The report records updated page and guide hashes.
 A `ValueError` or `OSError` indicates a rejected input or failed
 copy. Inspect `broken` even after a successful digest check.
 See the [offline navigation guide](../../docs/PIPELINE.md#checking-offline-navigation).

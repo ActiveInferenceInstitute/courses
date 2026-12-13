@@ -551,3 +551,19 @@ def test_dashboard_targets_only_current_outputs_and_siblings(
         'href="lecture-content/02_agents-module.txt"'
         in (target / "02_agents/dashboard.html").read_text()
     )
+
+
+def test_publish_only_rebases_lecture_links_after_copy(
+    publication_repo: Path, root_publish: ModuleType
+) -> None:
+    repo = publication_repo
+    course = "ai-101"
+    first = _module(repo, course, "01_philosophy/01_systems")
+    second = _module(repo, course, "01_philosophy/02_agents")
+    original = b'<a href="../02_agents/module.md">Agents</a>'
+    _write(first / "output/website/index.html", original)
+    _write(second / "output/lecture-content/02_agents-module.html", b"Agents")
+    assert root_publish.run_publish(repo, [course], PUBLICATION_DIR)
+    site = repo / PUBLICATION_DIR / course / "01_philosophy/01_systems/website/index.html"
+    assert 'href="../../02_agents/lecture-content/02_agents-module.html"' in site.read_text()
+    assert (first / "output/website/index.html").read_bytes() == original
