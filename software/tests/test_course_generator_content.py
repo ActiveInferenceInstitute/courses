@@ -279,3 +279,32 @@ class TestResourceContent:
         """Test learning pathways has pathway descriptions."""
         result = render_resource_learning_pathways(sample_curriculum)
         assert "Pathway 1" in result
+
+
+def test_robotics_guides_link_every_tracked_module_once() -> None:
+    """A misspelled unit in the generator must not break both maps in sync."""
+    import subprocess
+    from pathlib import Path
+
+    from scripts.check_docs import LINK_RE
+    from src.course_generator.config import CURRICULUM_ROBOTICS
+
+    curriculum = CURRICULUM_ROBOTICS
+    root = Path(__file__).resolve().parents[2] / curriculum.parent_dir / curriculum.id
+    tracked = subprocess.check_output(
+        ["git", "ls-files", ":(glob)??_*/??_*/README.md"], cwd=root, text=True
+    ).splitlines()
+    expected = sorted(root / name for name in tracked)
+    assert len(expected) == sum(len(course.modules) for course in curriculum.courses)
+
+    for guide, render in (
+        (root / "OVERVIEW.md", render_root_overview),
+        (root / "resources/cross_course_map.md", render_resource_cross_course_map),
+    ):
+        for text in (guide.read_text(encoding="utf-8"), render(curriculum)):
+            targets = [
+                (guide.parent / link).resolve()
+                for link in LINK_RE.findall(text)
+                if link.endswith("/README.md")
+            ]
+            assert sorted(targets) == expected, guide

@@ -865,7 +865,7 @@ CURRICULUM_ROBOTICS = CurriculumConfig(
                 "Hardware Lab",
             ),
             (
-                "02_bioinspired_design",
+                "02_bio_inspired_design",
                 "Bio-Inspired Design",
                 "Biomimicry & neural architectures",
                 "Design Challenge",
