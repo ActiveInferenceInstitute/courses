@@ -12,3 +12,7 @@ Ask the learner to predict outcomes before checking the calculations. The catalo
 Let `p` be the exploit policy's predicted food probability. Its score is `4p - 1`, and the explore score stays `1 + ln(2)` in this exercise. Set these equal to obtain the tie at `p = (2 + ln(2)) / 4`, about `0.6733`. Try one probability on either side and explain the change in preference. At the tie, the two policies are equally probable under the same prior weight and finite precision.
 
 For a different cue, first calculate its information gain under the declared context prior and likelihood. Recalculate the boundary only after identifying which predicted outcomes and numerical weights remain fixed.
+
+## Distinguish a policy cost change from a prior change
+
+Start with two one-step policies, equal costs and equal priors. The posterior weights should match. Change just one prior, then separately restore the priors and change just one cost. Record the sign convention and the normalization for both comparisons. Increased precision alone leaves equal-cost, equal-prior policies tied.
