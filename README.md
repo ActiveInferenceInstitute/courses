@@ -59,7 +59,7 @@ All courses share a unified **8-topic spine** grounded in the Free Energy Princi
 - **[Embodied Cognition](course_development/domains/active_inference_embodied)** (Somatic practice)
 - **[Organizations](course_development/domains/active_inference_organizations)** (BioFirm framework)
 - **[Robotics](course_development/domains/active_inference_robotics)** (ROS2 & Hardware)
-- **[Crochet](course_development/domains/active_inference_crochet)** (Fiber arts & morphological computation)
+- **[Crochet](course_development/domains/active_inference_crochet/README.md)** (Fiber arts & morphological computation)
 - **[Inventions](course_development/domains/active_inference_inventions)** (Creative engineering)
 - **[Metallurgy](course_development/domains/active_inference_metallurgy)** (Materials science)
 - **[Comedy](course_development/domains/active_inference_comedy)** (Comedic structures & timing)
@@ -155,8 +155,9 @@ run and a green CI step cannot diverge ([gate commands](docs/operations/gate.md)
 ./run.sh test      # offline test gate (default)
 ./run.sh test-full # every test, including internet/API/whisper
 ./run.sh docs      # relative links + generated facts current
-./run.sh gnn       # pinned GNN conformance
-./run.sh all       # the offline arms in order
+./run.sh contract  # education contract and bundle freshness
+./run.sh gnn       # pinned GNN conformance, separate from all
+./run.sh all       # lint, types, no-mocks, test, docs and contract
 ```
 
 Wall time per arm is measured, not estimated:
