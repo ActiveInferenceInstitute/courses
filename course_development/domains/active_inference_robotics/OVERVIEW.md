@@ -20,7 +20,7 @@ Modules: [Systems](./01_robotic_systems/01_systems/README.md), [Agents](./01_rob
 
 **Perspective**: Biomimicry & neural architectures
 
-Modules: [Systems](./02_bioinspired_design/01_systems/README.md), [Agents](./02_bioinspired_design/02_agents/README.md), [Perception](./02_bioinspired_design/03_perception/README.md), [Cognition](./02_bioinspired_design/04_cognition/README.md), [Action](./02_bioinspired_design/05_action/README.md), [Learning](./02_bioinspired_design/06_learning/README.md), [Communication](./02_bioinspired_design/07_communication/README.md), [Planning](./02_bioinspired_design/08_planning/README.md)
+Modules: [Systems](./02_bio_inspired_design/01_systems/README.md), [Agents](./02_bio_inspired_design/02_agents/README.md), [Perception](./02_bio_inspired_design/03_perception/README.md), [Cognition](./02_bio_inspired_design/04_cognition/README.md), [Action](./02_bio_inspired_design/05_action/README.md), [Learning](./02_bio_inspired_design/06_learning/README.md), [Communication](./02_bio_inspired_design/07_communication/README.md), [Planning](./02_bio_inspired_design/08_planning/README.md)
 
 ### Course 3: Control & Estimation
 
