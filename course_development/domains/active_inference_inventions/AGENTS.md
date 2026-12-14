@@ -16,7 +16,7 @@ This directory contains a **4-unit** Active Inference curriculum for **inventors
 | Modules | `01_systems` through `08_planning` | 8 modules per unit (32 total) |
 | Content Files | `module.md`, `questions.md`, `practice_quiz.md`, `lab.md` | Core deliverables per module |
 | Module Docs | `README.md`, `AGENTS.md`, `dashboard.md` | Navigation and metadata |
-| Shared Resources | `resources/` | Notation, glossary, references, FAQ |
+| Shared Resources | `resources/` | [Glossary](resources/glossary.md) and [cross-course map](resources/cross_course_map.md) |
 
 ---
 
@@ -32,6 +32,8 @@ This directory contains a **4-unit** Active Inference curriculum for **inventors
 ---
 
 ## Content Rules
+
+Use the [notation guide](README.md#reading-the-notation) for the shared example. Define any additional symbols at first use and link the [glossary](resources/glossary.md) for terminology.
 
 1. **Real Methods Only** — No mocks, stubs, placeholder brackets, or `[TODO]` markers. Every module must contain substantive, technically grounded content.
 2. **8-Topic Spine** — Systems → Agents → Perception → Cognition → Action → Learning → Communication → Planning. Every unit follows this sequence.

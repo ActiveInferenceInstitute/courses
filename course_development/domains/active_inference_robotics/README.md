@@ -30,7 +30,7 @@ Welcome to **Active Inference for Robotics**. This curriculum teaches Active Inf
 | # | Course | Perspective | Lab Type |
 | --- | --- | --- | --- |
 | 1 | [Robotic Systems](./01_robotic_systems/README.md) | Sensors, actuators, embedded systems | Hardware Lab |
-| 2 | [Bio-Inspired Design](./02_bioinspired_design/README.md) | Biomimicry & neural architectures | Design Challenge |
+| 2 | [Bio-Inspired Design](./02_bio_inspired_design/README.md) | Biomimicry & neural architectures | Design Challenge |
 | 3 | [Control & Estimation](./03_control_estimation/README.md) | Kalman filters, PID, MPC, active inference | Simulation Lab |
 | 4 | [Autonomous Agents](./04_autonomous_agents/README.md) | SLAM, navigation, multi-robot coordination | ROS2 Project |
 
@@ -120,7 +120,7 @@ active_inference_robotics/
 ├── resources/             ← Shared glossary, references, cross-course map
 ├── 01_robotic_systems/
 │   ├── 01_systems/ … 08_planning/   (8 modules)
-├── 02_bioinspired_design/
+├── 02_bio_inspired_design/
 │   ├── 01_systems/ … 08_planning/   (8 modules)
 ├── 03_control_estimation/
 │   ├── 01_systems/ … 08_planning/   (8 modules)

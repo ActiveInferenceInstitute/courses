@@ -39,3 +39,16 @@ Each module contains:
 - `questions.md` — 20 study and discussion questions
 - `practice_quiz.md` — Self-assessment quiz (7 MC + 3 short answer)
 - `dashboard.html` — Interactive web dashboard
+
+## Reading the notation
+
+Imagine testing a new handle. Before each trial, write down what you expect to observe. Afterward, compare the prediction with the measurement. Keep the action, the observation and your explanation separate.
+
+| Symbol | Meaning in a model | Handle prototype |
+| --- | --- | --- |
+| `s` | Hidden state | Whether the grip is stable under load |
+| `o` | Observation | A recorded slip during the trial |
+| `q(s)` | Your current belief over possible states | How likely each grip condition seems after testing |
+| `π` | Policy, a plan for choosing actions | Try two textures under the same load before selecting one |
+
+These are reading aids. Define any additional symbols and units where they first appear. The [glossary](resources/glossary.md#active-inference-terms) distinguishes variational free energy for explaining observations from expected free energy for comparing policies. Use the [cross-course map](resources/cross_course_map.md) to connect a prototype decision with other domains.

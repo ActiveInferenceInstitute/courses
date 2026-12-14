@@ -1,6 +1,6 @@
 # Active Inference for Robotics — Agent Guidelines
 
-> **Quick Navigation**: [README](./README.md) | [Resources](./resources/) | [Robotic Systems](./01_robotic_systems/) | [Bio-Inspired Design](./02_bioinspired_design/) | [Control & Estimation](./03_control_estimation/) | [Autonomous Agents](./04_autonomous_agents/) | [Domain AGENTS](../AGENTS.md)
+> **Quick Navigation**: [README](./README.md) | [Resources](./resources/) | [Robotic Systems](./01_robotic_systems/) | [Bio-Inspired Design](./02_bio_inspired_design/) | [Control & Estimation](./03_control_estimation/) | [Autonomous Agents](./04_autonomous_agents/) | [Domain AGENTS](../AGENTS.md)
 
 ## Overview
 
@@ -16,7 +16,7 @@ This directory contains a 4-unit Active Inference curriculum for robotics engine
 | `AGENTS.md` | File | This file — agent guidelines and content standards |
 | `resources/` | Directory | Shared notation, glossary, references, and cross-course map |
 | `01_robotic_systems/` | Directory | Unit 1: Robotic Systems — Architecture and Boundaries (8 modules) |
-| `02_bioinspired_design/` | Directory | Unit 2: Bio-Inspired Design — Nature's Inference Engines (8 modules) |
+| `02_bio_inspired_design/` | Directory | Unit 2: Bio-Inspired Design — Nature's Inference Engines (8 modules) |
 | `03_control_estimation/` | Directory | Unit 3: Control & Estimation — Active Inference Controllers (8 modules) |
 | `04_autonomous_agents/` | Directory | Unit 4: Autonomous Agents — Multi-Agent Robotics (8 modules) |
 

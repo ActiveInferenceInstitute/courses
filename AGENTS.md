@@ -23,19 +23,20 @@ The gate has one entry point. Each arm is a single command, and
 ./run.sh test       # offline test gate (default arm)
 ./run.sh test-full  # every test, including internet/API/whisper
 ./run.sh docs       # relative links + generated facts current
-./run.sh gnn        # pinned GNN conformance
-./run.sh all        # the offline arms in order
+./run.sh contract   # education contract and bundle freshness
+./run.sh gnn        # pinned GNN conformance, separate from all
+./run.sh all        # lint, types, no-mocks, test, docs and contract
 ```
 
 ```bash
 # Install the engine and its development tools
-cd software && uv sync --extra dev
+(cd software && uv sync --frozen --extra dev)
 
 # Run one test file
-cd software && uv run pytest tests/test_batch_processing_main.py -v
+(cd software && uv run pytest tests/test_batch_processing_main.py -v)
 
 # Render one course to Text and Markdown
-cd software && uv run python scripts/generate_all_outputs.py --course ai-philosophy --formats txt,md
+(cd software && uv run python scripts/generate_all_outputs.py --course ai-philosophy --formats txt,md)
 
 # Preview the top-level pipeline from the repository root
 python publish.py --dry-run
