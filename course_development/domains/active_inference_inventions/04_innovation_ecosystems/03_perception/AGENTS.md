@@ -10,4 +10,4 @@
 - **Audience**: Inventors, engineers, designers, entrepreneurs, and students from any discipline
 - **Tone**: Accessible, inclusive, hands-on
 
-Ensure all content adheres to [../../resources/notation_table.md](../../resources/notation_table.md).
+Use the [course notation guide](../../README.md#reading-the-notation) and define new symbols at first use.

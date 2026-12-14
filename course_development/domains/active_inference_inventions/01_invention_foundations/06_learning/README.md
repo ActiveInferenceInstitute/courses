@@ -24,5 +24,5 @@ Part of **Invention Foundations**.
 
 ## Resources
 
-- [Notation](../../resources/notation_table.md)
+- [Notation](../../README.md#reading-the-notation)
 - [Glossary](../../resources/glossary.md)

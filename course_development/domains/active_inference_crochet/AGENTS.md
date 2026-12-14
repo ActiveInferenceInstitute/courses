@@ -1,10 +1,10 @@
 # Active Inference: Crochet Circles — Agent Guidelines
 
-> **Quick Navigation**: [OVERVIEW](./OVERVIEW.md) | [Resources](./resources/) | [Stitch & Structure](./01_stitch_and_structure/) | [Fiber & Flow](./02_fiber_and_flow/) | [Pattern & Prediction](./03_pattern_and_prediction/) | [Circle & Community](./04_circle_and_community/) | [Domain AGENTS](../AGENTS.md)
+> **Quick Navigation**: [Course guide](README.md) | [Overview](OVERVIEW.md) | [Resources](./resources/) | [Stitch & Structure](./01_stitch_and_structure/) | [Fiber & Flow](./02_fiber_and_flow/) | [Pattern & Prediction](./03_pattern_and_prediction/) | [Circle & Community](./04_circle_and_community/) | [Loop & Lattice](05_loop_and_lattice/README.md) | [Domain AGENTS](../AGENTS.md)
 
 ## Overview
 
-This directory contains a 4-course Active Inference curriculum for fiber artists, crafters, crochet circle participants, and the curious. Agents working in this repository must maintain a warm, crafty, hands-on, accessible tone — like learning from a knowledgeable crafter sitting next to you. Real craft knowledge and real science, woven together through stitch-based metaphors.
+This directory contains a five-course Active Inference curriculum for fiber artists, crafters, crochet circle participants, and the curious. Agents working in this repository must maintain a warm, crafty, hands-on, accessible tone — like learning from a knowledgeable crafter sitting next to you. Real craft knowledge and real science, woven together through stitch-based metaphors.
 
 ---
 
@@ -19,6 +19,7 @@ This directory contains a 4-course Active Inference curriculum for fiber artists
 | `02_fiber_and_flow/` | Directory | Course 2: Fiber & Flow — Materials, yarn properties, creative flow (8 modules) |
 | `03_pattern_and_prediction/` | Directory | Course 3: Pattern & Prediction — Pattern reading, design, math structure (8 modules) |
 | `04_circle_and_community/` | Directory | Course 4: Circle & Community — Social dynamics, teaching, cultural transmission (8 modules) |
+| [05_loop_and_lattice/](05_loop_and_lattice/README.md) | Directory | Course 5 covers surfaces, curvature and networks in crochet. |
 
 ---
 
@@ -33,7 +34,7 @@ Before generating or editing any content, read these files:
 | [resources/notation_table.md](./resources/notation_table.md) | **Canonical notation** — crochet abbreviations mapped to AI concepts | Before referencing any stitch or conceptual mapping |
 | [resources/glossary.md](./resources/glossary.md) | **Canonical definitions** — crochet-AI term definitions | Before using or defining any term |
 | [resources/references.md](./resources/references.md) | **Canonical references** — foundational and craft-specific sources | Before citing any source |
-| [resources/cross_course_map.md](./resources/cross_course_map.md) | **Cross-course links** — how modules connect across all 4 courses | Before adding cross-references |
+| [resources/cross_course_map.md](./resources/cross_course_map.md) | **Cross-course links** — how modules connect across the first four courses | Before adding cross-references |
 
 ### 2. Never Use Placeholders
 
@@ -94,7 +95,7 @@ This curriculum uses crochet notation alongside plain-language Active Inference 
 
 ## Topic Order Convention
 
-All 4 courses follow this exact topic order:
+All five courses follow this exact topic order:
 
 1. **Systems** → 2. **Agents** → 3. **Perception** → 4. **Cognition** → 5. **Action** → 6. **Learning** → 7. **Communication** → 8. **Planning**
 
