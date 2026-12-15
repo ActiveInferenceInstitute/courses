@@ -16,3 +16,7 @@ For a different cue, first calculate its information gain under the declared con
 ## Distinguish a policy cost change from a prior change
 
 Start with two one-step policies, equal costs and equal priors. The posterior weights should match. Change just one prior, then separately restore the priors and change just one cost. Record the sign convention and the normalization for both comparisons. Increased precision alone leaves equal-cost, equal-prior policies tied.
+
+## Compute the first-action marginal
+
+Consider a posterior over three policies with probabilities `[0.3, 0.3, 0.4]`. The first two policies begin with observe and the last begins with wait. Group by first action to get observe at 0.6 and wait at 0.4. A procedure taking the first action of the most probable whole policy would select wait. A procedure taking the most probable first action would select observe. Both use the same policy posterior, so record the aggregation rule separately from the output.
