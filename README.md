@@ -202,13 +202,12 @@ See **[YouTube Documentation](software/docs/YOUTUBE.md)** for the transcription 
 > A perfect observation of a fair binary state gives `ln(2)` nats of information.
 > Compare both policies’ total costs. Exploration costs `-(1 + ln(2))`, about
 > `-1.693`. At 70% the known source costs `-1.8`, so it wins. At 50% it costs
-> `-1`, so exploration wins. The December 9 snapshot contains the original
-> worksheet. Follow [the replacement snapshot issue](https://github.com/ActiveInferenceInstitute/courses/issues/62)
-> for publication status.
+> `-1`, so exploration wins. The December 12 snapshot includes the correction
+> in all six Action lab outputs, including the Word and mobile formats.
 
 `published/` holds the rendered course tree (19 course folders, about 486 MB of
 members). Those folders are not tracked in Git; each is attached to a GitHub release as
-a deterministic `.tar.zst` bundle (currently [`published-2026-12`](https://github.com/ActiveInferenceInstitute/courses/releases/tag/published-2026-12)),
+a deterministic `.tar.zst` bundle (currently [`published-2026-12-12`](https://github.com/ActiveInferenceInstitute/courses/releases/tag/published-2026-12-12)),
 with sizes and SHA-256 digests in
 `published/release-manifest.tsv` and per-member digests in each bundle's
 `published/<asset>.sha256s` inventory. Restore the tree before browsing or
@@ -218,19 +217,21 @@ re-publishing:
 software/scripts/fetch_release_assets.sh published
 ```
 
-The script verifies the archive and every extracted file. Some dashboards in the
-December 9 snapshot point to missing lesson files or videos. To read College 101
-offline, create a [separate copy with working navigation](software/docs/PIPELINE.md#checking-offline-navigation).
-By default the copy preserves the archived lesson text. To include the corrected
-Action exercise in all six formats, use the course Python environment after restoring
-the release and choose a new directory outside this checkout.
+The script verifies every archive and every extracted file. Dashboards
+link to the files included in the release. An unavailable resource appears
+as a disabled label. Check all dashboards from the course Python environment
+with the first command below. The second command repairs links inside nested
+lesson pages in a **new** reading directory outside the checkout.
 
 ```bash
-python software/scripts/check_published_restore.py --course ai-101 --recover-to ../college-corrected --correct-action
+python software/scripts/check_published_restore.py
+python software/scripts/check_published_restore.py --link-lessons --recover-to ../course-reading
 ```
 
-The report lists the original and replacement hashes. Your local copy leaves the
-downloaded release unchanged.
+Keep the original restore for reproducibility. For the
+[December 9 edition](https://github.com/ActiveInferenceInstitute/courses/releases/tag/published-2026-12),
+use [its matching inventories and instructions](https://github.com/ActiveInferenceInstitute/courses/tree/1bf1fe1a93be6a993ed53403d55b2e67fecf230d/published).
+Changing the download tag alone would leave the wrong checksums in place.
 
 See the
 [publishing runbook](software/docs/PIPELINE.md#publishing-renders-to-a-release) for how a
