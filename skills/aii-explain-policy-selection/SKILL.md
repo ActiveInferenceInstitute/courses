@@ -26,7 +26,7 @@ Report the outcome and information terms, declared cost sign, policy probabiliti
 
 ## First check
 
-Start with two policies in the paper exercise and ask the learner to identify the preferred one under a declared cost convention. Check which term favors information gathering and that probabilities sum to one. If a native record lacks whole-policy scores, explain the paper result and mark the trace comparison unavailable.
+Start with the two-policy paper case and report expected outcomes, information gain, and the choice under its stated cost sign. For a separate interpretation check suppose three policies have probabilities 0.3, 0.3 and 0.4. If the first two share their first action, that action has marginal probability 0.6 even though the third policy is individually most probable. Report which selection rule the trace actually used.
 
 ## Choose a reference
 
