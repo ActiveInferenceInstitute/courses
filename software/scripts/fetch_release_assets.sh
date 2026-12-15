@@ -9,13 +9,13 @@
 #   software/scripts/fetch_release_assets.sh published <regex>  only course folders matching a pattern
 #
 # published/ archives come from the release named by PUBLISHED_RELEASE_TAG
-# (default: published-2026-12); the tag must match the tracked inventories.
+# (default: published-2026-12-12); the tag must match the tracked inventories.
 # Requires curl, sha256sum, zstd, and rsync.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 ROOT=$PWD
 releases=https://github.com/ActiveInferenceInstitute/courses/releases/download
-PUBLISHED_RELEASE_TAG=${PUBLISHED_RELEASE_TAG:-published-2026-12}
+PUBLISHED_RELEASE_TAG=${PUBLISHED_RELEASE_TAG:-published-2026-12-12}
 PUBLISHED_STAGE=""
 trap 'rm -rf "${PUBLISHED_STAGE:-}"' EXIT
 

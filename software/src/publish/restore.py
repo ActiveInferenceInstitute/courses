@@ -197,6 +197,10 @@ def check_restore(
             raise ValueError(f"No source course registered for {identity}")
         source = repo / COURSE_REGISTRY[identity]["rel_path"]
         require_contained(source, repo)
+        # Lesson-only repairs keep already usable published dashboards byte for byte.
+        if not navigation["broken_dashboards"]:
+            plans[identity] = source, []
+            continue
         modules = []
         for name, digest in members.items():
             if Path(name).name == "dashboard.html":
@@ -215,7 +219,8 @@ def check_restore(
             identity = result["course"]
             copy = recover_to / identity
             shutil.copytree(restored / identity, copy, symlinks=True)
-            if identity in plans:
+            rebuild_dashboards = identity in plans and bool(plans[identity][1])
+            if rebuild_dashboards:
                 source, modules = plans[identity]
                 publish_dashboards(source, copy, modules, root=copy)
             expected = inventory[identity].copy()
@@ -234,6 +239,6 @@ def check_restore(
                             raise ValueError(f"Unexpected lesson digest: {page}")
                         expected[page] = entry["replacement"]
                 result["lesson_links"] = details
-            _verify(copy, expected, reading_copy=True)
+            _verify(copy, expected, reading_copy=rebuild_dashboards)
             result["reading_copy"] = _navigation(copy, expected, lessons=link_lessons)
     return results
