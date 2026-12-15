@@ -177,6 +177,8 @@ def test_action_correction_needs_separate_copy_and_archived_members(tmp_path: Pa
 
 def test_lesson_recovery_is_opt_in_and_rechecks_resource_digests(tmp_path: Path) -> None:
     repo, restored, source = _edition(tmp_path, '<a href="#here">Here</a>')
+    # A working release dashboard can differ from the editable source.
+    (source / "dashboard.html").write_text('<a href="module.md">Authoring link</a>')
     member = "unit/01_action/lecture-content/01_action-module.html"
     lecture = restored / "ai-101" / member
     old = hashlib.sha256(lecture.read_bytes()).hexdigest()
@@ -191,6 +193,8 @@ def test_lesson_recovery_is_opt_in_and_rechecks_resource_digests(tmp_path: Path)
     out = tmp_path / "recovered"
     (report,) = check_restore(repo, restored, recover_to=out, link_lessons=True)
     assert report["original"]["broken"] == 1 and report["reading_copy"]["broken"] == 0
+    dashboard = Path("ai-101/unit/01_action/dashboard.html")
+    assert (out / dashboard).read_bytes() == (restored / dashboard).read_bytes()
     assert report["lesson_links"]["changed"][member]["original"] == digest
     guide = out / "ai-101/resources/glossary.html"
     assert report["lesson_links"]["added"]["resources/glossary.html"]["replacement"] == (

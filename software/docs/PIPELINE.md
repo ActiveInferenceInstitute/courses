@@ -107,7 +107,7 @@ The `published/` subdirectories are generated; edit the Markdown sources in
 The per-course directories under `published/` are **not tracked in Git**; only
 `published/AGENTS.md`, `published/release-manifest.tsv`, and the per-bundle inventories are. Each publish run snapshots the
 tree into one deterministic `.tar.zst` per course folder and attaches it to a GitHub
-release. The current [`published-2026-12`](https://github.com/ActiveInferenceInstitute/courses/releases/tag/published-2026-12)
+release. The current [`published-2026-12-12`](https://github.com/ActiveInferenceInstitute/courses/releases/tag/published-2026-12-12)
 snapshot contains 19 bundles. Restore them with:
 
 ```bash
@@ -138,11 +138,11 @@ in each selected folder against the checkout's member inventory, then check loca
 dashboard links within that course. They skip external URLs and page fragments.
 
 For a complete HTML path check, include `--link-lessons`. Use a new directory
-for every attempt. This example also applies the reviewed Action correction.
+for every attempt. The December 12 release already includes the reviewed Action correction.
 
 ```bash
 python software/scripts/check_published_restore.py --root ../restored \
-  --link-lessons --correct-action --recover-to ../reading
+  --link-lessons --recover-to ../reading
 ```
 
 A lecture written in `module.md` can link to `../02_agents/module.md`.
@@ -163,15 +163,16 @@ separate checks.
 The JSON report separates `original` from `reading_copy`. Exit code 0 means
 no unresolved local links in the requested tree, 1 means unresolved links
 (see `examples`), and 2 indicates an input, integrity or filesystem error.
-Recovery reuses the publisher only when the affected course's authoring
-dashboards match the archived bytes. It links available lessons, labels
-unavailable items as disabled, and checks every non-dashboard digest again.
+Recovery rebuilds broken dashboards only when the affected course's authoring
+dashboards match the archived bytes. If only nested lesson links need repair,
+the reading copy keeps the published dashboards and verifies their digests.
 Other broken links remain visible in the report. Always start with a fresh
 destination. A failed copy may be incomplete.
 
-Keep the original restore for reproducibility. By default only navigation changes.
-To teach the [corrected lesson](../../course_development/active_inference_101/03_mathematical_frameworks/05_action/lab.md)
-from the December 9 snapshot, request the erratum explicitly.
+For the original December 9 edition and its optional Action erratum, use
+[the matching checkout](https://github.com/ActiveInferenceInstitute/courses/tree/1bf1fe1a93be6a993ed53403d55b2e67fecf230d)
+and its tracked inventories. In that checkout, restore the older release and
+request a separate copy with the [corrected lesson](../../course_development/active_inference_101/03_mathematical_frameworks/05_action/lab.md).
 
 ```bash
 python software/scripts/check_published_restore.py --course ai-101 --recover-to ../college-corrected --correct-action
