@@ -51,6 +51,50 @@ development, including the "triple play" of text, graph, and executable forms.
 
 ---
 
+## Learning path from notation to research
+
+1. **Read a model.** Open the [static perception exemplar](01_gnn_syntax/models/static_perception.md).
+   Find the prior D and likelihood A. With equal priors, observing the first
+   outcome gives weights 0.45 and 0.10. Normalise them. Your posterior should
+   be (9/11, 2/11). Explain why the first hidden state gains probability.
+2. **Transfer the model.** Choose a setting below. For transit, for example,
+   let the hidden state be whether a train is delayed and the observation be
+   a delay alert. Describe a false alarm and identify its entry in A.
+3. **Design a comparison.** Predict what happens if both states produce the
+   alert equally often. Check your answer by repeating step 1 with identical
+   columns. The posterior should equal the prior.
+
+### Optional public research extensions
+
+Use [GNN research](https://github.com/ActiveInferenceInstitute/gnn-research) to explore these settings.
+Compare your proposed states and observations with one project's assumptions.
+
+- **Living systems and observation** — [Ants](https://github.com/ActiveInferenceInstitute/gnn-domain-ants), [Bees](https://github.com/ActiveInferenceInstitute/gnn-domain-bees), [Astronomy](https://github.com/ActiveInferenceInstitute/gnn-domain-astronomy).
+- **Networks and culture** — [Transit](https://github.com/ActiveInferenceInstitute/gnn-domain-transit), [Supply chains](https://github.com/ActiveInferenceInstitute/gnn-domain-supply-chains), [Music](https://github.com/ActiveInferenceInstitute/gnn-domain-music), [Case law](https://github.com/ActiveInferenceInstitute/gnn-domain-case-law).
+- **Evidence and inference** — [Causal discovery](https://github.com/ActiveInferenceInstitute/gnn-domain-causal-discovery), [Proof repair](https://github.com/ActiveInferenceInstitute/gnn-domain-proof-repair), [Replication design](https://github.com/ActiveInferenceInstitute/gnn-domain-replication-design).
+
+For a reproducibility exercise, choose one tool and identify its inputs and
+outputs in its documentation. Use [GNN benchmarks](https://github.com/ActiveInferenceInstitute/gnn-benchmarks)
+to look for a comparison that holds the input model fixed.
+
+[gnn-categorical](https://github.com/ActiveInferenceInstitute/gnn-categorical) ·
+[gnn-models](https://github.com/ActiveInferenceInstitute/gnn-models) ·
+[gnn-connector](https://github.com/ActiveInferenceInstitute/gnn-connector) ·
+[gnn-router](https://github.com/ActiveInferenceInstitute/gnn-router) ·
+[gnn-orchestrate](https://github.com/ActiveInferenceInstitute/gnn-orchestrate) ·
+[gnn-execute](https://github.com/ActiveInferenceInstitute/gnn-execute) ·
+[gnn-viz](https://github.com/ActiveInferenceInstitute/gnn-viz)
+
+### Record the versions independently
+
+For a GNN research release, record the repository, commit and exact tag.
+The first tag on a UTC date uses `vYYYY.MM.DD`. Later tags that day add
+`.N` in order (`.1`, `.2`, …). The exemplar declares `GNN v1` under
+`GNNVersionAndFlags`. This describes model syntax. Record installed package
+versions separately and keep the course conformance pin for the lab.
+
+---
+
 ## Running the pipeline over the exemplars
 
 Use the GNN checkout selected by the [course conformance pin](../../.github/gnn-pin.json).
