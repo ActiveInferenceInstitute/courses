@@ -10,7 +10,6 @@ repository documentation. Generated facts live in
 
 - **[README.md](../README.md)** — project overview, curriculum portfolio, status table.
 - **[AGENTS.md](../AGENTS.md)** — root operating contract for agents.
-- **[CLAUDE.md](../CLAUDE.md)** — Claude-specific repository instructions.
 - **[CONTRIBUTING.md](../CONTRIBUTING.md)** — short contribution guide, pointing at the full one.
 - **[TODO.md](../TODO.md)** — authoritative backlog.
 - **[CHANGELOG.md](../CHANGELOG.md)** — notable changes.
