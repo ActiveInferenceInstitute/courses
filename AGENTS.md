@@ -1,5 +1,7 @@
 # Active Inference Institute — Courses Repository — Agent Guidelines
 
+Use the nearest course or module guide alongside this file. Check course identifiers against the source tree before updating links. Run `./run.sh test` for a local regression check and distinguish rendered course output from authored inputs.
+
 > **Quick Navigation**: [README](./README.md) | [Course Development](./course_development/AGENTS.md) | [Software](./software/AGENTS.md) | [Published](./published/AGENTS.md) | [Summaries](./summaries/AGENTS.md)
 
 ## Repository Overview
