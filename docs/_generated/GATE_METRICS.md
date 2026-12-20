@@ -14,7 +14,7 @@ with `./run.sh metrics`; `./run.sh docs` fails if this file is stale.
 | Python scripts (`software/scripts/*.py`) | 30 |
 | Pages under `docs/` (excluding `_generated/`) | 20 |
 | Pages under `software/docs/` | 18 |
-| Tracked Markdown files (excluding `docs/_generated/`) | 6792 |
+| Tracked Markdown files (excluding `docs/_generated/`) | 6791 |
 
 ## GNN pin
 
