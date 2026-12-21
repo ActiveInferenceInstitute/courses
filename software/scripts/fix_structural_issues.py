@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 
-ROOT_DIR = Path("/Users/4d/Documents/GitHub/courses")
+ROOT_DIR = Path(__file__).resolve().parents[2]
 DATA_FILE = ROOT_DIR / "structural_scan_data.json"
 
 

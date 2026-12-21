@@ -14,7 +14,7 @@ We welcome contributions to the Active Inference Institute courses! This guide d
    ```bash
    git clone https://github.com/ActiveInferenceInstitute/courses.git
    cd courses/software
-   uv sync
+   uv sync --extra dev
    ```
 
 3. **Verify Environment**:

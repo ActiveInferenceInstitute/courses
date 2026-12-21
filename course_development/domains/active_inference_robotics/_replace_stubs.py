@@ -3,7 +3,7 @@
 
 import os
 
-BASE = "/Users/4d/Documents/GitHub/courses/course_development/domains/active_inference_robotics"
+BASE = os.path.dirname(os.path.abspath(__file__))
 
 SECTIONS = [
     "01_robotic_systems",

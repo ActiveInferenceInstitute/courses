@@ -2,7 +2,7 @@
 """Generate all 4 units x 8 modules x 7 files for Active Inference & Metallurgy."""
 import os
 
-BASE = "/Users/4d/Documents/GitHub/courses/course_development/domains/active_inference_metallurgy"
+BASE = os.path.dirname(os.path.abspath(__file__))
 
 COURSE_DIRS = ["01_metallurgical_systems", "02_thermodynamic_inference", "03_microstructural_evolution", "04_process_optimization"]
 COURSE_NAMES = ["Metallurgical Systems", "Thermodynamic Inference", "Microstructural Evolution", "Process Optimization"]
