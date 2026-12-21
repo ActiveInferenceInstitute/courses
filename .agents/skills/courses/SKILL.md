@@ -85,7 +85,7 @@ Match formalism, code, and lab style to the target audience level (see AGENTS.md
 
 - **GitHub Actions** (`.github/workflows/ci.yml`): three independent jobs — `static` (lint, types, no-mocks, docs arms), `test` (offline gate on py3.11 + py3.12), `gnn-conformance` (pinned parser). Each job runs `./run.sh <arm>`; see `docs/RUN_GUIDE.md`.
 - **pre-commit** (`.pre-commit-config.yaml`): ruff, ruff-format, mypy, no-mocks, standard hooks
-- Install hooks: `pre-commit install` (from repo root)
+- Install hooks: `uvx pre-commit install` (from repo root)
 
 ## Adding a new course
 

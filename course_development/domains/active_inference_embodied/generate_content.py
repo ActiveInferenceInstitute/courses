@@ -3,7 +3,7 @@
 
 import os
 
-BASE = "/Users/4d/Documents/GitHub/courses/course_development/domains/active_inference_embodied"
+BASE = os.path.dirname(os.path.abspath(__file__))
 
 SECTIONS = ["01_felt_sense", "02_living_presence", "03_intuitive_knowing", "04_moving_through_world"]
 SUBMODULES = ["01_systems", "02_agents", "03_perception", "04_cognition", "05_action", "06_learning", "07_communication", "08_planning"]
