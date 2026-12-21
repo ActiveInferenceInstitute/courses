@@ -41,11 +41,18 @@ the Python commands and scope of each arm.
 | `no-mocks` | `python software/scripts/verify_no_mocks.py` | No test imports or uses `unittest.mock`, `patch`, `MagicMock`, or a mock library. |
 | `test` *(default)* | `python -m pytest tests/ -m "not requires_internet and not requires_api and not requires_whisper" --cov-report=xml --cov-report=json` | The offline gate: hermetic, no network, no external API, no Whisper. |
 | `test-full` | `python -m pytest tests/` | Every test, including the network/API/Whisper-marked ones. Needs network; see below. |
-| `docs` | `python software/scripts/check_docs.py` | Every relative link in the documentation surfaces resolves, and `docs/_generated/GATE_METRICS.md` matches a fresh generation. |
+| `docs` | `python software/scripts/check_docs.py` | Checks public Markdown targets against Git, verifies translated syllabus destinations, exercises nested HTML publication and checks generated facts. |
 | `contract` | Canonical checker and exporter through the registry in `run.sh` | Explicit roots, contained multi-bundle members, schema/semantic rules, export freshness and one complete JSON value on `--json`; either phase's failure is nonzero. |
 | `gnn` | Selected `COURSES_GNN_PYTHON` and `verify_gnn_conformance.py` | Frozen bootstrap, independent full manifest, explicit origin and real guarded parse/syntax/type verdicts. |
 | `metrics` | `python software/scripts/generate_gate_metrics.py` | Rewrites `docs/_generated/` from the current tree. Not a check. |
 | `all` | `lint`, `types`, `no-mocks`, `test`, `docs`, `contract` in order | The offline gate in one command. |
+
+Stage new public link targets before running `./run.sh docs`. The gate includes
+the [tracked course translations](../../software/docs/TRANSLATION.md). Markdown
+copies in `output/lecture-content/` retain paths relative to the source module.
+The [lesson tests](../../software/tests/test_lesson_links.py) exercise the
+publisher against files emitted in a temporary directory. To check a specific
+release, follow the [offline navigation procedure](../../software/docs/PIPELINE.md#checking-offline-navigation).
 
 Full acceptance includes `test-full`, which needs external services. The
 [qualification record](qualification.md#known-red-arm--test-full)

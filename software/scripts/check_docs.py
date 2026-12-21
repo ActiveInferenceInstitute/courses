@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Check the documentation surfaces: relative links and generated facts.
+"""Check public documentation against Git and verify generated facts.
 
 The repository has no mkdocs or markdown-link-check configuration, so this
-script is its documentation gate. It does two things:
+script is its documentation gate.
 
 1. Resolves every relative Markdown link in the documentation surfaces listed
-   in `DOC_GLOBS` and fails on a target that does not exist on disk. Anchors are
+   in `DOC_GLOBS` and tracked course translations. Targets must be present in
+   the checkout and in the Git index, with exact spelling. Anchors are
    stripped before resolution and not validated; external URLs are not fetched.
-2. Runs `generate_gate_metrics.py --check`, so a stale generated number fails
+2. Exercises translation parity and staged lesson navigation in isolation.
+3. Runs `generate_gate_metrics.py --check`, so a stale generated number fails
    the same arm as a broken link.
 
-Course content under `course_development/` and generated output under
-`published/` are out of scope: they are bulk content, not documentation, and
-their links point at generated artifacts.
+The source-layout translations under software/published are browsable on GitHub.
+The publisher separately resolves nested lesson HTML against emitted members.
+Never treat output/lecture-content Markdown copies as authoring directories.
 
 Usage:
     python software/scripts/check_docs.py
@@ -20,6 +22,7 @@ Usage:
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -31,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # Documentation surfaces: root guides, the docs hub, the software technical
 # guides, agent guidance, and the GitHub-side pointers. `:(top,glob)` anchors the
 # patterns at the repository root and keeps `*` from crossing a `/`, so
-# `published/` and `course_development/` content is never pulled in by accident.
+# bulk course outputs are never pulled in by accident.
 DOC_GLOBS = (
     ":(top,glob)*.md",
     ":(top,glob)docs/**/*.md",
@@ -44,9 +47,11 @@ DOC_GLOBS = (
     ":(top,glob).agents/**/*.md",
     ":(top,glob)course_development/README.md",
     ":(top,glob)course_development/AGENTS.md",
+    ":(top,glob)course_development/active_inference/*/syllabus.md",
     ":(top,glob)summaries/AGENTS.md",
     ":(top,glob)published/AGENTS.md",
 )
+TRANSLATIONS = ":(top,glob)software/published/translations/*/courses/*/**/*.md"
 
 FENCE_RE = re.compile(r"^(```|~~~).*?^\1", re.DOTALL | re.MULTILINE)
 INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
@@ -55,16 +60,29 @@ LINK_RE = re.compile(r"\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
 SKIP_SCHEMES = ("http://", "https://", "mailto:", "tel:", "data:", "ftp://")
 
 
+def tracked_paths(root: Path) -> set[Path]:
+    """Include directories implied by indexed files, never local build products."""
+    names = subprocess.check_output(["git", "ls-files", "-z"], cwd=root, text=True)
+    paths = {root}
+    for name in names.split("\0"):
+        path = root / name
+        while path not in paths:
+            paths.add(path)
+            path = path.parent
+    return paths
+
+
 def documentation_files() -> list[Path]:
     """Return the documentation files, tracked and untracked-but-not-ignored.
 
     Untracked files are included so a new guide is link-checked before it is
-    staged; `git ls-files` alone would silently skip it.
+    staged. Only tracked translations are public navigation.
     """
     names: set[str] = set()
     for extra in ((), ("--others", "--exclude-standard")):
+        globs = DOC_GLOBS if extra else (*DOC_GLOBS, TRANSLATIONS)
         proc = subprocess.run(
-            ["git", "ls-files", "-z", *extra, "--", *DOC_GLOBS],
+            ["git", "ls-files", "-z", *extra, "--", *globs],
             cwd=ROOT,
             capture_output=True,
             text=True,
@@ -81,7 +99,7 @@ def strip_non_prose(text: str) -> str:
     return text
 
 
-def check_file(path: Path) -> list[tuple[int, str]]:
+def check_file(path: Path, tracked: set[Path]) -> list[tuple[int, str]]:
     """Return (line, target) for every relative link whose target is missing."""
     try:
         text = path.read_text(encoding="utf-8")
@@ -97,8 +115,9 @@ def check_file(path: Path) -> list[tuple[int, str]]:
             if not relative:
                 continue
             base = ROOT if relative.startswith("/") else path.parent
-            resolved = (base / relative.lstrip("/")).resolve()
-            if not resolved.exists():
+            # Resolve lexically so an untracked symlink cannot qualify a GitHub path.
+            resolved = Path(os.path.normpath(base / relative.lstrip("/")))
+            if resolved not in tracked or not resolved.exists():
                 broken.append((line_number, target))
     return broken
 
@@ -106,12 +125,30 @@ def check_file(path: Path) -> list[tuple[int, str]]:
 def main() -> int:
     failures = 0
     checked = 0
+    tracked = tracked_paths(ROOT)
     for path in documentation_files():
         checked += 1
-        for line_number, target in check_file(path):
+        for line_number, target in check_file(path, tracked):
             failures += 1
             location = f"{path.relative_to(ROOT)}:{line_number}"
-            print(f"  ✗ {location} — missing target {target}", file=sys.stderr)
+            print(f"  ✗ {location} — missing or untracked target {target}", file=sys.stderr)
+
+    navigation = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "-o",
+            "addopts=",
+            "tests/test_course_navigation.py",
+            "tests/test_lesson_links.py",
+        ],
+        cwd=ROOT / "software",
+        check=False,
+    )
+    if navigation.returncode != 0:
+        failures += 1
 
     metrics = subprocess.run(
         [

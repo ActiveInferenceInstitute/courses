@@ -253,6 +253,8 @@ uv run python scripts/translate_course.py --course active-inference --lang es
 - `--course <ID>`: Course to translate (required; registered course IDs only).
 - `--lang <CODE>`: Target language code (required, e.g., `es`, `fr`, `de`).
 - `--model <NAME>`: Ollama model override.
+- `--links-only <PAGE>` restores links in one existing translated Markdown file
+  using its course-relative source path. See [translation replay](TRANSLATION.md#translate_coursepy).
 
 ### `translate_youtube.py`
 
@@ -289,4 +291,4 @@ uv run python scripts/summarize_courses.py --course ai-philosophy
 
 ---
 
-*Last Updated: 2026-08-02*
+*Last Updated: 2026-12-21*
