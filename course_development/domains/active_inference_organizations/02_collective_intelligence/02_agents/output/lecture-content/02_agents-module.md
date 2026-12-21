@@ -86,9 +86,9 @@ For a team you lead or participate in:
 
 ## Cross-References
 
-- For the organization as agent, see [Organizational Systems: Agents](../../01_organizational_systems/02_agents/module.md)
-- For competitive agents and stakeholders, see [Strategic Modeling: Agents](../../03_strategic_modeling/02_agents/module.md)
-- For AI agents in teams, see [Digital Transformation: Agents](../../04_digital_transformation/02_agents/module.md)
+- For the organization as agent, see [Organizational Systems: Agents](../../../../01_organizational_systems/02_agents/module.md)
+- For competitive agents and stakeholders, see [Strategic Modeling: Agents](../../../../03_strategic_modeling/02_agents/module.md)
+- For AI agents in teams, see [Digital Transformation: Agents](../../../../04_digital_transformation/02_agents/module.md)
 
 ---
 

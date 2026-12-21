@@ -59,9 +59,9 @@ Marketing, then, is the process of aligning the firm's signals with the customer
 
 ## Cross-References
 
-- For internal agents, see [Organizational Systems: Agents](../../01_organizational_systems/02_agents/module.md)
-- For collective agency, see [Collective Intelligence: Agents](../../02_collective_intelligence/02_agents/module.md)
-- For AI agents, see [Digital Transformation: Agents](../../04_digital_transformation/02_agents/module.md)
+- For internal agents, see [Organizational Systems: Agents](../../../../01_organizational_systems/02_agents/module.md)
+- For collective agency, see [Collective Intelligence: Agents](../../../../02_collective_intelligence/02_agents/module.md)
+- For AI agents, see [Digital Transformation: Agents](../../../../04_digital_transformation/02_agents/module.md)
 
 ---
 

@@ -59,9 +59,9 @@ Effective team cognition requires structured conversation:
 
 ## Cross-References
 
-- For organizational mental models, see [Organizational Systems: Cognition](../../01_organizational_systems/04_cognition/module.md)
-- For strategic assumption audit, see [Strategic Modeling: Cognition](../../03_strategic_modeling/04_cognition/module.md)
-- For ML inference and hybrid cognition, see [Digital Transformation: Cognition](../../04_digital_transformation/04_cognition/module.md)
+- For organizational mental models, see [Organizational Systems: Cognition](../../../../01_organizational_systems/04_cognition/module.md)
+- For strategic assumption audit, see [Strategic Modeling: Cognition](../../../../03_strategic_modeling/04_cognition/module.md)
+- For ML inference and hybrid cognition, see [Digital Transformation: Cognition](../../../../04_digital_transformation/04_cognition/module.md)
 
 ---
 

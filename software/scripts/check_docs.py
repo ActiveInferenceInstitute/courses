@@ -5,9 +5,10 @@ The repository has no mkdocs or markdown-link-check configuration, so this
 script is its documentation gate.
 
 1. Resolves every relative Markdown link in the documentation surfaces listed
-   in `DOC_GLOBS` and tracked course translations. Targets must be present in
-   the checkout and in the Git index, with exact spelling. Anchors are
-   stripped before resolution and not validated; external URLs are not fetched.
+   in `DOC_GLOBS`, tracked course translations and rendered Markdown. Targets
+   must be present in the checkout and in the Git index, with exact spelling.
+   Anchors are stripped before resolution and not validated; external URLs are
+   not fetched.
 2. Exercises translation parity and staged lesson navigation in isolation.
 3. Runs `generate_gate_metrics.py --check`, so a stale generated number fails
    the same arm as a broken link.
@@ -52,6 +53,7 @@ DOC_GLOBS = (
     ":(top,glob)published/AGENTS.md",
 )
 TRANSLATIONS = ":(top,glob)software/published/translations/*/courses/*/**/*.md"
+RENDERED = ":(top,glob)course_development/**/output/**/*.md"
 
 FENCE_RE = re.compile(r"^(```|~~~).*?^\1", re.DOTALL | re.MULTILINE)
 INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
@@ -76,11 +78,11 @@ def documentation_files() -> list[Path]:
     """Return the documentation files, tracked and untracked-but-not-ignored.
 
     Untracked files are included so a new guide is link-checked before it is
-    staged. Only tracked translations are public navigation.
+    staged. Only tracked translations and rendered Markdown are public navigation.
     """
     names: set[str] = set()
     for extra in ((), ("--others", "--exclude-standard")):
-        globs = DOC_GLOBS if extra else (*DOC_GLOBS, TRANSLATIONS)
+        globs = DOC_GLOBS if extra else (*DOC_GLOBS, TRANSLATIONS, RENDERED)
         proc = subprocess.run(
             ["git", "ls-files", "-z", *extra, "--", *globs],
             cwd=ROOT,

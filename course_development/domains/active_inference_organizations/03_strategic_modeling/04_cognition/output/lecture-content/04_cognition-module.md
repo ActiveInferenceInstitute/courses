@@ -61,9 +61,9 @@ Deliberately stress-testing strategy by assigning a team to find weaknesses:
 
 ## Cross-References
 
-- For organizational cognition, see [Organizational Systems: Cognition](../../01_organizational_systems/04_cognition/module.md)
-- For team sensemaking, see [Collective Intelligence: Cognition](../../02_collective_intelligence/04_cognition/module.md)
-- For algorithmic decision support, see [Digital Transformation: Cognition](../../04_digital_transformation/04_cognition/module.md)
+- For organizational cognition, see [Organizational Systems: Cognition](../../../../01_organizational_systems/04_cognition/module.md)
+- For team sensemaking, see [Collective Intelligence: Cognition](../../../../02_collective_intelligence/04_cognition/module.md)
+- For algorithmic decision support, see [Digital Transformation: Cognition](../../../../04_digital_transformation/04_cognition/module.md)
 
 ---
 

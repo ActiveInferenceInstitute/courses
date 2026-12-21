@@ -47,9 +47,9 @@ Technical debt accumulates when short-term implementation choices create long-te
 
 ## Cross-References
 
-- For organizational systems, see [Organizational Systems: Systems](../../01_organizational_systems/01_systems/module.md)
-- For teams as systems, see [Collective Intelligence: Systems](../../02_collective_intelligence/01_systems/module.md)
-- For competitive ecosystems, see [Strategic Modeling: Systems](../../03_strategic_modeling/01_systems/module.md)
+- For organizational systems, see [Organizational Systems: Systems](../../../../01_organizational_systems/01_systems/module.md)
+- For teams as systems, see [Collective Intelligence: Systems](../../../../02_collective_intelligence/01_systems/module.md)
+- For competitive ecosystems, see [Strategic Modeling: Systems](../../../../03_strategic_modeling/01_systems/module.md)
 
 ---
 

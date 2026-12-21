@@ -91,9 +91,9 @@ Active Inference resolves this through the **expected free energy** framework: c
 
 ## Cross-References
 
-- For collective roadmapping and participatory futures, see [Collective Intelligence: Planning](../../02_collective_intelligence/08_planning/module.md)
-- For risk management and scenario analysis, see [Strategic Modeling: Planning](../../03_strategic_modeling/08_planning/module.md)
-- For digital roadmapping, see [Digital Transformation: Planning](../../04_digital_transformation/08_planning/module.md)
+- For collective roadmapping and participatory futures, see [Collective Intelligence: Planning](../../../../02_collective_intelligence/08_planning/module.md)
+- For risk management and scenario analysis, see [Strategic Modeling: Planning](../../../../03_strategic_modeling/08_planning/module.md)
+- For digital roadmapping, see [Digital Transformation: Planning](../../../../04_digital_transformation/08_planning/module.md)
 
 ---
 

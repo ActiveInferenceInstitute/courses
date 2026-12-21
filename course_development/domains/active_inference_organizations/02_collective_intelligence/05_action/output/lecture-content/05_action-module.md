@@ -50,9 +50,9 @@ Active Inference frames this as a multi-agent inference problem: each agent mini
 
 ## Cross-References
 
-- For strategic execution, see [Organizational Systems: Action](../../01_organizational_systems/05_action/module.md)
-- For policy selection under EFE, see [Strategic Modeling: Action](../../03_strategic_modeling/05_action/module.md)
-- For intelligent automation, see [Digital Transformation: Action](../../04_digital_transformation/05_action/module.md)
+- For strategic execution, see [Organizational Systems: Action](../../../../01_organizational_systems/05_action/module.md)
+- For policy selection under EFE, see [Strategic Modeling: Action](../../../../03_strategic_modeling/05_action/module.md)
+- For intelligent automation, see [Digital Transformation: Action](../../../../04_digital_transformation/05_action/module.md)
 
 ---
 

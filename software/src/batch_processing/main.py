@@ -12,6 +12,7 @@ from .utils import (
     find_markdown_files,
     get_relative_output_path,
     preprocess_lab_markdown,
+    rebase_markdown_links,
     should_process_file,
 )
 import time
@@ -272,6 +273,13 @@ def _render_artifacts(artifacts: List[dict]) -> Dict[str, Any]:
                         )
                     if fmt == "md":
                         shutil.copy2(render_file, destination)
+                        # A copy under its own source folder can still reach the authored
+                        # targets. Copies in a separate tree have no such targets.
+                        if destination.is_relative_to(artifact.get("module", source.parent)):
+                            text = destination.read_bytes().decode("utf-8")
+                            rebased = rebase_markdown_links(text, source.parent, destination.parent)
+                            if rebased != text:
+                                destination.write_bytes(rebased.encode("utf-8"))
                     elif fmt == "txt":
                         from ..text_to_speech.utils import extract_text_from_markdown
 

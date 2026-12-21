@@ -74,9 +74,9 @@ Analyze your organization's (or a well-known public company's) recent communicat
 
 ## Cross-References
 
-- For internal communication architecture, see [Organizational Systems: Communication](../../01_organizational_systems/07_communication/module.md)
-- For cross-team epistemic alignment, see [Collective Intelligence: Communication](../../02_collective_intelligence/07_communication/module.md)
-- For the mechanics of digital APIs, see [Digital Transformation: Communication](../../04_digital_transformation/07_communication/module.md)
+- For internal communication architecture, see [Organizational Systems: Communication](../../../../01_organizational_systems/07_communication/module.md)
+- For cross-team epistemic alignment, see [Collective Intelligence: Communication](../../../../02_collective_intelligence/07_communication/module.md)
+- For the mechanics of digital APIs, see [Digital Transformation: Communication](../../../../04_digital_transformation/07_communication/module.md)
 
 ---
 

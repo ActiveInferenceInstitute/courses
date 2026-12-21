@@ -104,10 +104,10 @@ Evaluate your organization's sensing capabilities:
 
 ## Cross-References
 
-- For collective perception and wisdom of crowds, see [Collective Intelligence: Perception](../../02_collective_intelligence/03_perception/module.md)
-- For strategic intelligence and weak signal detection, see [Strategic Modeling: Perception](../../03_strategic_modeling/03_perception/module.md)
-- For data pipelines and sensor networks, see [Digital Transformation: Perception](../../04_digital_transformation/03_perception/module.md)
-- See the [Glossary](../../resources/glossary.md) for definitions of precision, prediction error, and signal detection
+- For collective perception and wisdom of crowds, see [Collective Intelligence: Perception](../../../../02_collective_intelligence/03_perception/module.md)
+- For strategic intelligence and weak signal detection, see [Strategic Modeling: Perception](../../../../03_strategic_modeling/03_perception/module.md)
+- For data pipelines and sensor networks, see [Digital Transformation: Perception](../../../../04_digital_transformation/03_perception/module.md)
+- See the [Glossary](../../../../resources/glossary.md) for definitions of precision, prediction error, and signal detection
 
 ---
 

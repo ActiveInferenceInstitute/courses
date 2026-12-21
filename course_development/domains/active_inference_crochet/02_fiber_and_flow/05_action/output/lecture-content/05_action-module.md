@@ -80,6 +80,6 @@ Every stitch is an action, and every action is an inference. Tension adjustment,
 
 ## Connections
 
-- **Previous Module**: [Cognition — When Your Hands Think Ahead](../04_cognition/module.md)
-- **Next Module**: [Learning — Discovering What Each Yarn Can Do](../06_learning/module.md)
-- **Course Home**: [Fiber & Flow](../README.md)
+- **Previous Module**: [Cognition — When Your Hands Think Ahead](../../../04_cognition/module.md)
+- **Next Module**: [Learning — Discovering What Each Yarn Can Do](../../../06_learning/module.md)
+- **Course Home**: [Fiber & Flow](../../../README.md)
