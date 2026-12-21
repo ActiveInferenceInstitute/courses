@@ -20,7 +20,7 @@ Translate a string of text.
   - `client`: Optional `OllamaClient` instance.
 - **Returns**: Translated string.
 
-### `translate_file(input_path, target_lang, output_path=None, client=None) -> str`
+### `translate_file(input_path, target_lang, output_path=None, client=None, *, links_only=False) -> str`
 
 Translate a file and save to disk.
 
@@ -28,7 +28,11 @@ Translate a file and save to disk.
   - `input_path`: Path to source file.
   - `target_lang`: Target language code.
   - `output_path`: Optional specific output path. (Default: `filename_lang.ext`)
+  - `links_only` replays destination preservation on an existing Markdown translation
+    at the explicit output path, without contacting Ollama. See the
+    [course replay example](../../docs/TRANSLATION.md#translate_coursepy).
 - **Returns**: Path to the generated file.
+- **Raises** `ValueError` before writing if the Markdown links cannot be matched safely.
 
 ### `validate_file_extension(file_path) -> bool`
 

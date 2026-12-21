@@ -229,7 +229,7 @@ from src.translation import translate_file, translate_text
 
 **`translate_text(text, target_lang, source_lang="English", client=None)`** — Translates text using Ollama. Automatically chunks long text.
 
-**`translate_file(input_path, target_lang, output_path=None, client=None)`** — Translates a file, writing output to `{basename}_{lang}.{ext}`.
+**`translate_file(input_path, target_lang, output_path=None, client=None, *, links_only=False)`** — Translates a file, writing output to `{basename}_{lang}.{ext}` by default. With `links_only=True`, reuses the existing Markdown at `output_path` to restore links without a model.
 
 **Supported languages**: Arabic, German, Spanish, French, Hindi, Italian, Japanese, Korean, Portuguese, Russian, Chinese (Simplified).
 
@@ -442,4 +442,4 @@ danvas           -> batch_processing (config, discovery)
 
 ---
 
-*Last Updated: 2026-08-02*
+*Last Updated: 2026-12-21*
