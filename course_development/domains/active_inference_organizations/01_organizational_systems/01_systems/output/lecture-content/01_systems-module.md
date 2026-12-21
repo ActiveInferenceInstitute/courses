@@ -116,10 +116,10 @@ The bank *cannot* directly observe the "true" creditworthiness of a borrower —
 
 ## Cross-References
 
-- For how teams form nested systems with distinct boundaries, see [Collective Intelligence: Systems](../../02_collective_intelligence/01_systems/module.md)
-- For how system boundaries shape competitive positioning, see [Strategic Modeling: Systems](../../03_strategic_modeling/01_systems/module.md)
-- For how digital platforms redefine organizational boundaries, see [Digital Transformation: Systems](../../04_digital_transformation/01_systems/module.md)
-- See the [Glossary](../../resources/glossary.md) for definitions of Markov blanket, internal states, and homeostasis
+- For how teams form nested systems with distinct boundaries, see [Collective Intelligence: Systems](../../../../02_collective_intelligence/01_systems/module.md)
+- For how system boundaries shape competitive positioning, see [Strategic Modeling: Systems](../../../../03_strategic_modeling/01_systems/module.md)
+- For how digital platforms redefine organizational boundaries, see [Digital Transformation: Systems](../../../../04_digital_transformation/01_systems/module.md)
+- See the [Glossary](../../../../resources/glossary.md) for definitions of Markov blanket, internal states, and homeostasis
 
 ---
 

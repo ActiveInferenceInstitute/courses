@@ -70,9 +70,9 @@ Think of a time when a team or organization you were part of entirely missed a c
 
 ## Cross-References
 
-- For organizational sensing foundations, see [Organizational Systems: Perception](../../01_organizational_systems/03_perception/module.md)
-- For strategic intelligence, see [Strategic Modeling: Perception](../../03_strategic_modeling/03_perception/module.md)
-- For automated data pipelines, see [Digital Transformation: Perception](../../04_digital_transformation/03_perception/module.md)
+- For organizational sensing foundations, see [Organizational Systems: Perception](../../../../01_organizational_systems/03_perception/module.md)
+- For strategic intelligence, see [Strategic Modeling: Perception](../../../../03_strategic_modeling/03_perception/module.md)
+- For automated data pipelines, see [Digital Transformation: Perception](../../../../04_digital_transformation/03_perception/module.md)
 
 ---
 

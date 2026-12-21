@@ -76,9 +76,9 @@ Select a well-known "platform" company (e.g., Amazon, Airbnb, Shopify). Map its 
 
 ## Cross-References
 
-- For the foundational physics of organizational boundaries, see [Organizational Systems: Systems](../../01_organizational_systems/01_systems/module.md)
-- For the mechanics of team-level systems, see [Collective Intelligence: Systems](../../02_collective_intelligence/01_systems/module.md)
-- For the technical architecture of digital platforms, see [Digital Transformation: Systems](../../04_digital_transformation/01_systems/module.md)
+- For the foundational physics of organizational boundaries, see [Organizational Systems: Systems](../../../../01_organizational_systems/01_systems/module.md)
+- For the mechanics of team-level systems, see [Collective Intelligence: Systems](../../../../02_collective_intelligence/01_systems/module.md)
+- For the technical architecture of digital platforms, see [Digital Transformation: Systems](../../../../04_digital_transformation/01_systems/module.md)
 
 ---
 

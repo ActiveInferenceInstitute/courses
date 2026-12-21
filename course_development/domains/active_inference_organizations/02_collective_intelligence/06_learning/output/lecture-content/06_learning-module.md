@@ -60,9 +60,9 @@ When experienced members leave, knowledge is lost unless the organization has:
 
 ## Cross-References
 
-- For organizational learning, see [Organizational Systems: Learning](../../01_organizational_systems/06_learning/module.md)
-- For adaptive strategy, see [Strategic Modeling: Learning](../../03_strategic_modeling/06_learning/module.md)
-- For ML model retraining, see [Digital Transformation: Learning](../../04_digital_transformation/06_learning/module.md)
+- For organizational learning, see [Organizational Systems: Learning](../../../../01_organizational_systems/06_learning/module.md)
+- For adaptive strategy, see [Strategic Modeling: Learning](../../../../03_strategic_modeling/06_learning/module.md)
+- For ML model retraining, see [Digital Transformation: Learning](../../../../04_digital_transformation/06_learning/module.md)
 
 ---
 

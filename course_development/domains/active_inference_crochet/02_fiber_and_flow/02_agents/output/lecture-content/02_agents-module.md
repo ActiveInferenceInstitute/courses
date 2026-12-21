@@ -78,6 +78,6 @@ Your hands are not just tools — they are the primary active inference agents i
 
 ## Connections
 
-- **Previous Module**: [Systems — Where Fiber Meets World](../01_systems/module.md)
-- **Next Module**: [Perception — How Yarn Speaks Through Touch](../03_perception/module.md)
-- **Course Home**: [Fiber & Flow](../README.md)
+- **Previous Module**: [Systems — Where Fiber Meets World](../../../01_systems/module.md)
+- **Next Module**: [Perception — How Yarn Speaks Through Touch](../../../03_perception/module.md)
+- **Course Home**: [Fiber & Flow](../../../README.md)

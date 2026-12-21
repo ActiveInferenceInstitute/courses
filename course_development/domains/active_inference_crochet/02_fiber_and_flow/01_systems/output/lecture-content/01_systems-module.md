@@ -70,5 +70,5 @@ Every skein of yarn is a system with a boundary, internal states, and an environ
 
 ## Connections
 
-- **Next Module**: [Agents — Hands That Know the Yarn](../02_agents/module.md)
-- **Course Home**: [Fiber & Flow](../README.md)
+- **Next Module**: [Agents — Hands That Know the Yarn](../../../02_agents/module.md)
+- **Course Home**: [Fiber & Flow](../../../README.md)

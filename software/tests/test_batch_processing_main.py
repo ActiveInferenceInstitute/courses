@@ -105,6 +105,39 @@ class TestProcessModuleByType:
         )
         assert not list((module / "output").rglob("*.mp3"))
 
+    def test_markdown_copy_keeps_links_to_the_authored_files(self, temp_dir):
+        unit = temp_dir / "unit"
+        module = unit / "01_systems"
+        for path in ("resources/glossary.md", "unit/02_agents/module.md", "unit/README.md"):
+            (temp_dir / path).parent.mkdir(parents=True, exist_ok=True)
+            (temp_dir / path).write_text("# Target")
+        module.mkdir()
+        (module / "a b.png").write_bytes(b"image")
+        lesson = (
+            "[Next](../02_agents/module.md#aim) [Terms](<../../resources/glossary.md>)\n"
+            "[![Map](a%20b.png)](../README.md 'Home') [All](../../resources/)\n"
+        )
+        kept = (
+            "[Web](https://example.org/module.md) [Here](#aim) [Gone](../09_none/module.md)\n"
+            "`[Code](../README.md)` <!-- [Note](../README.md) -->\n"
+            "```md\n[Fence](../README.md)\n```\n"
+        )
+        (module / "module.md").write_text(lesson + kept)
+
+        result = process_module_by_type(str(module), str(module / "output"), formats=["md"])
+        assert result["errors"] == []
+        assert (module / "output/lecture-content/01_systems-module.md").read_text() == (
+            "[Next](../../../02_agents/module.md#aim) [Terms](<../../../../resources/glossary.md>)\n"
+            "[![Map](../../a%20b.png)](../../../README.md 'Home') [All](../../../../resources/)\n"
+            + kept
+        )
+        assert (module / "module.md").read_text() == lesson + kept
+
+        # A separate publication tree does not carry the authored files.
+        process_module_by_type(str(module), str(temp_dir / "published"), formats=["md"])
+        published = temp_dir / "published/lecture-content/01_systems-module.md"
+        assert published.read_text() == lesson + kept
+
     def test_missing_source_is_rejected(self, temp_dir):
         with pytest.raises(ValueError, match="does not exist"):
             process_module_by_type(

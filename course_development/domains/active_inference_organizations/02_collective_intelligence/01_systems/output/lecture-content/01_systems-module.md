@@ -94,9 +94,9 @@ Rate your team on coherence dimensions (1 = fragmented, 5 = coherent):
 
 ## Cross-References
 
-- For organizations as bounded systems, see [Organizational Systems: Systems](../../01_organizational_systems/01_systems/module.md)
-- For competitive ecosystem boundaries, see [Strategic Modeling: Systems](../../03_strategic_modeling/01_systems/module.md)
-- For digital platform boundaries, see [Digital Transformation: Systems](../../04_digital_transformation/01_systems/module.md)
+- For organizations as bounded systems, see [Organizational Systems: Systems](../../../../01_organizational_systems/01_systems/module.md)
+- For competitive ecosystem boundaries, see [Strategic Modeling: Systems](../../../../03_strategic_modeling/01_systems/module.md)
+- For digital platform boundaries, see [Digital Transformation: Systems](../../../../04_digital_transformation/01_systems/module.md)
 
 ---
 

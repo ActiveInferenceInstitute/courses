@@ -90,5 +90,5 @@ Planning a crochet project — from color palette to yardage estimation to dye l
 
 ## Connections
 
-- **Previous Module**: [Communication — The Language of Fiber and Color](../07_communication/module.md)
-- **Course Home**: [Fiber & Flow](../README.md)
+- **Previous Module**: [Communication — The Language of Fiber and Color](../../../07_communication/module.md)
+- **Course Home**: [Fiber & Flow](../../../README.md)

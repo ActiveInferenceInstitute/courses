@@ -61,9 +61,9 @@ A real option is the right — but not the obligation — to take a strategic ac
 
 ## Cross-References
 
-- For organizational planning, see [Organizational Systems: Planning](../../01_organizational_systems/08_planning/module.md)
-- For collective foresight, see [Collective Intelligence: Planning](../../02_collective_intelligence/08_planning/module.md)
-- For digital transformation roadmaps, see [Digital Transformation: Planning](../../04_digital_transformation/08_planning/module.md)
+- For organizational planning, see [Organizational Systems: Planning](../../../../01_organizational_systems/08_planning/module.md)
+- For collective foresight, see [Collective Intelligence: Planning](../../../../02_collective_intelligence/08_planning/module.md)
+- For digital transformation roadmaps, see [Digital Transformation: Planning](../../../../04_digital_transformation/08_planning/module.md)
 
 ---
 

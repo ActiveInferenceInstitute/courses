@@ -72,9 +72,9 @@ Choose a highly publicized strategic move made by a major corporation within the
 
 ## Cross-References
 
-- For localized organizational action, see [Organizational Systems: Action](../../01_organizational_systems/05_action/module.md)
-- For the mechanics of team execution, see [Collective Intelligence: Action](../../02_collective_intelligence/05_action/module.md)
-- For the execution of digital systems, see [Digital Transformation: Action](../../04_digital_transformation/05_action/module.md)
+- For localized organizational action, see [Organizational Systems: Action](../../../../01_organizational_systems/05_action/module.md)
+- For the mechanics of team execution, see [Collective Intelligence: Action](../../../../02_collective_intelligence/05_action/module.md)
+- For the execution of digital systems, see [Digital Transformation: Action](../../../../04_digital_transformation/05_action/module.md)
 
 ---
 

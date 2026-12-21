@@ -91,9 +91,9 @@ Map the key beliefs driving your organization's strategy:
 
 ## Cross-References
 
-- For shared cognition in teams, see [Collective Intelligence: Cognition](../../02_collective_intelligence/04_cognition/module.md)
-- For strategic assumption analysis, see [Strategic Modeling: Cognition](../../03_strategic_modeling/04_cognition/module.md)
-- For ML inference and hybrid cognition, see [Digital Transformation: Cognition](../../04_digital_transformation/04_cognition/module.md)
+- For shared cognition in teams, see [Collective Intelligence: Cognition](../../../../02_collective_intelligence/04_cognition/module.md)
+- For strategic assumption analysis, see [Strategic Modeling: Cognition](../../../../03_strategic_modeling/04_cognition/module.md)
+- For ML inference and hybrid cognition, see [Digital Transformation: Cognition](../../../../04_digital_transformation/04_cognition/module.md)
 
 ---
 

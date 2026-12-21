@@ -87,9 +87,9 @@ Map how information flows in your organization:
 
 ## Cross-References
 
-- For cross-team alignment and model sharing, see [Collective Intelligence: Communication](../../02_collective_intelligence/07_communication/module.md)
-- For stakeholder communication and narrative strategy, see [Strategic Modeling: Communication](../../03_strategic_modeling/07_communication/module.md)
-- For API integration and system interoperability, see [Digital Transformation: Communication](../../04_digital_transformation/07_communication/module.md)
+- For cross-team alignment and model sharing, see [Collective Intelligence: Communication](../../../../02_collective_intelligence/07_communication/module.md)
+- For stakeholder communication and narrative strategy, see [Strategic Modeling: Communication](../../../../03_strategic_modeling/07_communication/module.md)
+- For API integration and system interoperability, see [Digital Transformation: Communication](../../../../04_digital_transformation/07_communication/module.md)
 
 ---
 
