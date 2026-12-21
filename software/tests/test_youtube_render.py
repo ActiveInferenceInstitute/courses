@@ -580,11 +580,15 @@ class TestEnumeratePlaylistVideos:
         """Enumerate videos from a real known playlist (requires internet)."""
         from src.youtube_transcript.utils import enumerate_playlist_videos
 
-        videos = enumerate_playlist_videos(
-            "https://www.youtube.com/playlist?list=PLNm0u2n1Iwdr_sdTWe3T9WQGFBC3KVHJ"
-        )
+        root = Path(__file__).resolve().parents[2]
+        catalog = load_youtube_manifest(root / "course_development/youtube/youtube_courses.json")
+        playlist = catalog["playlists"]["active-inference-math-sessions-with-octopus"]
+        assert playlist["url"] == f"https://www.youtube.com/playlist?list={playlist['id']}"
+        videos = enumerate_playlist_videos(playlist["url"])
 
         assert len(videos) > 0
+        # Require a known member while allowing the live playlist to grow or reorder.
+        assert {video["id"] for video in videos} & {video["id"] for video in playlist["videos"]}
         first = videos[0]
         assert "id" in first
         assert "title" in first

@@ -1,24 +1,18 @@
 #!/usr/bin/env python3
-"""Translate an entire course into a target language.
-
-Recursively translates:
-- module.md
-- lab.md
-- practice_quiz.md (attempts to preserve structure)
-
-Outputs to a new directory: course_development/course_LANG/
-"""
+"""Translate source courses, or replay link preservation for one translated page."""
 
 import argparse
 import shutil
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 # Add software/ to path
 software_dir = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(software_dir))
 
 from src.batch_processing.config import COURSE_REGISTRY  # noqa: E402
+from src.batch_processing.utils import require_contained  # noqa: E402
 from src.translation import translate_file  # noqa: E402
 
 DEFAULT_BASE = Path(__file__).resolve().parent.parent.parent / "course_development"
@@ -29,14 +23,14 @@ def translate_course(
     base: Path,
     lang: str,
     dry_run: bool,
-    model: str = None,
-    output_dir: Path = None,
-):
-    # Initialize client if not dry_run to fail early if offline
+    model: str | None = None,
+    output_dir: Path | None = None,
+    links_only: Path | None = None,
+) -> None:
     from src.llm import OllamaClient
 
     client = None
-    if not dry_run:
+    if not dry_run and links_only is None:
         client = OllamaClient(model=model) if model else OllamaClient()
         if not client.is_available():
             print("Error: Ollama is not available. Please run 'ollama serve'.")
@@ -64,6 +58,8 @@ def translate_course(
         if p.exists():
             course_path = p
 
+    if not course_path and links_only is not None:
+        raise FileNotFoundError(f"Registered source course not found for {course_key}")
     if not course_path:
         # Fallback search in base
         found = False
@@ -90,6 +86,16 @@ def translate_course(
     print(f"Source: {course_path}")
     print(f"Target: {target_dir}")
 
+    if links_only is not None:
+        if links_only.is_absolute() or ".." in links_only.parts or "output" in links_only.parts:
+            raise ValueError("Expected a course-relative Markdown source")
+        source = require_contained(course_path / links_only, course_path)
+        target = require_contained(target_dir / links_only, output_dir or target_root)
+        print(f"{'[Dry Run] ' if dry_run else ''}Restoring links from {source} in {target}")
+        if not dry_run:
+            translate_file(str(source), lang, str(target), links_only=True)
+        return
+
     if dry_run:
         print("[Dry Run] Would duplicate and translate files...")
         return
@@ -108,27 +114,24 @@ def translate_course(
         )
         print("Copied directory structure.")
 
-    # Translate MD files in place in the new directory
+    # A rerun must translate the authored original, never a previous translation.
+    failures = 0
     for md_file in target_dir.rglob("*.md"):
         if "output" in md_file.parts:
             continue
 
         print(f"Translating {md_file.name}...")
         try:
-            # We translate in place: read, translate, overwrite
-            # Using translate_file usually produces _lang.md
-            # Here we want to REPLACE the file content in the NEW directory
-            # so the filename stays "module.md" (important for build scripts)
-
-            # 1. Translate to temp file
-            temp_out = translate_file(str(md_file), lang, client=client)  # creates file_lang.md
-            temp_path = Path(temp_out)
-
-            # 2. Move temp file to original name (overwrite)
-            temp_path.replace(md_file)
-
+            source = require_contained(course_path / md_file.relative_to(target_dir), course_path)
+            with TemporaryDirectory(dir=md_file.parent) as temp_dir:
+                temp_path = Path(temp_dir) / md_file.name
+                translate_file(str(source), lang, str(temp_path), client=client)
+                temp_path.replace(md_file)
         except Exception as e:
+            failures += 1
             print(f"Failed to translate {md_file}: {e}")
+    if failures:
+        raise RuntimeError(f"Failed to translate {failures} file(s)")
 
 
 def parse_args(argv=None):
@@ -137,6 +140,12 @@ def parse_args(argv=None):
     parser.add_argument("--lang", required=True, help="Target language code (es, fr, de, etc.)")
     parser.add_argument("--base", type=Path, default=DEFAULT_BASE)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--links-only",
+        type=Path,
+        metavar="PAGE",
+        help="Restore links in one existing translation without Ollama",
+    )
     parser.add_argument("--model", help="Ollama model override")
     parser.add_argument(
         "--output", type=Path, default=Path("published/translations"), help="Output directory base"
@@ -146,7 +155,9 @@ def parse_args(argv=None):
 
 def main():
     args = parse_args()
-    translate_course(args.course, args.base, args.lang, args.dry_run, args.model, args.output)
+    translate_course(
+        args.course, args.base, args.lang, args.dry_run, args.model, args.output, args.links_only
+    )
 
 
 if __name__ == "__main__":

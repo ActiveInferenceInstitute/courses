@@ -1,6 +1,6 @@
 # 講義 3: 能動的推論の数学
 
-> **クイックナビゲーション**: [コースホーム](./README.md) | [コースのホーム](./../README.md) | [リソース](./resources/) | [エージェントガイドライン](./AGENTS.md)
+> **クイックナビゲーション**: [コースホーム](./README.md) | [コースのホーム](./../README.md) | [リソース](../resources/) | [エージェントガイドライン](./AGENTS.md)
 
 ## コースの説明
 
@@ -69,7 +69,7 @@
 
 | リソース | 目的 |
 |---|---|
-| [記号表](./resources/notation_table.md) | **必須**：このコースで使用されているすべての記号 |
-| [用語集](./resources/glossary.md) | 数学的および概念的な用語の定義 |
-| [参考文献](./resources/references.md) | 主要な数学的参照 (Friston 2019、Da Costa et al. 2020) |
-| [コースマップ](./resources/cross_course_map.md) | 他のコースにおける概念的な対応物へのナビゲーション |
+| [記号表](../resources/notation_table.md) | **必須**：このコースで使用されているすべての記号 |
+| [用語集](../resources/glossary.md) | 数学的および概念的な用語の定義 |
+| [参考文献](../resources/references.md) | 主要な数学的参照 (Friston 2019、Da Costa et al. 2020) |
+| [コースマップ](../resources/cross_course_map.md) | 他のコースにおける概念的な対応物へのナビゲーション |

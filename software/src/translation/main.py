@@ -85,6 +85,8 @@ def translate_file(
     target_lang: str,
     output_path: Optional[str] = None,
     client: Optional[OllamaClient] = None,
+    *,
+    links_only: bool = False,
 ) -> str:
     """Translate a file.
 
@@ -93,9 +95,14 @@ def translate_file(
         target_lang: Target language code.
         output_path: Optional output path.
         client: Optional OllamaClient instance.
+        links_only: Reuse an existing Markdown translation at output_path
+            and replay destination preservation without calling the model.
 
     Returns:
         Path to translated file.
+
+    Raises:
+        ValueError: Markdown destinations cannot be matched safely.
     """
     input_file = Path(input_path)
     if not input_file.exists():
@@ -115,10 +122,25 @@ def translate_file(
     logger.info(f"Translating {input_file} -> {output_file}")
 
     content = input_file.read_text(encoding="utf-8")
-    translated_content = translate_text(content, target_lang, client=client)
+    if links_only:
+        if (
+            not output_path
+            or input_file.suffix.lower() != ".md"
+            or output_file.suffix.lower() != ".md"
+        ):
+            raise ValueError("Restoring links requires explicit Markdown input and output paths")
+        translated_content = output_file.read_bytes().decode("utf-8")
+    else:
+        translated_content = translate_text(content, target_lang, client=client)
+
+    if input_file.suffix.lower() == ".md":
+        checked = utils.preserve_markdown_links(content, translated_content)
+        if links_only and checked == translated_content:
+            return str(output_file)
+        translated_content = checked
 
     output_file.parent.mkdir(parents=True, exist_ok=True)
-    output_file.write_text(translated_content, encoding="utf-8")
+    output_file.write_bytes(translated_content.encode("utf-8"))
     logger.info(f"Translation saved to {output_file}")
 
     return str(output_file)
