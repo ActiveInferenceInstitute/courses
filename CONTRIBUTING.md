@@ -20,7 +20,7 @@ uv sync --extra dev
 
 # 3. Install pre-commit hooks
 cd ..
-pre-commit install
+uvx pre-commit install
 
 # 4. Verify everything works (the same arms CI runs)
 ./run.sh lint

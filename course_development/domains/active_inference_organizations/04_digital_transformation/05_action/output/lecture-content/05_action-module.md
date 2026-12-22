@@ -71,9 +71,9 @@ Select a routine process in your organization (e.g., employee onboarding, invoic
 
 ## Cross-References
 
-- For organizational action, see [Organizational Systems: Action](../../01_organizational_systems/05_action/module.md)
-- For team coordination, see [Collective Intelligence: Action](../../02_collective_intelligence/05_action/module.md)
-- For high-level strategic moves, see [Strategic Modeling: Action](../../03_strategic_modeling/05_action/module.md)
+- For organizational action, see [Organizational Systems: Action](../../../../01_organizational_systems/05_action/module.md)
+- For team coordination, see [Collective Intelligence: Action](../../../../02_collective_intelligence/05_action/module.md)
+- For high-level strategic moves, see [Strategic Modeling: Action](../../../../03_strategic_modeling/05_action/module.md)
 
 ---
 

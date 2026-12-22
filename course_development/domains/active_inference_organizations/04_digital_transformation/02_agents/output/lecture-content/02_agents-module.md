@@ -49,9 +49,9 @@ Digital transformation doesn't simply eliminate jobs — it changes which infere
 
 ## Cross-References
 
-- For organizational agents, see [Organizational Systems: Agents](../../01_organizational_systems/02_agents/module.md)
-- For collective agency, see [Collective Intelligence: Agents](../../02_collective_intelligence/02_agents/module.md)
-- For competitive agents, see [Strategic Modeling: Agents](../../03_strategic_modeling/02_agents/module.md)
+- For organizational agents, see [Organizational Systems: Agents](../../../../01_organizational_systems/02_agents/module.md)
+- For collective agency, see [Collective Intelligence: Agents](../../../../02_collective_intelligence/02_agents/module.md)
+- For competitive agents, see [Strategic Modeling: Agents](../../../../03_strategic_modeling/02_agents/module.md)
 
 ---
 

@@ -87,6 +87,6 @@ The fiber arts are rich with communicative systems — from color theory to clas
 
 ## Connections
 
-- **Previous Module**: [Learning — Discovering What Each Yarn Can Do](../06_learning/module.md)
-- **Next Module**: [Planning — Planning a Color Palette](../08_planning/module.md)
-- **Course Home**: [Fiber & Flow](../README.md)
+- **Previous Module**: [Learning — Discovering What Each Yarn Can Do](../../../06_learning/module.md)
+- **Next Module**: [Planning — Planning a Color Palette](../../../08_planning/module.md)
+- **Course Home**: [Fiber & Flow](../../../README.md)

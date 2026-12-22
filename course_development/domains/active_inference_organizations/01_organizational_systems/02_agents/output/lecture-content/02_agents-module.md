@@ -100,10 +100,10 @@ A total score below 15 suggests a **fragmented agent** — one where subunit opt
 
 ## Cross-References
 
-- For how teams develop collective agency, see [Collective Intelligence: Agents](../../02_collective_intelligence/02_agents/module.md)
-- For how competitors model each other as agents, see [Strategic Modeling: Agents](../../03_strategic_modeling/02_agents/module.md)
-- For how AI agents operate alongside human agents, see [Digital Transformation: Agents](../../04_digital_transformation/02_agents/module.md)
-- See the [Glossary](../../resources/glossary.md) for definitions of agent, precision, and generative model
+- For how teams develop collective agency, see [Collective Intelligence: Agents](../../../../02_collective_intelligence/02_agents/module.md)
+- For how competitors model each other as agents, see [Strategic Modeling: Agents](../../../../03_strategic_modeling/02_agents/module.md)
+- For how AI agents operate alongside human agents, see [Digital Transformation: Agents](../../../../04_digital_transformation/02_agents/module.md)
+- See the [Glossary](../../../../resources/glossary.md) for definitions of agent, precision, and generative model
 
 ---
 

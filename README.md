@@ -78,7 +78,7 @@ All courses share a unified **8-topic spine** grounded in the Free Energy Princi
 ```bash
 git clone https://github.com/ActiveInferenceInstitute/courses.git
 cd courses/software
-uv sync
+uv sync --extra dev
 ```
 
 ### 3. Render a Course

@@ -71,9 +71,9 @@ Map the communication platforms used in a specific team or organization. Categor
 
 ## Cross-References
 
-- For organizational communication fundamentals, see [Organizational Systems: Communication](../../01_organizational_systems/07_communication/module.md)
-- For cross-team alignment, see [Collective Intelligence: Communication](../../02_collective_intelligence/07_communication/module.md)
-- For strategic narrative, see [Strategic Modeling: Communication](../../03_strategic_modeling/07_communication/module.md)
+- For organizational communication fundamentals, see [Organizational Systems: Communication](../../../../01_organizational_systems/07_communication/module.md)
+- For cross-team alignment, see [Collective Intelligence: Communication](../../../../02_collective_intelligence/07_communication/module.md)
+- For strategic narrative, see [Strategic Modeling: Communication](../../../../03_strategic_modeling/07_communication/module.md)
 
 ---
 

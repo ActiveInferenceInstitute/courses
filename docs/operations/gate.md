@@ -49,7 +49,9 @@ the Python commands and scope of each arm.
 
 Stage new public link targets before running `./run.sh docs`. The gate includes
 the [tracked course translations](../../software/docs/TRANSLATION.md). Markdown
-copies in `output/lecture-content/` retain paths relative to the source module.
+copies in a module's `output/` folder are checked too: the renderer rewrites
+their relative links to reach the same files from the deeper folder. The HTML
+copies keep paths relative to the source module until publication.
 The [lesson tests](../../software/tests/test_lesson_links.py) exercise the
 publisher against files emitted in a temporary directory. To check a specific
 release, follow the [offline navigation procedure](../../software/docs/PIPELINE.md#checking-offline-navigation).

@@ -73,9 +73,9 @@ Analyze a recent digital initiative in your organization (e.g., the rollout of a
 
 ## Cross-References
 
-- For foundational organizational planning, see [Organizational Systems: Planning](../../01_organizational_systems/08_planning/module.md)
-- For collective foresight mechanisms, see [Collective Intelligence: Planning](../../02_collective_intelligence/08_planning/module.md)
-- For high-level strategic risk modeling, see [Strategic Modeling: Planning](../../03_strategic_modeling/08_planning/module.md)
+- For foundational organizational planning, see [Organizational Systems: Planning](../../../../01_organizational_systems/08_planning/module.md)
+- For collective foresight mechanisms, see [Collective Intelligence: Planning](../../../../02_collective_intelligence/08_planning/module.md)
+- For high-level strategic risk modeling, see [Strategic Modeling: Planning](../../../../03_strategic_modeling/08_planning/module.md)
 
 ---
 
