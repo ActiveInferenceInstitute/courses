@@ -4,13 +4,16 @@ All business logic (gradebook, announcements, roster, calendar) runs
 against real temporary data stores — no mocked data layer.
 """
 
+import http.client
 import io
 import json
+import threading
+from http.server import HTTPServer
 from pathlib import Path
 
 import pytest
 
-from src.danvas.main import _parse_args, create_test_handler
+from src.danvas.main import DanvasHandler, _parse_args, create_test_handler
 from src.danvas.enrollment import enroll_user
 from src.danvas.announcements import post_announcement, get_announcements
 from src.danvas.gradebook import record_grade, get_grades
@@ -59,6 +62,30 @@ def handler(repo_root, data_dir):
 # ──────────────────────────────────────────────────────────────────────────────
 # Route dispatch tests
 # ──────────────────────────────────────────────────────────────────────────────
+
+
+def test_real_http_server_sends_a_status_line_and_headers(repo_root, data_dir):
+    """A socket-backed request gets a real HTTP response, not a bare body."""
+    server = HTTPServer(("127.0.0.1", 0), DanvasHandler)
+    server.repo_root = repo_root
+    server.data_dir = data_dir
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        connection = http.client.HTTPConnection(
+            "127.0.0.1", server.server_port, timeout=5
+        )
+        connection.request("GET", "/")
+        response = connection.getresponse()
+        body = response.read()
+        assert response.status == 200
+        assert response.getheader("Content-Type")
+        assert b"My Courses" in body
+        connection.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
 
 
 class TestRouteDispatch:
