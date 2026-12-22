@@ -53,9 +53,9 @@ verbose = false
 You can override any setting on the command line:
 
 ```bash
-python publish.py --override-formats txt,md
-python publish.py --course ai-philosophy
-python publish.py --no-website
+uv run --project software python publish.py --override-formats txt,md
+uv run --project software python publish.py --course ai-philosophy
+uv run --project software python publish.py --no-website
 ```
 
 ---

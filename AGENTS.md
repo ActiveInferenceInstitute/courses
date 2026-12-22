@@ -41,7 +41,7 @@ The gate has one entry point. Each arm is a single command, and
 (cd software && uv run python scripts/generate_all_outputs.py --course ai-philosophy --formats txt,md)
 
 # Preview the top-level pipeline from the repository root
-python publish.py --dry-run
+uv run --project software python publish.py --dry-run
 ```
 
 Markers, coverage, and single-test invocations are documented in

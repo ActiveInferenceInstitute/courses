@@ -17,7 +17,7 @@ Files here are generated artifacts. Manual edits will be overwritten or lost on 
 next pipeline run. To change any published content:
 
 1. Edit the source in `course_development/`.
-2. Re-run the pipeline: `python publish.py` (repo root) or
+2. Re-run the pipeline: `uv run --project software python publish.py` (repo root) or
    `uv run python scripts/generate_all_outputs.py --course <ID>` (from `software/`).
 
 ### 2. Source of Truth
