@@ -18,6 +18,6 @@ runtime and reject changed-source attribution. `GATE_TIMINGS=0` disables recordi
 | `contract` | 0.2 s | 0 | Daniels-MacBook-Pro | `3e834dfb` | historical/unbound |
 | `gnn` | 0.2 s | 0 | Daniels-MacBook-Pro | `a1e25320` | historical/unbound |
 
-Coverage: 79% of `software/src` (unbound historical coverage; not evidence of the latest test run).
+Coverage: 80% of `software/src` (unbound historical coverage; not evidence of the latest test run).
 
 The commands behind each arm are listed in [`../RUN_GUIDE.md`](../RUN_GUIDE.md).
