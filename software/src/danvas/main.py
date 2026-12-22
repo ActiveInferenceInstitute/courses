@@ -16,6 +16,7 @@ Usage::
 """
 
 import argparse
+import io
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -226,27 +227,31 @@ class DanvasHandler(BaseHTTPRequestHandler):
         self.send_header("Location", url)
         self.end_headers()
 
-    def send_response(self, code: int, message: str | None = None) -> None:
-        """Override BaseHTTPRequestHandler.send_response for test support.
+    def _test_stream(self) -> bool:
+        """Whether ``wfile`` is the in-memory buffer used by the tests."""
+        return isinstance(self.wfile, io.BytesIO)
 
-        In a real server this writes the status line to the socket. In tests
-        we only capture the status code so assertions work and the body
-        written to ``wfile`` is clean (no HTTP protocol overhead).
-        """
+    def send_response(self, code: int, message: str | None = None) -> None:
+        """Record the status for tests, otherwise emit a real HTTP response."""
         self._response_status = code
-        # Don't write to wfile — tests read clean body from wfile.
-        self.responded = False  # suppress super() write
-        # We call super() but it writes to a socket we don't have.
-        # In test mode, wfile is BytesIO; we skip the write by doing nothing.
-        self._headers_buffer: list = []
+        if self._test_stream():
+            # Tests read a clean body from BytesIO, with no protocol overhead.
+            self.responded = False
+            self._headers_buffer: list = []
+            return
+        super().send_response(code, message)
 
     def send_header(self, keyword: str, value: str) -> None:
-        """Override send_header — capture but don't write in test mode."""
-        pass
+        """Emit headers on a real connection; tests capture via wfile only."""
+        if self._test_stream():
+            return
+        super().send_header(keyword, value)
 
     def end_headers(self) -> None:
-        """Override end_headers — no-op in test mode."""
-        pass
+        """Complete the header block on a real connection."""
+        if self._test_stream():
+            return
+        super().end_headers()
 
     def _read_form(self) -> Dict[str, str]:
         """Read URL-encoded POST body and return a flat dict.
