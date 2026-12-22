@@ -68,7 +68,7 @@ All commands are run from the `software/` directory using `uv run`.
 | :--- | :--- |
 | **Render Course** | `uv run python scripts/generate_all_outputs.py --course <ID>` |
 | **Run Tests** | `uv run pytest tests/` |
-| **Validate pipeline** | `uv run python scripts/validate_outputs.py` |
+| **Validate pipeline** | `uv run python scripts/validate_outputs.py --course <ID>` |
 | **Generate Dashboard** | `uv run python scripts/generate_dashboards.py` |
 
 ### Available Course IDs
