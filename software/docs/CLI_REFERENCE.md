@@ -97,11 +97,11 @@ uv run python scripts/generate_syllabus_renderings.py --course ai-philosophy
 
 ### `publish.py` (Repo Root)
 
-The top-level orchestrator. Reads `publish.toml`. Run from the **repository root** as plain `python`:
+The top-level orchestrator. Reads `publish.toml`. Run from the **repository root** in the `software/` environment, which holds its dependencies:
 
 ```bash
-python publish.py --dry-run
-python publish.py --course ai-101 --override-formats txt
+uv run --project software python publish.py --dry-run
+uv run --project software python publish.py --course ai-101 --override-formats txt
 ```
 
 ### `publish_all.py`
