@@ -1,4 +1,5 @@
 import importlib.util
+import re
 import sys
 from pathlib import Path
 import pytest
@@ -118,3 +119,30 @@ class TestGenerateDashboards:
         captured = capsys.readouterr()
         assert "active_inference/01_philosophy" in captured.out
         assert "courses/other" not in captured.out
+
+    def test_module_with_only_a_lecture(self, script, temp_dir):
+        base = temp_dir / "course_development"
+        module_dir = base / "youtube" / "talks" / "01_talk"
+        module_dir.mkdir(parents=True)
+        (module_dir / "module.md").write_text("# A talk\n\nTranscript text.\n", encoding="utf-8")
+
+        html = script.generate_dashboard_html(module_dir, base)
+
+        assert '<a href="module.md">Lecture</a>' in html
+        for name in ("questions.md", "practice_quiz.md", "lab.md"):
+            assert name not in html
+        assert "Self-Assessment Quiz" not in html
+        assert "coming soon" not in html
+        assert "__" not in html.replace("__proto__", "")
+
+    def test_committed_dashboards_link_to_existing_files(self):
+        course_root = PROJECT_ROOT.parent / "course_development"
+        dashboards = [p for p in course_root.rglob("dashboard.html") if "output" not in p.parts]
+        assert dashboards
+        missing = [
+            f"{page.relative_to(course_root)}: {target}"
+            for page in dashboards
+            for target in re.findall(r'<a [^>]*href="([^"#:]+)"', page.read_text(encoding="utf-8"))
+            if not (page.parent / target).is_file()
+        ]
+        assert missing == []

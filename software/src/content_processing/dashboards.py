@@ -129,10 +129,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     </div>
 
     <nav class="nav">
-        <a href="module.md">Lecture</a>
-        <a href="questions.md">Questions</a>
-        <a href="practice_quiz.md">Quiz</a>
-        <a href="lab.md">Lab</a>
+__LESSON_LINKS__
         <a class="active" href="#">Dashboard</a>
     </nav>
 
@@ -142,18 +139,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 __CONCEPT_CARDS__
         </div>
 
-        <h2 class="stitle">Self-Assessment Quiz</h2>
-        <div class="quiz-box">
-            <div class="qprog" id="qprog">Question 1 of __QUIZ_COUNT__</div>
-            <div id="qc"></div>
-            <div class="qnav">
-                <button id="pbtn" onclick="prevQ()" disabled>&larr; Previous</button>
-                <button id="nbtn" onclick="nextQ()">Next &rarr;</button>
-            </div>
-            <div id="score-box"></div>
-        </div>
-
-        <h2 class="stitle">Learning Objectives</h2>
+__QUIZ_SECTION__        <h2 class="stitle">Learning Objectives</h2>
         <div class="cklist" id="cklist">
 __OBJECTIVE_ITEMS__
             <div class="pbar"><div class="pfill" id="pfill"></div></div>
@@ -266,13 +252,34 @@ __MODULE_LINKS__
             var w=f.style.width;f.style.width='0%';
             setTimeout(function(){f.style.width=w;},200);
         });
-        loadQuiz();
-        renderQ();
-        initCL();
+__QUIZ_INIT__        initCL();
     });
     </script>
 </body>
 </html>"""
+
+QUIZ_SECTION = """        <h2 class="stitle">Self-Assessment Quiz</h2>
+        <div class="quiz-box">
+            <div class="qprog" id="qprog">Question 1 of __QUIZ_COUNT__</div>
+            <div id="qc"></div>
+            <div class="qnav">
+                <button id="pbtn" onclick="prevQ()" disabled>&larr; Previous</button>
+                <button id="nbtn" onclick="nextQ()">Next &rarr;</button>
+            </div>
+            <div id="score-box"></div>
+        </div>
+
+"""
+QUIZ_INIT = """        loadQuiz();
+        renderQ();
+"""
+
+LESSON_FILES = (
+    ("module.md", "Lecture"),
+    ("questions.md", "Questions"),
+    ("practice_quiz.md", "Quiz"),
+    ("lab.md", "Lab"),
+)
 
 
 GENERIC_WRONG = [
@@ -661,6 +668,15 @@ def build_checklist(objectives: List[str]) -> str:
     return "\n".join(f'<label><input type="checkbox"> {escape(obj)}</label>' for obj in objectives)
 
 
+def build_lesson_links(module_dir: Path) -> str:
+    """Link only the lesson files that exist in the module."""
+    return "\n".join(
+        f'        <a href="{name}">{label}</a>'
+        for name, label in LESSON_FILES
+        if (module_dir / name).is_file()
+    )
+
+
 def build_module_nav(siblings: List[Dict[str, Any]]) -> str:
     links: List[str] = []
     for sib in siblings:
@@ -679,10 +695,6 @@ def generate_dashboard_html(module_dir: Path, base: Path) -> str:
     quiz = parse_practice_quiz(module_dir)
     if is_stub_quiz(quiz):
         quiz = generate_quiz_from_module(md, seed_text=str(module_dir))
-    if not quiz:
-        quiz = [
-            {"q": "Quiz coming soon!", "opts": ["Check back later"], "correct": 0, "explain": ""}
-        ]
 
     # Standardized course info extraction
     course_info = extract_course_info(module_dir / "module.md", base)
@@ -723,6 +735,9 @@ def generate_dashboard_html(module_dir: Path, base: Path) -> str:
         "__HERO_SUBTITLE__": escape(hero_subtitle),
         "__COURSE_TAG__": escape(course_tag),
         "__CONCEPT_CARDS__": cards_html,
+        "__LESSON_LINKS__": build_lesson_links(module_dir),
+        "__QUIZ_SECTION__": QUIZ_SECTION if quiz else "",
+        "__QUIZ_INIT__": QUIZ_INIT if quiz else "",
         "__QUIZ_COUNT__": str(len(quiz)),
         "__QUIZ_JSON__": json.dumps(quiz, ensure_ascii=False),
         "__OBJECTIVE_ITEMS__": check_html,
