@@ -94,9 +94,9 @@ Evaluate your organization's learning infrastructure:
 
 ## Cross-References
 
-- For knowledge management and collective memory, see [Collective Intelligence: Learning](../../02_collective_intelligence/06_learning/module.md)
-- For adaptive strategy and dynamic capabilities, see [Strategic Modeling: Learning](../../03_strategic_modeling/06_learning/module.md)
-- For ML model retraining, see [Digital Transformation: Learning](../../04_digital_transformation/06_learning/module.md)
+- For knowledge management and collective memory, see [Collective Intelligence: Learning](../../../../02_collective_intelligence/06_learning/module.md)
+- For adaptive strategy and dynamic capabilities, see [Strategic Modeling: Learning](../../../../03_strategic_modeling/06_learning/module.md)
+- For ML model retraining, see [Digital Transformation: Learning](../../../../04_digital_transformation/06_learning/module.md)
 
 ---
 

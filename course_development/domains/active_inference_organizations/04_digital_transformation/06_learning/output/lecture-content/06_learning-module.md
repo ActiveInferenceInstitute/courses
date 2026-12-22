@@ -57,9 +57,9 @@ Each stage introduces potential failure:
 
 ## Cross-References
 
-- For organizational learning, see [Organizational Systems: Learning](../../01_organizational_systems/06_learning/module.md)
-- For collective memory, see [Collective Intelligence: Learning](../../02_collective_intelligence/06_learning/module.md)
-- For adaptive strategy, see [Strategic Modeling: Learning](../../03_strategic_modeling/06_learning/module.md)
+- For organizational learning, see [Organizational Systems: Learning](../../../../01_organizational_systems/06_learning/module.md)
+- For collective memory, see [Collective Intelligence: Learning](../../../../02_collective_intelligence/06_learning/module.md)
+- For adaptive strategy, see [Strategic Modeling: Learning](../../../../03_strategic_modeling/06_learning/module.md)
 
 ---
 

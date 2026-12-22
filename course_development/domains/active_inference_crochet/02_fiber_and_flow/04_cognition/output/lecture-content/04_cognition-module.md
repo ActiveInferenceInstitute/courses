@@ -78,6 +78,6 @@ Cognition in crochet is not just what happens in your head. It is the flow state
 
 ## Connections
 
-- **Previous Module**: [Perception — How Yarn Speaks Through Touch](../03_perception/module.md)
-- **Next Module**: [Action — Pulling Through, Letting Go](../05_action/module.md)
-- **Course Home**: [Fiber & Flow](../README.md)
+- **Previous Module**: [Perception — How Yarn Speaks Through Touch](../../../03_perception/module.md)
+- **Next Module**: [Action — Pulling Through, Letting Go](../../../05_action/module.md)
+- **Course Home**: [Fiber & Flow](../../../README.md)

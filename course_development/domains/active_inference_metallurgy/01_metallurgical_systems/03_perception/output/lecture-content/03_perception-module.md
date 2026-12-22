@@ -60,9 +60,9 @@ In Al-Cu precipitation-hardening alloys (such as 2024-T3), perception operates t
 
 ## Cross-References
 
-- For parallel treatment in other courses, see the [Cross-Course Map](../../resources/cross_course_map.md)
-- See the [Glossary](../../resources/glossary.md) for term definitions
-- See the [Notation Table](../../resources/notation_table.md) for symbol conventions
+- For parallel treatment in other courses, see the [Cross-Course Map](../../../../resources/cross_course_map.md)
+- See the [Glossary](../../../../resources/glossary.md) for term definitions
+- See the [Notation Table](../../../../resources/notation_table.md) for symbol conventions
 
 ---
 

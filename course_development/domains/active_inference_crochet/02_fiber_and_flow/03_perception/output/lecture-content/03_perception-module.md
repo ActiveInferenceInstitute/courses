@@ -92,6 +92,6 @@ Yarn speaks through touch, sight, weight, and drag. The crocheter's perceptual s
 
 ## Connections
 
-- **Previous Module**: [Agents — Hands That Know the Yarn](../02_agents/module.md)
-- **Next Module**: [Cognition — When Your Hands Think Ahead](../04_cognition/module.md)
-- **Course Home**: [Fiber & Flow](../README.md)
+- **Previous Module**: [Agents — Hands That Know the Yarn](../../../02_agents/module.md)
+- **Next Module**: [Cognition — When Your Hands Think Ahead](../../../04_cognition/module.md)
+- **Course Home**: [Fiber & Flow](../../../README.md)

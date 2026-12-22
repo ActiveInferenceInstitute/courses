@@ -58,9 +58,9 @@ Principles for effective collective planning:
 
 ## Cross-References
 
-- For strategic planning and resilience, see [Organizational Systems: Planning](../../01_organizational_systems/08_planning/module.md)
-- For risk management and scenario planning, see [Strategic Modeling: Planning](../../03_strategic_modeling/08_planning/module.md)
-- For digital transformation roadmaps, see [Digital Transformation: Planning](../../04_digital_transformation/08_planning/module.md)
+- For strategic planning and resilience, see [Organizational Systems: Planning](../../../../01_organizational_systems/08_planning/module.md)
+- For risk management and scenario planning, see [Strategic Modeling: Planning](../../../../03_strategic_modeling/08_planning/module.md)
+- For digital transformation roadmaps, see [Digital Transformation: Planning](../../../../04_digital_transformation/08_planning/module.md)
 
 ---
 

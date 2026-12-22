@@ -4,10 +4,10 @@ Tools for rendering rich lab manuals from Markdown with interactive data tables,
 
 ## Installation
 
-The lab_manual module is part of the cr-bio software package. Ensure dependencies are installed:
+The lab_manual module is part of this repository's `software` package. From the repository root, install its dependencies:
 
 ```bash
-cd /Users/4d/Documents/GitHub/cr-bio/software
+cd software
 uv sync
 ```
 

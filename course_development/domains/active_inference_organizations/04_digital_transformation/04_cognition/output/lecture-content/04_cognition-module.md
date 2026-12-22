@@ -78,9 +78,9 @@ Identify an algorithmic system currently used in your organization or daily life
 
 ## Cross-References
 
-- For human cognitive limits, see [Organizational Systems: Cognition](../../01_organizational_systems/04_cognition/module.md)
-- For multi-human team sensemaking, see [Collective Intelligence: Cognition](../../02_collective_intelligence/04_cognition/module.md)
-- For C-suite reasoning paradigms, see [Strategic Modeling: Cognition](../../03_strategic_modeling/04_cognition/module.md)
+- For human cognitive limits, see [Organizational Systems: Cognition](../../../../01_organizational_systems/04_cognition/module.md)
+- For multi-human team sensemaking, see [Collective Intelligence: Cognition](../../../../02_collective_intelligence/04_cognition/module.md)
+- For C-suite reasoning paradigms, see [Strategic Modeling: Cognition](../../../../03_strategic_modeling/04_cognition/module.md)
 
 ---
 

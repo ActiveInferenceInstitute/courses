@@ -28,8 +28,8 @@ The pipeline uses **WeasyPrint**, which requires system-level libraries:
 git clone https://github.com/ActiveInferenceInstitute/courses.git
 cd courses/software
 
-# Install dependencies (creates a virtualenv automatically)
-uv sync
+# Install dependencies and development tools (creates a virtualenv automatically)
+uv sync --extra dev
 
 # Verify installation
 uv run python -c "import src; print('Setup complete!')"

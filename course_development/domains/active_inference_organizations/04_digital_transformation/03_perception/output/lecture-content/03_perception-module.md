@@ -48,9 +48,9 @@ Bad data produces bad inference — "garbage in, garbage out" is the Active Infe
 
 ## Cross-References
 
-- For organizational perception, see [Organizational Systems: Perception](../../01_organizational_systems/03_perception/module.md)
-- For collective sensing, see [Collective Intelligence: Perception](../../02_collective_intelligence/03_perception/module.md)
-- For competitive intelligence, see [Strategic Modeling: Perception](../../03_strategic_modeling/03_perception/module.md)
+- For organizational perception, see [Organizational Systems: Perception](../../../../01_organizational_systems/03_perception/module.md)
+- For collective sensing, see [Collective Intelligence: Perception](../../../../02_collective_intelligence/03_perception/module.md)
+- For competitive intelligence, see [Strategic Modeling: Perception](../../../../03_strategic_modeling/03_perception/module.md)
 
 ---
 

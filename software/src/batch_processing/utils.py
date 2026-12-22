@@ -1,13 +1,39 @@
 """Utility functions for batch processing."""
 
 import logging
+import os
 import re
 from pathlib import Path
 from typing import Any, List, Optional, Dict
+from urllib.parse import unquote
 
 from . import config
 
 logger = logging.getLogger(__name__)
+
+# Code and comments are matched first so that links shown inside them stay verbatim.
+_MARKDOWN_LINK_RE = re.compile(
+    r"^(?P<fence>```|~~~).*?^(?P=fence)|<!--.*?-->|`[^`\n]*`"
+    r"|(?P<open>\]\(\s*<?)(?P<path>[^)\s>#]+)",
+    re.DOTALL | re.MULTILINE,
+)
+
+
+def rebase_markdown_links(text: str, source_dir: Path, output_dir: Path) -> str:
+    """Keep inline links pointing at the same files after a copy moves to output_dir.
+
+    Only targets that exist relative to source_dir change. External URLs, anchors,
+    unresolved targets, code and comments are returned as written.
+    """
+
+    def rebase(match: re.Match[str]) -> str:
+        path = match["path"]
+        if path is None or path.startswith("/") or not os.path.exists(source_dir / unquote(path)):
+            return match[0]
+        moved = Path(os.path.relpath(source_dir / path, output_dir)).as_posix()
+        return f"{match['open']}{moved}{'/' if path.endswith('/') else ''}"
+
+    return _MARKDOWN_LINK_RE.sub(rebase, text)
 
 
 def prettify_name(name: str) -> str:

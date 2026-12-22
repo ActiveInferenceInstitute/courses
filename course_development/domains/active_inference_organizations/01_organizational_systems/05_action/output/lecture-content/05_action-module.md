@@ -101,9 +101,9 @@ Is the portfolio balanced? Or is it skewed toward exploitation (safe but brittle
 
 ## Cross-References
 
-- For team coordination and collective action, see [Collective Intelligence: Action](../../02_collective_intelligence/05_action/module.md)
-- For policy selection and strategic options, see [Strategic Modeling: Action](../../03_strategic_modeling/05_action/module.md)
-- For intelligent automation, see [Digital Transformation: Action](../../04_digital_transformation/05_action/module.md)
+- For team coordination and collective action, see [Collective Intelligence: Action](../../../../02_collective_intelligence/05_action/module.md)
+- For policy selection and strategic options, see [Strategic Modeling: Action](../../../../03_strategic_modeling/05_action/module.md)
+- For intelligent automation, see [Digital Transformation: Action](../../../../04_digital_transformation/05_action/module.md)
 
 ---
 

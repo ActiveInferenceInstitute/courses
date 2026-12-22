@@ -67,9 +67,9 @@ Identify a core, unshakeable belief that your organization (or industry) holds a
 
 ## Cross-References
 
-- For individual and systemic learning loops, see [Organizational Systems: Learning](../../01_organizational_systems/06_learning/module.md)
-- For the mechanics of collective memory, see [Collective Intelligence: Learning](../../02_collective_intelligence/06_learning/module.md)
-- For automated machine learning feedback, see [Digital Transformation: Learning](../../04_digital_transformation/06_learning/module.md)
+- For individual and systemic learning loops, see [Organizational Systems: Learning](../../../../01_organizational_systems/06_learning/module.md)
+- For the mechanics of collective memory, see [Collective Intelligence: Learning](../../../../02_collective_intelligence/06_learning/module.md)
+- For automated machine learning feedback, see [Digital Transformation: Learning](../../../../04_digital_transformation/06_learning/module.md)
 
 ---
 

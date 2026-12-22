@@ -2,7 +2,7 @@
 # Generate all 4 units × 8 modules × 7 files for Active Inference & Metallurgy
 set -euo pipefail
 
-BASE="/Users/4d/Documents/GitHub/courses/course_development/domains/active_inference_metallurgy"
+BASE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 
 # ─── Course metadata arrays ───
 COURSE_DIRS=("01_metallurgical_systems" "02_thermodynamic_inference" "03_microstructural_evolution" "04_process_optimization")

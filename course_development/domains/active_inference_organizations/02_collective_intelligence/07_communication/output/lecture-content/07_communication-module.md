@@ -70,9 +70,9 @@ Identify a specific project where two teams (e.g., Sales and Engineering) freque
 
 ## Cross-References
 
-- For internal communication architecture, see [Organizational Systems: Communication](../../01_organizational_systems/07_communication/module.md)
-- For external stakeholder narratives, see [Strategic Modeling: Communication](../../03_strategic_modeling/07_communication/module.md)
-- For system-to-system API integration, see [Digital Transformation: Communication](../../04_digital_transformation/07_communication/module.md)
+- For internal communication architecture, see [Organizational Systems: Communication](../../../../01_organizational_systems/07_communication/module.md)
+- For external stakeholder narratives, see [Strategic Modeling: Communication](../../../../03_strategic_modeling/07_communication/module.md)
+- For system-to-system API integration, see [Digital Transformation: Communication](../../../../04_digital_transformation/07_communication/module.md)
 
 ---
 

@@ -68,6 +68,6 @@ Every yarn you touch teaches you something. Every swatch, every project, every h
 
 ## Connections
 
-- **Previous Module**: [Action — Pulling Through, Letting Go](../05_action/module.md)
-- **Next Module**: [Communication — The Language of Fiber and Color](../07_communication/module.md)
-- **Course Home**: [Fiber & Flow](../README.md)
+- **Previous Module**: [Action — Pulling Through, Letting Go](../../../05_action/module.md)
+- **Next Module**: [Communication — The Language of Fiber and Color](../../../07_communication/module.md)
+- **Course Home**: [Fiber & Flow](../../../README.md)

@@ -58,9 +58,9 @@ Organizations systematically miss signals in predictable ways:
 
 ## Cross-References
 
-- For organizational sensing, see [Organizational Systems: Perception](../../01_organizational_systems/03_perception/module.md)
-- For collective sensing, see [Collective Intelligence: Perception](../../02_collective_intelligence/03_perception/module.md)
-- For data analytics, see [Digital Transformation: Perception](../../04_digital_transformation/03_perception/module.md)
+- For organizational sensing, see [Organizational Systems: Perception](../../../../01_organizational_systems/03_perception/module.md)
+- For collective sensing, see [Collective Intelligence: Perception](../../../../02_collective_intelligence/03_perception/module.md)
+- For data analytics, see [Digital Transformation: Perception](../../../../04_digital_transformation/03_perception/module.md)
 
 ---
 
