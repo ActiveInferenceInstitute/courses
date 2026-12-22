@@ -2,6 +2,13 @@
 
 All notable changes to the Active Inference Institute courses repository.
 
+## [Unreleased] — 2026-12-22 (dashboard links)
+
+- Module dashboards link only the lesson files that exist, and leave out the quiz
+  when a module has none. The 790 video dashboards no longer have dead Questions,
+  Quiz and Lab links or a placeholder quiz.
+- Add the missing dashboard for GuestStream 015.4.
+
 ## [Unreleased] — 2026-12-09 (published/ release bundles)
 
 - Move the rendered `published/<course>/` tree (14,799 tracked files, about 499 MB) out
