@@ -309,12 +309,14 @@ def test_batch_convert_non_markdown_format(temp_dir):
         pass
 
 
-def test_convert_file_handler_not_implemented(temp_dir):
-    """Test convert_file else branch for unimplemented handler."""
-    # This tests the else branch at line 76
-    # To trigger this, we need a conversion that's in SUPPORTED_CONVERSIONS
-    # but doesn't have a handler. Since all supported conversions have handlers,
-    # we'll need to test this by temporarily modifying the conversion logic
-    # or by finding an edge case. For now, we'll test that the structure exists.
-    # Note: This is a defensive else clause that shouldn't normally be reached.
-    pass  # This branch is hard to test without modifying code structure
+def test_convert_file_handler_not_implemented(temp_dir, monkeypatch):
+    """Test convert_file rejects a declared conversion with no handler."""
+    from src.format_conversion import config
+
+    monkeypatch.setitem(
+        config.SUPPORTED_CONVERSIONS, "txt", ["pdf", "html", "impossible"]
+    )
+    source = temp_dir / "note.txt"
+    source.write_text("text", encoding="utf-8")
+    with pytest.raises(ValueError, match="Conversion handler not implemented"):
+        convert_file(str(source), "impossible", str(temp_dir / "note.impossible"))

@@ -224,8 +224,11 @@ class TestHTMLWebsiteConfig:
 
     def test_dark_mode_persists_via_localstorage(self):
         """Test that dark mode JavaScript uses localStorage for persistence."""
-        # Now located in the JS block, indirectly tested via string presence
-        pass
+        source = (
+            Path(__file__).resolve().parents[1] / "src" / "html_website" / "main.py"
+        ).read_text(encoding="utf-8")
+        assert "localStorage.setItem('darkMode'" in source
+        assert "localStorage.getItem('darkMode')" in source
 
 
 class TestHTMLWebsiteQuizStyles:
