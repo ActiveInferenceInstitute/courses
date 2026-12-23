@@ -190,9 +190,18 @@ def load_store(course_id: str, data_dir: Optional[Path] = None) -> Dict[str, Any
                 return data
             except (json.JSONDecodeError, UnicodeDecodeError):
                 # A truncated/tampered store must not permanently 500 every
-                # request: fall back to empty state and surface a warning so
-                # the corruption is visible rather than silent.
-                logger.warning("Store corrupted, falling back to empty: %s", path)
+                # request: preserve the corrupt bytes aside, then fall back to
+                # empty state so the corruption is visible rather than silent.
+                backup = path.with_name(f"{path.name}.corrupt")
+                try:
+                    os.replace(path, backup)
+                except OSError:
+                    backup = None
+                logger.warning(
+                    "Store corrupted, preserved at %s and falling back to empty: %s",
+                    backup,
+                    path,
+                )
                 return copy.deepcopy(config.EMPTY_STORE)
     return copy.deepcopy(config.EMPTY_STORE)
 

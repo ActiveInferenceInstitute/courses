@@ -150,6 +150,15 @@ class TestStore:
         reloaded = load_store("corrupt_course", data_dir)
         assert reloaded["enrollments"][0]["name"] == "A"
 
+    def test_corrupt_store_preserves_original_bytes(self, data_dir):
+        """A corrupt store is moved aside, not silently overwritten."""
+        course_dir = data_dir / "corrupt_backup"
+        course_dir.mkdir(parents=True)
+        (course_dir / config.STORE_FILENAME).write_text("{bad json", encoding="utf-8")
+        load_store("corrupt_backup", data_dir)
+        backup = course_dir / (config.STORE_FILENAME + ".corrupt")
+        assert backup.read_text(encoding="utf-8") == "{bad json"
+
     def test_store_transaction_persists_mutation(self, data_dir):
         """store_transaction serializes a load-modify-save cycle."""
         from src.danvas.store import store_transaction
