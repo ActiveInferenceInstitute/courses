@@ -8,9 +8,15 @@ from __future__ import annotations
 import copy
 import json
 import shutil
+import subprocess
+import sys
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
+from zipfile import ZipFile
 
 import pytest
+from markdown import markdown
 
 from src.education_contract import (
     ADOPTED,
@@ -72,6 +78,211 @@ def test_committed_bundle_conforms() -> None:
 def test_committed_bundle_matches_the_course_tree() -> None:
     """The bundle is a transcription; a changed tree must fail this test, not drift."""
     assert render_bundle(build_bundle("active_inference")) == BUNDLE.read_text(encoding="utf-8")
+
+
+OFFLINE_COURSE = Path("course_development/active_inference")
+OFFLINE_LESSON = OFFLINE_COURSE / "02_cognitive_science/01_systems"
+OFFLINE_PREREQUISITE = OFFLINE_COURSE / "01_philosophy/01_systems"
+OFFLINE_IMAGE = OFFLINE_LESSON / "figures/cortical column.svg"
+OFFLINE_GUIDE = OFFLINE_COURSE / "resources/learning_pathways.md"
+OFFLINE_NOTATION = OFFLINE_COURSE / "resources/notation_table.md"
+
+
+@pytest.fixture()
+def offline_source(tmp_path: Path) -> Path:
+    root = tmp_path / "source"
+    for folder in (OFFLINE_LESSON, OFFLINE_PREREQUISITE):
+        (root / folder).mkdir(parents=True)
+        for name in ("module.md", "practice_quiz.md"):
+            shutil.copyfile(ROOT / folder / name, root / folder / name)
+    (root / OFFLINE_GUIDE).parent.mkdir()
+    for resource in (
+        OFFLINE_GUIDE,
+        OFFLINE_NOTATION,
+        OFFLINE_COURSE / "README.md",
+        OFFLINE_COURSE / "resources/glossary.md",
+        OFFLINE_COURSE / "resources/references.md",
+        OFFLINE_COURSE / "resources/cross_course_map.md",
+    ):
+        shutil.copyfile(ROOT / resource, root / resource)
+    image = root / OFFLINE_IMAGE
+    image.parent.mkdir()
+    image.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="50">'
+        '<rect width="120" height="50" fill="lightblue"/>'
+        '<text x="8" y="30">Cortical column</text></svg>',
+        encoding="utf-8",
+    )
+    with (root / OFFLINE_LESSON / "module.md").open("a", encoding="utf-8") as lesson:
+        lesson.write(
+            "\n\n[Philosophy systems](../../01_philosophy/01_systems/module.md)\n\n"
+            "![Cortical column][column]\n\n[column]: figures/cortical%20column.svg\n"
+        )
+    return root
+
+
+def _offline_cli(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "software/scripts/export_education_bundle.py"),
+            "--repo-root",
+            str(root),
+            "--offline",
+            "--out",
+            "reading.zip",
+            *args,
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+class _ReadingPage(HTMLParser):
+    def __init__(self, page: Path) -> None:
+        super().__init__()
+        self.page = page
+        self.links: list[str] = []
+        self.images: dict[str, str] = {}
+        self.feed(page.read_text(encoding="utf-8"))
+        self.close()
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = dict(attrs)
+        if tag == "a" and (href := attributes.get("href")):
+            self.links.append(href)
+        elif tag == "img" and (src := attributes.get("src")) and (alt := attributes.get("alt")):
+            self.images[alt] = src
+
+    def follow(self, target: str) -> Path:
+        url = urlsplit(target)
+        assert not (url.scheme or url.netloc)
+        return (self.page.parent / unquote(url.path)).resolve()
+
+
+def test_offline_export_reaches_lesson_and_assessment(tmp_path: Path, offline_source: Path) -> None:
+    """Follow links and load the image, source prerequisite, and quiz without the checkout."""
+    expected_notation = (offline_source / OFFLINE_NOTATION).read_bytes()
+    exported = _offline_cli(offline_source)
+    assert exported.returncode == 0, exported.stderr
+    restored = (tmp_path / "restored").resolve()
+    restored.mkdir()
+    with ZipFile(offline_source / "reading.zip") as archive:
+        archive.extractall(restored)
+    shutil.rmtree(offline_source)
+
+    manifest = load(restored / "manifest.json")
+    assert validate_document(manifest["bundle"]) == []
+    unit_id = "active-inference.02_cognitive_science.01_systems"
+    lesson = next(item for item in manifest["lessons"] if item["unit_id"] == unit_id)
+    index = _ReadingPage(restored / manifest["index"])
+    pages = {index.follow(link) for link in index.links}
+    guide = next(path for path in pages if path.name == "learning_pathways.md")
+    text = guide.read_text(encoding="utf-8")
+    assert "Course 1: Philosophy ──→ Course 2: Cognitive Science" in text
+    rendered_guide = guide.with_suffix(".html")
+    rendered_guide.write_text(markdown(text, extensions=["tables"]), encoding="utf-8")
+    prerequisite_guide = _ReadingPage(rendered_guide)
+    notation = restored / OFFLINE_NOTATION
+    assert notation in {prerequisite_guide.follow(link) for link in prerequisite_guide.links}
+    assert notation.read_bytes() == expected_notation
+    lesson_page = restored / lesson["lesson"]
+    assert lesson_page in pages
+    page = _ReadingPage(lesson_page)
+    image = page.follow(page.images["Cortical column"])
+    assert image.relative_to(restored).as_posix() in lesson["members"]
+    assert ">Cortical column</text>" in image.read_text(encoding="utf-8")
+    linked = {page.follow(link) for link in page.links}
+    prerequisite = restored / OFFLINE_PREREQUISITE / "module.md"
+    quiz = restored / lesson["assessment"]
+    assert {prerequisite, quiz} <= linked
+    assert prerequisite.with_suffix(".html") in pages
+    assert "Markov Blanket" in prerequisite.read_text(encoding="utf-8")
+    assert "A cortical column can be understood as:" in quiz.read_text(encoding="utf-8")
+
+
+def test_offline_check_names_missing_asset_without_source(
+    tmp_path: Path, offline_source: Path
+) -> None:
+    """Removing only an image from the actual ZIP invalidates the offline check."""
+    exported = _offline_cli(offline_source)
+    assert exported.returncode == 0, exported.stderr
+    transfer = tmp_path / "transfer"
+    transfer.mkdir()
+    reading_zip = transfer / "reading.zip"
+    shutil.copyfile(offline_source / "reading.zip", reading_zip)
+    shutil.rmtree(offline_source)
+    intact = _offline_cli(transfer, "--check")
+    assert intact.returncode == 0, intact.stderr
+
+    original = reading_zip.rename(transfer / "intact.zip")
+    with ZipFile(original) as source, ZipFile(reading_zip, "w") as incomplete:
+        for member in source.namelist():
+            if member != OFFLINE_IMAGE.as_posix():
+                incomplete.writestr(member, source.read(member))
+
+    omitted = _offline_cli(transfer, "--check")
+    assert omitted.returncode == 1
+    assert omitted.stderr.strip() == (
+        "Cannot export education bundle: course active_inference, "
+        "lesson active-inference.02_cognitive_science.01_systems: "
+        f"missing member {OFFLINE_IMAGE.as_posix()}"
+    )
+
+
+def test_offline_check_follows_links_missing_from_shared_list(offline_source: Path) -> None:
+    """An older manifest can omit the linked notation file along with its ZIP member."""
+    exported = _offline_cli(offline_source)
+    assert exported.returncode == 0, exported.stderr
+    reading_zip = offline_source / "reading.zip"
+    original = reading_zip.rename(offline_source / "intact.zip")
+    notation = OFFLINE_NOTATION.as_posix()
+    with ZipFile(original) as source, ZipFile(reading_zip, "w") as incomplete:
+        manifest = json.loads(source.read("manifest.json"))
+        manifest["shared"].remove(notation)
+        for member in source.namelist():
+            if member == "manifest.json":
+                incomplete.writestr(member, json.dumps(manifest))
+            elif member != notation:
+                incomplete.writestr(member, source.read(member))
+    shutil.rmtree(offline_source / "course_development")
+
+    checked = _offline_cli(offline_source, "--check")
+    assert checked.returncode == 1
+    assert f"guide {OFFLINE_GUIDE.as_posix()}: missing member {notation}" in checked.stderr
+
+
+@pytest.mark.parametrize("symlink", [False, True], ids=["encoded-parent", "symlink"])
+def test_offline_export_rejects_guide_escape(offline_source: Path, symlink: bool) -> None:
+    outside = offline_source / "private.md"
+    outside.write_text("# Outside course\n", encoding="utf-8")
+    if symlink:
+        (offline_source / OFFLINE_NOTATION).unlink()
+        (offline_source / OFFLINE_NOTATION).symlink_to(outside)
+    else:
+        with (offline_source / OFFLINE_GUIDE).open("a", encoding="utf-8") as guide:
+            guide.write("\n\n[Outside course](%2e%2e/%2e%2e/%2e%2e/private.md)\n")
+
+    exported = _offline_cli(offline_source)
+    assert exported.returncode == 1
+    assert f"guide {OFFLINE_GUIDE.as_posix()}:" in exported.stderr
+    assert "is outside the course" in exported.stderr
+    assert not (offline_source / "reading.zip").exists()
+
+
+def test_offline_export_names_missing_source_asset(offline_source: Path) -> None:
+    """Do not write a ZIP when the source already lacks a referenced image."""
+    (offline_source / OFFLINE_IMAGE).unlink()
+    exported = _offline_cli(offline_source)
+    assert exported.returncode == 1
+    assert exported.stderr.strip() == (
+        "Cannot export education bundle: course active_inference, "
+        "lesson active-inference.02_cognitive_science.01_systems: "
+        f"missing member {OFFLINE_IMAGE.as_posix()}"
+    )
+    assert not (offline_source / "reading.zip").exists()
 
 
 def _document_with(record: str, instance: dict) -> dict:
