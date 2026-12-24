@@ -183,7 +183,7 @@ in **[`docs/`](docs/README.md)**. Engine documentation lives in
 
 ## 🎬 YouTube Archive
 
-We maintain a structured archive of **~821 video transcripts** (38 playlists) from the Active Inference Institute's YouTube channel, organized into playlists including:
+We maintain a structured archive of **~821 videos** (38 playlists) from the Active Inference Institute's YouTube channel, organized into playlists including:
 
 - **Livestreams & Paper Discussions** (171 videos)
 - **GuestStreams** (142 videos)
