@@ -7,9 +7,9 @@ with `./run.sh metrics`; `./run.sh docs` fails if this file is stale.
 
 | Fact | Value |
 | --- | --- |
-| Tests collected (`pytest --collect-only`) | 1214 |
-| Test files (`software/tests/test_*.py`) | 75 |
-| Files scanned by the no-mocks check | 76 |
+| Tests collected (`pytest --collect-only`) | 1240 |
+| Test files (`software/tests/test_*.py`) | 76 |
+| Files scanned by the no-mocks check | 77 |
 | Importable modules (`software/src/*/__init__.py`) | 22 |
 | Python scripts (`software/scripts/*.py`) | 30 |
 | Pages under `docs/` (excluding `_generated/`) | 20 |
