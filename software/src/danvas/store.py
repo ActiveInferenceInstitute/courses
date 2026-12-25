@@ -192,11 +192,11 @@ def load_store(course_id: str, data_dir: Optional[Path] = None) -> Dict[str, Any
                 # A truncated/tampered store must not permanently 500 every
                 # request: preserve the corrupt bytes aside, then fall back to
                 # empty state so the corruption is visible rather than silent.
-                backup = path.with_name(f"{path.name}.corrupt")
+                backup: Optional[Path] = None
                 try:
-                    os.replace(path, backup)
+                    backup = path.replace(path.with_name(f"{path.name}.corrupt"))
                 except OSError:
-                    backup = None
+                    pass
                 logger.warning(
                     "Store corrupted, preserved at %s and falling back to empty: %s",
                     backup,

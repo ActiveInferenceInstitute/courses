@@ -72,9 +72,7 @@ def test_real_http_server_sends_a_status_line_and_headers(repo_root, data_dir):
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        connection = http.client.HTTPConnection(
-            "127.0.0.1", server.server_port, timeout=5
-        )
+        connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
         connection.request("GET", "/")
         response = connection.getresponse()
         body = response.read()
