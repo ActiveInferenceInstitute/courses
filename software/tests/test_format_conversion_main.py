@@ -313,9 +313,7 @@ def test_convert_file_handler_not_implemented(temp_dir, monkeypatch):
     """Test convert_file rejects a declared conversion with no handler."""
     from src.format_conversion import config
 
-    monkeypatch.setitem(
-        config.SUPPORTED_CONVERSIONS, "txt", ["pdf", "html", "impossible"]
-    )
+    monkeypatch.setitem(config.SUPPORTED_CONVERSIONS, "txt", ["pdf", "html", "impossible"])
     source = temp_dir / "note.txt"
     source.write_text("text", encoding="utf-8")
     with pytest.raises(ValueError, match="Conversion handler not implemented"):
