@@ -86,6 +86,55 @@ class TestGenerateDashboards:
         assert "Active Inference: Philosophy" in html
         assert "Core" in html
 
+    def test_default_includes_every_non_core_course(self, script, tmp_path):
+        """Only the consolidated core and its individual tracks require opt-in."""
+        base = tmp_path / "course_development"
+        core_ids = {"ai-philosophy", "ai-cognitive-science", "ai-math", "ai-computer-science"}
+        paths = {}
+        for course_id, meta in script.COURSE_REGISTRY.items():
+            if course_id == "active-inference":
+                continue  # Covered by its four registered tracks.
+            course = tmp_path / meta["rel_path"]
+            if meta.get("unit_glob"):
+                course /= "01_foundations"
+            module = course / "01_systems"
+            module.mkdir(parents=True)
+            (module / "module.md").write_text("# Systems\n", encoding="utf-8")
+            paths[course_id] = module / "dashboard.html"
+
+        script.main(["--base", str(base)])
+        assert {key for key, page in paths.items() if not page.is_file()} == core_ids
+        script.main(["--base", str(base), "--course", "active-inference", "--include-core"])
+        assert all(page.is_file() for page in paths.values())
+
+    def test_only_modules_and_explicit_replacement(self, script, tmp_path):
+        """Unit introductions, custom pages and rendered copies survive publishing."""
+        base = tmp_path / "course_development"
+        unit = base / "domains" / "active_inference_inventions" / "01_invention_foundations"
+        custom = unit / "01_systems"
+        missing = unit / "02_agents"
+        rendered = custom / "output" / "01_systems"
+        for directory in (custom, missing, rendered):
+            directory.mkdir(parents=True)
+        for directory in (unit, custom, missing, rendered):
+            (directory / "module.md").write_text("# A new invention\n", encoding="utf-8")
+        section_page = unit / "dashboard.html"
+        module_page = custom / "dashboard.html"
+        section_page.write_bytes(b"<nav>Section resources</nav>")
+        module_page.write_bytes(b"<script>trackProgress()</script>")
+        args = ["--base", str(base), "--course", "ai-inventions"]
+        assert script.main(["--base", str(base)]) == 0
+        assert "#10b981" in (missing / "dashboard.html").read_text(encoding="utf-8")
+        assert script.main([*args, "--overwrite", "--dry-run"]) == 0
+        assert module_page.read_bytes() == b"<script>trackProgress()</script>"
+        assert script.main([*args, "--overwrite"]) == 0
+        assert "A new invention" in module_page.read_text(encoding="utf-8")
+        assert section_page.read_bytes() == b"<nav>Section resources</nav>"
+        assert not (rendered / "dashboard.html").exists()
+        section_page.unlink()
+        assert script.main(args) == 0
+        assert not section_page.exists()
+
     def test_theme_lookup(self, script):
         # ai-philosophy should have its specific theme
         theme = script.get_theme("ai-philosophy")

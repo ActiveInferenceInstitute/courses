@@ -1,143 +1,97 @@
 #!/usr/bin/env python3
-"""Import legacy materials to course structure.
+"""Import chapter questions and slides from a user-supplied legacy archive.
 
-Usage:
-    uv run python scripts/import_legacy_materials.py [OPTIONS]
-
-Options:
-    --course COURSE    Course to import into (e.g., ai-philosophy)
-    --dry-run          Show what would be imported without importing
-    --skip-questions   Skip importing chapter questions
-    --skip-slides      Skip importing slides
-    --help             Show this help message
-
-Examples:
-    # Import all materials for a specific course
-    uv run python scripts/import_legacy_materials.py --course ai-philosophy
-
-    # Dry run to preview what would be imported
-    uv run python scripts/import_legacy_materials.py --dry-run
-
-    # Import only slides, skip questions
-    uv run python scripts/import_legacy_materials.py --skip-questions
+Preview with uv run python scripts/import_legacy_materials.py --source-dir ARCHIVE --dry-run.
+The importer places legacy modules under the selected course's course/ directory.
 """
 
 import argparse
+import logging
 import sys
 from pathlib import Path
 
-# Add src to path
-sys.path.insert(0, str(Path(__file__).parent.parent))
+SOFTWARE_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SOFTWARE_DIR))
 
-from src.batch_processing.logging_config import setup_logging
-from src.batch_processing.config import COURSE_REGISTRY
-from src.legacy_import import (
-    process_chapter_questions,
-    process_slides,
+from src.batch_processing.config import COURSE_REGISTRY  # noqa: E402
+from src.batch_processing.utils import require_contained  # noqa: E402
+from src.legacy_import.main import process_legacy_materials  # noqa: E402
+from src.legacy_import.config import (  # noqa: E402
+    SOURCE_QUESTIONS_SUBDIR,
+    SOURCE_SLIDES_FULL_SUBDIR,
+    SOURCE_SLIDES_NOTES_SUBDIR,
 )
 
-# Setup logging
-logger = setup_logging()
+logger = logging.getLogger(__name__)
 
 
-def parse_args(argv=None) -> argparse.Namespace:
-    """Parse command-line arguments."""
-    parser = argparse.ArgumentParser(
-        description="Import legacy materials to course structure.",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="""
-Examples:
-  %(prog)s --course ai-philosophy   Import for ai-philosophy
-  %(prog)s --dry-run                Show what would be done
-""",
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parse the archive location, destination and selected material types."""
+    parser = argparse.ArgumentParser(description="Import legacy course materials.")
+    parser.add_argument(
+        "--source-dir", type=Path, required=True, help="Archive root containing files/"
     )
-
+    parser.add_argument(
+        "--base",
+        type=Path,
+        default=SOFTWARE_DIR.parent / "course_development",
+        help="Destination course_development directory",
+    )
     parser.add_argument(
         "--course",
-        choices=list(COURSE_REGISTRY.keys()),
+        choices=list(COURSE_REGISTRY),
         default="ai-philosophy",
-        help="Course to import into (default: ai-philosophy)",
+        help="Destination course",
     )
-
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Show what would be imported without importing",
+    parser.add_argument("--dry-run", action="store_true", help="Preview without writing files")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--skip-questions", action="store_true", help="Import only slides")
+    selection.add_argument(
+        "--skip-slides", action="store_true", help="Import only chapter questions"
     )
-
-    parser.add_argument(
-        "--skip-questions",
-        action="store_true",
-        help="Skip importing chapter questions",
-    )
-
-    parser.add_argument(
-        "--skip-slides",
-        action="store_true",
-        help="Skip importing slides",
-    )
-
     return parser.parse_args(argv)
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    repo_root = Path(__file__).parent.parent.parent
+    logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(message)s")
+    relative = Path(COURSE_REGISTRY[args.course]["rel_path"]).relative_to("course_development")
+    try:
+        course_root = require_contained(args.base / relative, args.base)
+    except ValueError as exc:
+        logger.error("%s", exc)
+        return 1
+    questions = args.source_dir / SOURCE_QUESTIONS_SUBDIR
+    full = args.source_dir / SOURCE_SLIDES_FULL_SUBDIR
+    notes = args.source_dir / SOURCE_SLIDES_NOTES_SUBDIR
 
-    # Log start
-    logger.info("============================================================")
-    logger.info(f"LEGACY IMPORT STARTED: {args.course}")
-    logger.info("============================================================")
-
-    if args.dry_run:
-        logger.info("DRY RUN MODE - No files will be modified")
-        logger.info("============================================================")
-
-    # 1. Determine paths
-    if args.course not in COURSE_REGISTRY:
-        logger.error(f"Course {args.course} not found in registry")
+    if not course_root.is_dir():
+        logger.error("Course directory not found: %s", course_root)
+        return 1
+    if not args.skip_questions and not questions.is_dir():
+        logger.error("Chapter questions directory not found: %s", questions)
+        return 1
+    if not args.skip_slides and not (full.is_dir() or notes.is_dir()):
+        logger.error("Slides directory not found: %s or %s", full, notes)
         return 1
 
-    course_root = repo_root / COURSE_REGISTRY[args.course]["rel_path"]  # Course root
-    legacy_files_dir = repo_root / "bio_1_2025" / "files"  # Fixed source
+    results = process_legacy_materials(
+        course_root,
+        questions=None if args.skip_questions else questions,
+        slides=None if args.skip_slides else (full, notes),
+        dry_run=args.dry_run,
+    )
 
-    if not legacy_files_dir.exists():
-        logger.error(f"Legacy files directory not found: {legacy_files_dir}")
+    for kind, result in results.items():
+        logger.info("%s: %s", kind, result["summary"])
+        if not result["processed"] and not result["errors"]:
+            logger.warning("No eligible %s found", kind)
+    if any(result["errors"] for result in results.values()):
         return 1
-
-    if not course_root.exists():
-        logger.error(f"Course directory not found: {course_root}")
+    if not any(result["processed"] for result in results.values()):
+        logger.error("No eligible files in the selected archive directories")
         return 1
-
-    success = True
-
-    # 2. Process Chapter Questions
-    if not args.skip_questions:
-        logger.info("\n--- Importing Chapter Questions ---")
-        qs_success = process_chapter_questions(legacy_files_dir, course_root, dry_run=args.dry_run)
-        if not qs_success:
-            success = False
-
-    # 3. Process Slides
-    if not args.skip_slides:
-        logger.info("\n--- Importing Slides ---")
-        slides_success = process_slides(legacy_files_dir, course_root, dry_run=args.dry_run)
-        if not slides_success:
-            success = False
-
-    # 4. Process for Upload (renumbering)
-    # This might be redundant if we are already renumbering, but legacy script does it
-    # We can skip this if we trust renumber_questions.py, but keeping for compatibility
-    if not args.dry_run:
-        pass
-
-    logger.info("\n============================================================")
-    if success:
-        logger.info("IMPORT COMPLETED SUCCESSFULLY")
-        return 0
-    else:
-        logger.error("IMPORT COMPLETED WITH ERRORS")
-        return 1
+    return 0
 
 
 if __name__ == "__main__":

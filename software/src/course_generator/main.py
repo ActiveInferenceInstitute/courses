@@ -117,10 +117,13 @@ def validate(curriculum_dir: str) -> dict:
         Validation result dictionary.
     """
     path = Path(curriculum_dir)
-    if not path.exists():
+    if not path.is_dir():
         return {"error": f"Directory does not exist: {curriculum_dir}"}
 
-    return validate_structure(path)
+    try:
+        return validate_structure(path)
+    except ValueError as exc:
+        return {"error": str(exc)}
 
 
 def list_curricula() -> list[dict[str, Any]]:

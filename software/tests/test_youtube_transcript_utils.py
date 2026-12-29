@@ -57,6 +57,39 @@ class TestCleanVttText:
         assert result.count("hello world") == 1
         assert "goodbye" in result
 
+    def test_nonadjacent_repetitions_survive_rolling_captions(self, tmp_path: Path) -> None:
+        """Repeated speech after an intervening cue is part of the transcript."""
+        path = tmp_path / "talk.vtt"
+        path.write_text(
+            "WEBVTT\n\n"
+            "00:00:00.000 --> 00:00:02.000\nOkay.\nOne\nTwo\n\n"
+            "00:00:01.000 --> 00:00:03.000\n<c>One</c>\nTwo\nThree\n\n"
+            "00:00:04.000 --> 00:00:06.000\nOkay.\n",
+            encoding="utf-8",
+        )
+        assert parse_vtt_to_text(path) == "Okay. One Two Three Okay."
+
+    @pytest.mark.parametrize("middle", ["1984", "<c>1984</c>", "", "<c></c>"])
+    def test_intervening_numeric_and_empty_cues_break_overlap(self, middle: str) -> None:
+        """Numeric identifiers stay out, but numeric dialogue and repeated speech survive."""
+        raw = (
+            "WEBVTT\nKind: captions\n\n"
+            "1\n00:00:00.000 --> 00:00:01.000\nOkay.\n\n"
+            f"2\n00:00:01.000 --> 00:00:02.000\n{middle}\n\n"
+            "third\n00:00:02.000 --> 00:00:03.000\nOkay.\n"
+        )
+        expected = "Okay. 1984 Okay." if "1984" in middle else "Okay. Okay."
+        assert clean_vtt_text(raw) == expected
+
+    def test_no_blank_separator_after_numeric_dialogue(self) -> None:
+        """A numeric payload immediately before the next timing line is still speech."""
+        raw = "WEBVTT\n\n1\n00:01.000 --> 00:02.000\n1984\n00:02.000 --> 00:03.000\nAgain."
+        assert clean_vtt_text(raw) == "1984 Again."
+
+    def test_repetition_after_silence_is_not_a_rolling_caption(self) -> None:
+        raw = "WEBVTT\n\n00:00.000 --> 00:01.000\nRight.\n\n00:08.000 --> 00:09.000\nRight."
+        assert clean_vtt_text(raw) == "Right. Right."
+
     def test_strips_numeric_cue_ids(self) -> None:
         raw = "WEBVTT\n\n1\n00:00:01.000 --> 00:00:03.000\nhello\n\n2\n00:00:03.000 --> 00:00:05.000\nworld"
         result = clean_vtt_text(raw)

@@ -8,10 +8,11 @@ from typing import Dict, List, Any, Tuple
 # Placeholder patterns
 PLACEHOLDER_RE = re.compile(r"\[TODO\]|\[PLACEHOLDER\]|\bTBD\b|coming\s+soon|Lorem", re.IGNORECASE)
 
-# Quiz patterns
-MC_QUESTION_RE = re.compile(r"^\s*(\d+)\.\s", re.MULTILINE)
-PART_B_RE = re.compile(r"#+\s*Part\s+B", re.IGNORECASE)
-FR_QUESTION_RE = re.compile(r"^\s*(\d+)\.\s", re.MULTILINE)
+# Authored lists and the bold numbers / headings used by the generators.
+NUMBERED_QUESTION_RE = re.compile(r"^[ \t]*(?:\d+\.|\*\*\d+\.\*\*)[ \t]+", re.MULTILINE)
+STUDY_HEADING_RE = re.compile(r"^###[ \t]+Question[ \t]+\d+[ \t]*$", re.MULTILINE)
+PART_B_RE = re.compile(r"^#+[ \t]*Part[ \t]+B\b", re.IGNORECASE | re.MULTILINE)
+ANSWER_KEY_RE = re.compile(r"^#+[ \t]+Answer[ \t]+Key\b", re.IGNORECASE | re.MULTILINE)
 
 # Learning objectives
 LEARNING_OBJ_RE = re.compile(
@@ -54,7 +55,8 @@ def check_quiz_structure(content: str, filepath: Path) -> List[Dict[str, Any]]:
     """Check practice_quiz.md for 7 MC + 3 FR questions."""
     issues = []
 
-    # Split into Part A and Part B
+    # Rubric hints in the answer key repeat the question numbers.
+    content = ANSWER_KEY_RE.split(content, maxsplit=1)[0]
     part_b_match = PART_B_RE.search(content)
 
     if part_b_match:
@@ -68,7 +70,7 @@ def check_quiz_structure(content: str, filepath: Path) -> List[Dict[str, Any]]:
         )
 
     # Count Part A questions
-    mc_questions = MC_QUESTION_RE.findall(part_a_content)
+    mc_questions = NUMBERED_QUESTION_RE.findall(part_a_content)
     mc_count = len(mc_questions)
     if mc_count != 7:
         issues.append(
@@ -81,7 +83,7 @@ def check_quiz_structure(content: str, filepath: Path) -> List[Dict[str, Any]]:
 
     # Count Part B questions
     if part_b_content:
-        fr_questions = FR_QUESTION_RE.findall(part_b_content)
+        fr_questions = NUMBERED_QUESTION_RE.findall(part_b_content)
         fr_count = len(fr_questions)
         if fr_count != 3:
             issues.append(
@@ -98,8 +100,7 @@ def check_quiz_structure(content: str, filepath: Path) -> List[Dict[str, Any]]:
 def count_study_questions(content: str, filepath: Path) -> Tuple[List[Dict[str, Any]], int]:
     """Count study questions in questions.md."""
     issues = []
-    questions = MC_QUESTION_RE.findall(content)
-    q_count = len(questions)
+    q_count = len(NUMBERED_QUESTION_RE.findall(content)) + len(STUDY_HEADING_RE.findall(content))
     if q_count < 15 or q_count > 25:
         issues.append(
             {

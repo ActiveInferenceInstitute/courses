@@ -21,7 +21,7 @@ The repo-root `publish.py` is the exception — it runs as plain `python` from t
 | **[Rendering](#rendering)** | `generate_all_outputs.py`, `generate_module_renderings.py`, `generate_dashboards.py`, `generate_module_website.py`, `generate_syllabus_renderings.py` | Content generation |
 | **[Publishing](#publishing)** | `publish.py`, `publish_all.py`, `publish_course.py`, `flatten_published.py` | Distribution |
 | **[Validation](#validation)** | `validate_outputs.py`, `scan_modules.py`, `verify_no_mocks.py` | Quality control |
-| **[Maintenance](#maintenance)** | `fix_structural_issues.py`, `renumber_questions.py`, `fix_stub_labs.py`, `fix_stub_questions.py`, `fix_stub_quizzes.py` | Content fixes |
+| **[Maintenance](#maintenance)** | `renumber_questions.py`, `fix_stub_labs.py`, `fix_stub_questions.py`, `fix_stub_quizzes.py` | Content fixes |
 | **[Import](#import)** | `import_legacy_materials.py` | Legacy migration |
 | **[YouTube](#youtube)** | `transcribe_youtube.py`, `render_youtube_courses.py` | Video pipeline |
 | **[Translation](#translation)** | `translate_course.py`, `translate_youtube.py`, `translate_published.py` | Localization |
@@ -64,10 +64,14 @@ uv run python scripts/generate_module_renderings.py --course ai-philosophy --mod
 
 ### `generate_dashboards.py`
 
-Generate the interactive `dashboard.html` for modules.
+Create missing `dashboard.html` pages in registered module directories. Unit
+introductions and existing pages are left alone. Add `--include-core` for the
+core tracks. Use `--overwrite` only after reviewing the selected modules,
+since it replaces customized module pages too. Preview with `--dry-run`.
 
 ```bash
-uv run python scripts/generate_dashboards.py --course <ID>
+uv run python scripts/generate_dashboards.py --course ai-crochet
+uv run python scripts/generate_dashboards.py --course ai-101 --overwrite --dry-run
 ```
 
 ### `generate_module_website.py`
@@ -161,9 +165,9 @@ python software/scripts/verify_no_mocks.py  # from repo root
 
 ## Maintenance
 
-### `fix_structural_issues.py`
-
-Detects and attempts to fix common directory structure problems.
+The former `fix_structural_issues.py` command is retired. It exits with an error
+without changing files. Use [the structural scanner](#scan_modulespy) to identify
+issues and review each correction before applying it.
 
 ### `renumber_questions.py`
 
@@ -187,12 +191,22 @@ uv run python scripts/fix_stub_labs.py --course ai-philosophy
 
 ### `import_legacy_materials.py`
 
-Imports legacy-format materials into the standardized course structure.
+Supply an archive root containing `files/Chapter Questions/` for DOCX questions
+and `files/Slides/Slides_Full/` or `files/Slides/Slides_Notes/` for PDF slides.
+Filenames include a chapter number such as `Chapter 01`. The importer writes
+legacy `course/module-N/` directories under the selected course. Preview the
+destinations with `--dry-run` before importing. Use `--base` to point to a
+separate `course_development/` tree for staging.
+
+Preview and import both check every selected destination first. An existing
+question or slide file, or two inputs mapped to the same chapter and material
+type, stops the import before any writes. Resolve duplicates in the input or
+select an empty staging tree. Existing comprehension guides are preserved.
 
 ```bash
-uv run python scripts/import_legacy_materials.py --course ai-philosophy
-uv run python scripts/import_legacy_materials.py --dry-run
-uv run python scripts/import_legacy_materials.py --skip-questions
+uv run python scripts/import_legacy_materials.py --source-dir /path/to/archive --course ai-philosophy
+uv run python scripts/import_legacy_materials.py --source-dir /path/to/archive --dry-run
+uv run python scripts/import_legacy_materials.py --source-dir /path/to/archive --skip-questions
 ```
 
 - `--course <ID>`: Course to import into.
@@ -266,7 +280,11 @@ uv run python scripts/translate_youtube.py --lang ja
 
 ### `translate_published.py`
 
-Translates pre-published course outputs into target languages. Works on the `published/` directory structure.
+Each run reads the original Markdown under `published/<course>/`, refreshes non-Markdown
+assets and writes to `published/translations/<language>/<course>/`. The command
+checks destination names before writing and translates each source span once.
+A failed, incomplete or blank response for any chunk preserves the previous
+version of that file and causes a nonzero exit.
 
 ```bash
 uv run python scripts/translate_published.py --lang es
@@ -291,4 +309,4 @@ uv run python scripts/summarize_courses.py --course ai-philosophy
 
 ---
 
-*Last Updated: 2026-12-21*
+*Last Updated: 2026-12-29*

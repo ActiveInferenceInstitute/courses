@@ -88,7 +88,8 @@ def create_comprehension_questions(module_path: Path, module_num: int, dry_run: 
                 f"# Comprehension Questions - Module {module_num}\n\n"
                 f"Comprehension questions for Module {module_num}.\n"
             )
-            file_path.write_text(content, encoding="utf-8")
+            with file_path.open("x", encoding="utf-8") as stream:
+                stream.write(content)
             logger.debug(f"Created: {file_path}")
 
 

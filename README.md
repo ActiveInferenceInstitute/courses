@@ -107,7 +107,7 @@ What works today, and what needs extra setup:
 | YouTube transcript archive | Works from checked-in transcripts; live transcription needs `yt-dlp`/Whisper. |
 | Translation and LLM enrichment | Needs a running Ollama server. |
 | Canvas upload (`canvas_integration`) | Needs Canvas API URL and token; not exercised by CI. |
-| Offline test gate | Runs in CI on Python 3.11, 3.12, and 3.14. |
+| Offline test gate | Run locally with `./run.sh test`. Hosted GitHub Actions is currently unavailable for the organization. |
 
 ---
 
@@ -145,8 +145,10 @@ We maintain `AGENTS.md` files at **every directory level** to provide context-aw
 
 ## ✅ Gate
 
-One entry point, one arm per check. CI calls these same arms, so a green local
-run and a green CI step cannot diverge ([gate commands](docs/operations/gate.md)):
+Run the [gate commands](docs/operations/gate.md) locally from the repository root.
+The [CI workflow](.github/workflows/ci.yml) defines the same checks and a Python
+3.11, 3.12, and 3.14 test matrix. Hosted runs are currently unavailable, so record
+the checks and Python version you ran locally.
 
 ```bash
 ./run.sh lint      # ruff check + ruff format --check

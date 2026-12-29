@@ -2,6 +2,7 @@
 
 import logging
 import re
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Optional
 
@@ -16,6 +17,37 @@ logger = logging.getLogger(__name__)
 # path traversal ("../../evil") and control characters from reaching the
 # output filename or the LLM prompt.
 _SAFE_LANG_RE = re.compile(r"^[A-Za-z][A-Za-z0-9-]{0,30}$")
+
+
+def _translation_chunks(text: str) -> list[str]:
+    """Every submitted span becomes output, so no context may be carried twice."""
+    chunks = list(split_text_into_chunks(text, max_tokens=DEFAULT_CHUNK_SIZE, overlap_tokens=0))
+    if text and not chunks:
+        raise RuntimeError("No translatable text in nonempty source")
+    return chunks
+
+
+def _assemble_translation(chunks: list[str], replies: Iterable[object]) -> str:
+    """Require one reply per text span. Copy separator-only spans verbatim."""
+    translated = []
+    responses = iter(replies)
+    for i, source in enumerate(chunks):
+        if not source.strip():
+            translated.append(source)
+            continue
+        try:
+            reply = next(responses)
+        except StopIteration as exc:
+            raise RuntimeError(f"Translation incomplete at chunk {i + 1}") from exc
+        if not isinstance(reply, str) or not reply.strip():
+            raise RuntimeError(f"Translation failed: empty result for chunk {i + 1}")
+        prefix = source[: len(source) - len(source.lstrip())]
+        suffix = source[len(source.rstrip()) :]
+        translated.append(prefix + reply.strip() + suffix)
+    sentinel = object()
+    if next(responses, sentinel) is not sentinel:
+        raise RuntimeError("Translation produced too many chunks")
+    return "".join(translated)
 
 
 def translate_text(
@@ -36,13 +68,9 @@ def translate_text(
         Translated text.
 
     Raises:
-        ValueError: If *target_lang* is unsafe or every chunk failed to
-            translate (in which case returning untranslated text as success
-            would silently corrupt the output).
+        ValueError: If target_lang is unsafe.
+        RuntimeError: If any chunk fails or produces no translation.
     """
-    if not client:
-        client = OllamaClient()
-
     if not _SAFE_LANG_RE.match(target_lang or ""):
         raise ValueError(
             f"Unsafe target_lang {target_lang!r}: must be a plain language code/name ([A-Za-z0-9-])"
@@ -50,34 +78,25 @@ def translate_text(
 
     target_name = utils.get_language_name(target_lang)
 
-    # Split long text if necessary, using configured chunk size
-    chunks = list(split_text_into_chunks(text, max_tokens=DEFAULT_CHUNK_SIZE))
-    translated_chunks = []
-    failed = 0
+    chunks = _translation_chunks(text)
+    model = client if client is not None else OllamaClient()
 
-    for i, chunk in enumerate(chunks):
-        logger.info(f"Translating chunk {i + 1}/{len(chunks)} to {target_name}...")
-        prompt = prompts.TRANSLATION_PROMPT.format(
-            source_lang=source_lang,
-            target_lang=target_name,
-            text=chunk,
-        )
+    def replies() -> Iterator[object]:
+        for i, chunk in enumerate(chunks, start=1):
+            if not chunk.strip():
+                continue
+            logger.info("Translating chunk %d/%d to %s...", i, len(chunks), target_name)
+            prompt = prompts.TRANSLATION_PROMPT.format(
+                source_lang=source_lang,
+                target_lang=target_name,
+                text=chunk,
+            )
+            try:
+                yield model.generate(prompt)
+            except Exception as exc:
+                raise RuntimeError(f"Translation failed for chunk {i}/{len(chunks)}") from exc
 
-        try:
-            result = client.generate(prompt)
-            translated_chunks.append(str(result))
-        except Exception as e:
-            logger.error(f"Translation failed for chunk {i + 1}: {e}")
-            # Fallback: keep original text for this chunk to avoid data loss
-            translated_chunks.append(chunk)
-            failed += 1
-
-    # Never report success when nothing was translated: writing the source
-    # back as a "translated" file is silent data corruption.
-    if chunks and failed == len(chunks):
-        raise RuntimeError("Translation failed: no chunks could be translated")
-
-    return "\n\n".join(translated_chunks)
+    return _assemble_translation(chunks, replies())
 
 
 def translate_file(

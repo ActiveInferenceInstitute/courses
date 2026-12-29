@@ -6,8 +6,19 @@ from typing import List, Pattern
 # Required files in each module
 REQUIRED_FILES: List[str] = ["README.md", "AGENTS.md"]
 
-# Required directories in each module
-REQUIRED_DIRECTORIES: List[str] = ["assignments"]
+# Legacy assignments are optional. When present, their naming rules still apply.
+REQUIRED_DIRECTORIES: List[str] = []
+
+# Authored filenames in current modules, alongside legacy module-N-* names.
+MATERIAL_TYPES = {
+    "module.md": "lecture",
+    "questions.md": "study_guide",
+    "practice_quiz.md": "quiz",
+    "lab.md": "lab",
+    "dashboard.html": "dashboard",
+    "syllabus.md": "syllabus",
+}
+MODEL_NAME = re.compile(r"[a-z0-9]+(?:_[a-z0-9]+)*\.md")
 
 # Naming convention patterns
 KEBAB_CASE_PATTERN: Pattern[str] = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")

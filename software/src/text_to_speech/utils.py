@@ -35,19 +35,23 @@ def extract_text_from_markdown(markdown_text: str) -> str:
     # Remove markdown syntax
     # Remove headers
     text = re.sub(r"^#+\s+", "", markdown_text, flags=re.MULTILINE)
-    # Remove links but keep text
-    text = re.sub(r"\[([^\]]+)\]\([^\)]+\)", r"\1", text)
-    # Remove images
-    text = re.sub(r"!\[([^\]]*)\]\([^\)]+\)", "", text)
-    # Remove code blocks
+    # Images include link syntax, so remove them before retaining link labels.
+    text = re.sub(
+        r"([ \t]?)!\[[^\]\n]*\]\((?:[^()\n]|\([^()\n]*\))*\)([ \t]*)",
+        lambda image: image[1] or image[2],
+        text,
+    )
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
     text = re.sub(r"```[\s\S]*?```", "", text)
-    # Remove inline code
-    text = re.sub(r"`([^`]+)`", r"\1", text)
-    # Remove bold/italic markers
-    text = re.sub(r"\*\*([^\*]+)\*\*", r"\1", text)
-    text = re.sub(r"\*([^\*]+)\*", r"\1", text)
-    text = re.sub(r"__([^_]+)__", r"\1", text)
-    text = re.sub(r"_([^_]+)_", r"\1", text)
+
+    # Keep inline code verbatim, including Python names like __init__.
+    parts = re.split(r"`([^`\n]+)`", text)
+    for i in range(0, len(parts), 2):
+        prose = re.sub(r"\*\*([^*]+)\*\*", r"\1", parts[i])
+        prose = re.sub(r"\*([^*]+)\*", r"\1", prose)
+        # An underscore inside an identifier cannot open or close emphasis.
+        parts[i] = re.sub(r"(?<!\w)(__?)(?=\S)(.+?)(?<=\S)\1(?!\w)", r"\2", prose)
+    text = "".join(parts)
     # Remove horizontal rules
     text = re.sub(r"^---+\s*$", "", text, flags=re.MULTILINE)
     # Remove list markers

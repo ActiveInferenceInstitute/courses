@@ -403,6 +403,20 @@ class TestGetPdfCss:
 
 
 class TestGetEnabledFormats:
+    @pytest.mark.parametrize("key", ["pdf", "audio", "docx", "html", "txt", "md"])
+    @pytest.mark.parametrize("enabled", [True, False])
+    def test_scalar_toggles_match_tables(self, key: str, enabled: bool) -> None:
+        """TOML scalars and tables select the same pipeline formats and defaults."""
+        toggle = tomllib.loads(f"[rendering]\n{key} = {str(enabled).lower()}")
+        config = deep_merge(DEFAULT_CONFIG, toggle)
+        table = deep_merge(DEFAULT_CONFIG, {"rendering": {key: {"enabled": enabled}}})
+        fmt = "mp3" if key == "audio" else key
+        assert is_format_enabled(config, fmt) is enabled
+        assert (fmt in get_enabled_formats(config)) is enabled
+        assert get_enabled_formats(config) == get_enabled_formats(table)
+        assert get_tts_settings(config) == get_tts_settings(table)
+        assert get_pdf_css(config) == get_pdf_css(table)
+
     def test_all_enabled_by_default(self) -> None:
         formats = get_enabled_formats(DEFAULT_CONFIG)
         assert set(formats) == {"pdf", "mp3", "docx", "html", "txt", "md"}

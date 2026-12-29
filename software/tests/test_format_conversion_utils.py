@@ -177,6 +177,25 @@ class TestConvertMarkdownToDocx:
 
         assert docx_file.exists()
 
+    def test_code_blocks_preserve_lines_and_token_spacing(self, tmp_path):
+        """Exercise highlighted fences, plain preformatted HTML and a block at EOF."""
+        from docx import Document
+
+        from src.format_conversion.main import convert_file
+
+        code = "def greet(name):\n    print('hello', name)\n\n    return 1 < 2"
+        source = tmp_path / "lesson.md"
+        output = tmp_path / "lesson.docx"
+        source.write_text(
+            f"Before\n\n```python\n{code}\n```\n\nAfter\n\n"
+            "<pre><code>x = 1\n    y = x &amp; 3</code></pre>",
+            encoding="utf-8",
+        )
+        convert_file(str(source), "docx", str(output))
+        paragraphs = Document(output).paragraphs
+        assert [p.text for p in paragraphs] == ["Before", code, "After", "x = 1\n    y = x & 3"]
+        assert paragraphs[1].runs[0].font.name == paragraphs[3].runs[0].font.name == "Courier New"
+
     def test_tables_keep_inline_content_blank_answers_and_document_order(self, temp_dir):
         from docx import Document
 

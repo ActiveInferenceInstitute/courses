@@ -117,6 +117,8 @@ def get_tts_settings(config: Dict[str, Any]) -> Dict[str, Any]:
     """
     rendering = config.get("rendering", {})
     audio = rendering.get("audio", {})
+    if not isinstance(audio, dict):
+        audio = {}
     return {
         "lang": audio.get("lang", "en"),
         "slow": audio.get("slow", False),
@@ -135,6 +137,8 @@ def get_pdf_css(config: Dict[str, Any]) -> Optional[str]:
     """
     rendering = config.get("rendering", {})
     pdf = rendering.get("pdf", {})
+    if not isinstance(pdf, dict):
+        return None
     css_file = pdf.get("css_file", "")
     return css_file if css_file else None
 
@@ -151,18 +155,5 @@ def get_enabled_formats(config: Dict[str, Any]) -> List[str]:
     Returns:
         List of enabled format name strings.
     """
-    format_map = {
-        "pdf": "pdf",
-        "audio": "mp3",
-        "docx": "docx",
-        "html": "html",
-        "txt": "txt",
-        "md": "md",
-    }
-    enabled: List[str] = []
-    rendering = config.get("rendering", {})
-    for config_key, pipeline_name in format_map.items():
-        format_config = rendering.get(config_key, {})
-        if isinstance(format_config, dict) and format_config.get("enabled", True):
-            enabled.append(pipeline_name)
-    return enabled
+    pipeline_formats = ("pdf", "mp3", "docx", "html", "txt", "md")
+    return [fmt for fmt in pipeline_formats if is_format_enabled(config, fmt)]
