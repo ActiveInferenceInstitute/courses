@@ -84,8 +84,8 @@ text = translate_text("Hello", "fr", client=client)
 
 ## Error Handling
 
-- **Chunking**: Large files are automatically split to fit context windows.
-- **Partial Failures**: If a chunk fails to translate, the original text is preserved in the output to prevent data loss. Check logs for warnings.
+- Large files are split into nonoverlapping chunks. Reassembly retains the source separators.
+- A missing, blank or failed chunk raises `RuntimeError` before writing the output. The published-course CLI keeps the last complete version of that file.
 - **File I/O**: Raises `FileNotFoundError` if input is missing.
 - **Extension Warning**: Non-translatable extensions log a warning but still proceed.
 

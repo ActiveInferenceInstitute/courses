@@ -1,5 +1,6 @@
 """Utility functions for batch processing."""
 
+import fnmatch
 import logging
 import os
 import re
@@ -39,6 +40,12 @@ def rebase_markdown_links(text: str, source_dir: Path, output_dir: Path) -> str:
 def prettify_name(name: str) -> str:
     """Prettify a directory name (e.g. 01_intro -> Intro)."""
     return re.sub(r"^\d+_", "", name).replace("_", " ").title()
+
+
+def module_sort_key(path: Path) -> tuple[int, str]:
+    """Order numbered lectures numerically, including the 99 to 100 transition."""
+    prefix = path.name.partition("_")[0]
+    return (int(prefix) if prefix.isdecimal() else 0, path.name)
 
 
 def extract_course_info_from_path(file_path: Path, base: Path) -> Dict[str, str]:
@@ -87,7 +94,7 @@ def extract_course_info_from_path(file_path: Path, base: Path) -> Dict[str, str]
         else:
             c_path = meta_path
 
-        if str(rel).startswith(str(c_path)):
+        if rel.is_relative_to(c_path):
             candidates.append((key, meta, c_path))
 
     # Pick the most specific match (longest rel_path)
@@ -149,7 +156,7 @@ def extract_course_info_from_path(file_path: Path, base: Path) -> Dict[str, str]
         "course": course,
         "course_name": course_name,
         "unit": unit,
-        "module_num": module[:2],
+        "module_num": module.partition("_")[0] if module[:1].isdigit() else module[:2],
         "module_topic": module_topic,
     }
 
@@ -362,6 +369,22 @@ def get_formats_to_process(formats_arg: str) -> List[str]:
     return list(dict.fromkeys(formats))
 
 
+def module_directories(directory: Path, metadata: Dict[str, Any]) -> List[Path]:
+    """List a single unit's eligible modules in the same order used for navigation."""
+    patterns = (metadata.get("module_glob", "module-*"), *metadata.get("extra_module_globs", ()))
+    return sorted(
+        (
+            child
+            for child in directory.iterdir()
+            if child.is_dir()
+            and not child.name.startswith((".", "__"))
+            and child.name not in {"output", "published"}
+            and any(fnmatch.fnmatch(child.name, pattern) for pattern in patterns)
+        ),
+        key=module_sort_key,
+    )
+
+
 def find_modules_for_course(course_path: Path, course_id: Optional[str] = None) -> List[Path]:
     """Discover module directories for a course using COURSE_REGISTRY metadata.
 
@@ -381,7 +404,6 @@ def find_modules_for_course(course_path: Path, course_id: Optional[str] = None) 
     reg = config.COURSE_REGISTRY.get(identity) if identity is not None else None
 
     if reg:
-        module_glob = reg.get("module_glob", "module-*")
         has_course_subdir = reg.get("has_course_subdir", False)
         unit_glob = reg.get("unit_glob", None)
     else:
@@ -407,10 +429,8 @@ def find_modules_for_course(course_path: Path, course_id: Optional[str] = None) 
     else:
         search_dir = course_path
 
-    if not search_dir.exists():
+    if not search_dir.is_dir():
         return []
-
-    import fnmatch
 
     # Two-level discovery: first find units, then modules inside each unit
     if unit_glob:
@@ -421,37 +441,14 @@ def find_modules_for_course(course_path: Path, course_id: Optional[str] = None) 
                 if d.is_dir()
                 and not d.name.startswith(".")
                 and not d.name.startswith("__")
+                and d.name not in {"output", "published"}
                 and fnmatch.fnmatch(d.name, unit_glob)
             ]
         )
-        modules = []
-        for unit_dir in units:
-            unit_modules = sorted(
-                [
-                    d
-                    for d in unit_dir.iterdir()
-                    if d.is_dir()
-                    and not d.name.startswith(".")
-                    and not d.name.startswith("__")
-                    and fnmatch.fnmatch(d.name, module_glob)
-                ]
-            )
-            modules.extend(unit_modules)
-        return modules
+        return [module for unit in units for module in module_directories(unit, reg)]
 
     # Single-level discovery (original behavior)
-    modules = sorted(
-        [
-            d
-            for d in search_dir.iterdir()
-            if d.is_dir() and not d.name.startswith(".") and not d.name.startswith("__")
-        ]
-    )
-
-    # Filter by glob pattern
-    modules = [m for m in modules if fnmatch.fnmatch(m.name, module_glob)]
-
-    return modules
+    return module_directories(search_dir, reg)
 
 
 def get_course_id_from_path(course_rel_path: str) -> Optional[str]:

@@ -200,6 +200,37 @@ class TestCourseDiscovery:
         assert modules[0]["name"] == "Intro"
         assert "module.md" in modules[0]["files"]
 
+    def test_two_level_courses_have_distinct_routes(self, repo_root, data_dir):
+        """The same numbered topic in two units leads to separate module listings."""
+        from src.danvas import handlers
+        from src.danvas.main import create_test_handler
+
+        course = repo_root / "course_development" / "active_inference_101"
+        for unit in ("01_first_unit", "02_second_unit"):
+            for topic in ("01_systems", "08_planning"):
+                module = course / unit / topic
+                module.mkdir(parents=True)
+                (module / "module.md").write_text(f"# {topic}\n", encoding="utf-8")
+                (module / f"{unit}.txt").touch()
+            (course / unit / "syllabus.md").touch()
+
+        record = next(c for c in discover_courses(repo_root) if c["id"] == "ai-101")
+        modules = get_course_modules(course)
+        assert record["module_count"] == len(modules) == 4
+        assert [m["number"] for m in modules] == [1, 2, 3, 4]
+        assert [m["module_number"] for m in modules] == [1, 8, 1, 8]
+        assert modules[2]["unit"] == "02_second_unit"
+        assert all("module.md" in m["files"] and "syllabus.md" not in m["files"] for m in modules)
+
+        listing = create_test_handler(repo_root, data_dir)
+        handlers.handle_course_detail(listing, "ai-101")
+        html = listing.wfile.getvalue().decode("utf-8")
+        assert "Second Unit" in html and 'href="/course/ai-101/module/3"' in html
+        detail = create_test_handler(repo_root, data_dir)
+        handlers.handle_module_detail(detail, "ai-101", "3")
+        body = detail.wfile.getvalue().decode("utf-8")
+        assert "02_second_unit.txt" in body and "01_first_unit.txt" not in body
+
     def test_get_course_modules_sorted(self, repo_root):
         course_path = repo_root / "course_development" / "test_course"
         modules = get_course_modules(course_path)

@@ -1,12 +1,20 @@
 """Core business logic for legacy material import."""
 
+import logging
 import re
 import shutil
-import logging
+from dataclasses import dataclass
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Dict, Any
 
-from .config import get_chapter_to_module_mapping, EXCLUDED_MD_FILES
+from ..batch_processing.utils import require_contained
+from .config import (
+    EXCLUDED_MD_FILES,
+    QUESTION_FILE_PATTERN,
+    SLIDE_FILE_PATTERN,
+    get_chapter_to_module_mapping,
+)
 from .utils import (
     extract_chapter_number,
     ensure_module_exists,
@@ -16,133 +24,162 @@ from .utils import (
 logger = logging.getLogger(__name__)
 
 
+@dataclass(frozen=True)
+class _Material:
+    source: Path
+    destination: Path
+    chapter: int
+    module: int
+    kind: str
+
+    @property
+    def group(self) -> str:
+        return "questions" if self.kind == "questions" else "slides"
+
+
+def _check_destination(path: Path, root: Path) -> None:
+    """Reject aliases, occupied names and paths blocked by a non-directory."""
+    require_contained(path, root)
+    if path.exists():
+        raise FileExistsError(f"Refusing to overwrite {path}")
+    for parent in path.parents:
+        if parent.exists() and not parent.is_dir():
+            raise NotADirectoryError(f"Expected a directory at {parent}")
+        if parent == root:
+            break
+
+
+def _write_material(item: _Material, course_root: Path) -> None:
+    """Stage a complete file, then publish it only if its name is still free."""
+    _check_destination(item.destination, course_root)
+    with TemporaryDirectory(dir=course_root) as staging:
+        temporary = Path(staging) / item.destination.name
+        if item.kind == "questions":
+            from src.format_conversion.utils import convert_docx_to_markdown
+
+            temporary.write_text(convert_docx_to_markdown(item.source), encoding="utf-8")
+        else:
+            shutil.copy2(item.source, temporary)
+
+        module = ensure_module_exists(course_root, item.module, dry_run=False)
+        if item.kind == "questions":
+            create_comprehension_questions(module, item.module, dry_run=False)
+        item.destination.parent.mkdir(parents=True, exist_ok=True)
+        # Unlike replace(), linking the staged file fails if the name appeared
+        # after preflight. Closing the staging directory removes its other link.
+        item.destination.hardlink_to(temporary)
+
+
+def _record_error(result: Dict[str, Any], source: Path, error: Exception) -> None:
+    logger.error("Error processing %s: %s", source.name, error)
+    result["errors"].append({"file": source.name, "error": str(error)})
+    result["summary"]["errors"] += 1
+
+
+def process_legacy_materials(
+    course_root: Path,
+    *,
+    questions: Path | None = None,
+    slides: tuple[Path, Path] | None = None,
+    dry_run: bool,
+) -> dict[str, Dict[str, Any]]:
+    """Preflight every selected destination before creating any files or modules."""
+    results: dict[str, Dict[str, Any]] = {}
+    sources: list[tuple[Path, str]] = []
+    if questions is not None:
+        results["questions"] = {
+            "processed": [],
+            "skipped": [],
+            "errors": [],
+            "summary": {"converted": 0, "skipped": 0, "errors": 0, "modules_created": 0},
+        }
+        sources.append((questions, "questions"))
+    if slides is not None:
+        results["slides"] = {
+            "processed": [],
+            "skipped": [],
+            "errors": [],
+            "summary": {"copied": 0, "skipped": 0, "errors": 0},
+        }
+        sources.extend([(slides[0], "full"), (slides[1], "notes")])
+
+    mapping = get_chapter_to_module_mapping()
+    plan: dict[Path, _Material] = {}
+    for directory, kind in sources:
+        is_docx = kind == "questions"
+        result = results["questions" if is_docx else "slides"]
+        pattern = QUESTION_FILE_PATTERN if is_docx else SLIDE_FILE_PATTERN
+        for source in sorted(directory.glob(pattern)):
+            try:
+                if source.is_symlink() or not source.is_file():
+                    raise ValueError(f"Expected a regular input file at {source}")
+                chapter = extract_chapter_number(source.name)
+                if chapter not in mapping:
+                    reason = f"Chapter {chapter} not in mapping"
+                    logger.warning("Skipping %s: %s", source.name, reason)
+                    result["skipped"].append({"file": source.name, "reason": reason})
+                    result["summary"]["skipped"] += 1
+                    continue
+
+                number = mapping[chapter]
+                module = course_root / "course" / f"module-{number}"
+                if is_docx:
+                    destination = module / "resources" / f"module-{number}-keys-to-success.md"
+                    guide = destination.with_name("comprehension-questions.md")
+                    require_contained(guide, course_root)
+                    if guide.exists() and not guide.is_file():
+                        raise ValueError(f"Expected a file at {guide}")
+                else:
+                    destination = module / "slides" / f"module-{number}-slides-{kind}.pdf"
+                if destination in plan:
+                    raise ValueError(
+                        f"Same destination as {plan[destination].source}: {destination}"
+                    )
+                _check_destination(destination, course_root)
+                plan[destination] = _Material(source, destination, chapter, number, kind)
+            except (OSError, ValueError) as exc:
+                _record_error(result, source, exc)
+
+    if any(result["errors"] for result in results.values()):
+        return results
+
+    for item in plan.values():
+        result = results[item.group]
+        is_docx = item.kind == "questions"
+        try:
+            if dry_run:
+                action = "convert" if is_docx else "copy"
+                logger.info("[DRY RUN] Would %s: %s -> %s", action, item.source, item.destination)
+            else:
+                new_module = not item.destination.parent.parent.exists()
+                _write_material(item, course_root)
+                result["summary"]["converted" if is_docx else "copied"] += 1
+                if is_docx and new_module:
+                    result["summary"]["modules_created"] += 1
+            entry = {
+                "source": item.source.name,
+                "destination": str(item.destination),
+                "chapter": item.chapter,
+                "module": item.module,
+            }
+            if not is_docx:
+                entry["type"] = item.kind
+            result["processed"].append(entry)
+        except Exception as exc:
+            _record_error(result, item.source, exc)
+
+    return results
+
+
 def process_chapter_questions(
     source_dir: Path, course_root: Path, course_dir: Path, dry_run: bool
 ) -> Dict[str, Any]:
-    """Process all Chapter Questions DOCX files.
+    """Import DOCX questions, retaining the legacy four-argument API.
 
-    Converts DOCX question files to Markdown and places them in the
-    appropriate module resources directory.
-
-    Args:
-        source_dir: Directory containing Chapter Questions DOCX files
-        course_root: Course root directory (e.g., biol-1)
-        course_dir: Course directory (e.g., biol-1/course)
-        dry_run: If True, only show what would be done without doing it
-
-    Returns:
-        Dictionary with processing results containing:
-            - processed: List of successfully processed files
-            - skipped: List of skipped files with reasons
-            - errors: List of errors encountered
-            - summary: Aggregate counts
+    As before, course_root determines the module layout. The course_dir
+    argument remains available for callers of the original API.
     """
-    from src.format_conversion.utils import convert_docx_to_markdown
-
-    results: Dict[str, Any] = {
-        "processed": [],
-        "skipped": [],
-        "errors": [],
-        "summary": {"converted": 0, "skipped": 0, "errors": 0, "modules_created": 0},
-    }
-
-    chapter_mapping = get_chapter_to_module_mapping()
-
-    # Find all DOCX files in source directory
-    docx_files = list(source_dir.glob("*.docx"))
-    if not docx_files:
-        logger.warning(f"No DOCX files found in {source_dir}")
-        return results
-
-    logger.info(f"Found {len(docx_files)} DOCX files to process")
-
-    for docx_file in sorted(docx_files):
-        try:
-            # Extract chapter number from filename
-            chapter_num = extract_chapter_number(docx_file.name)
-
-            # Get module number from mapping (1:1 mapping)
-            if chapter_num not in chapter_mapping:
-                logger.warning(f"Skipping {docx_file.name}: Chapter {chapter_num} not in mapping")
-                results["skipped"].append(
-                    {
-                        "file": docx_file.name,
-                        "reason": f"Chapter {chapter_num} not in mapping",
-                    }
-                )
-                results["summary"]["skipped"] += 1
-                continue
-
-            module_num = chapter_mapping[chapter_num]
-
-            # Ensure module exists
-            module_path = ensure_module_exists(course_root, module_num, dry_run)
-            if not dry_run and not module_path.exists():
-                # Module creation failed
-                results["skipped"].append(
-                    {
-                        "file": docx_file.name,
-                        "reason": f"Could not create module {module_num}",
-                    }
-                )
-                results["summary"]["skipped"] += 1
-                continue
-
-            if not module_path.exists() and not dry_run:
-                results["summary"]["modules_created"] += 1
-
-            # Create comprehension questions file in resources directory
-            create_comprehension_questions(module_path, module_num, dry_run)
-
-            # Determine output path
-            resources_dir = module_path / "resources"
-
-            if not dry_run:
-                resources_dir.mkdir(parents=True, exist_ok=True)
-
-            # Output filename
-            output_filename = f"module-{module_num}-keys-to-success.md"
-            output_path = resources_dir / output_filename
-
-            if dry_run:
-                logger.info(f"[DRY RUN] Would convert: {docx_file.name} -> {output_path}")
-                results["processed"].append(
-                    {
-                        "source": docx_file.name,
-                        "destination": str(output_path),
-                        "module": module_num,
-                        "chapter": chapter_num,
-                    }
-                )
-            else:
-                # Convert DOCX to Markdown
-                logger.info(f"Converting: {docx_file.name} -> {output_path.name}")
-                markdown_content = convert_docx_to_markdown(docx_file)
-                output_path.write_text(markdown_content, encoding="utf-8")
-                logger.debug(f"Created: {output_path}")
-
-                results["processed"].append(
-                    {
-                        "source": docx_file.name,
-                        "destination": str(output_path),
-                        "module": module_num,
-                        "chapter": chapter_num,
-                    }
-                )
-                results["summary"]["converted"] += 1
-
-        except ValueError as e:
-            error_msg = f"Error processing {docx_file.name}: {e}"
-            logger.error(error_msg)
-            results["errors"].append({"file": docx_file.name, "error": str(e)})
-            results["summary"]["errors"] += 1
-        except Exception as e:
-            error_msg = f"Unexpected error processing {docx_file.name}: {e}"
-            logger.error(error_msg, exc_info=True)
-            results["errors"].append({"file": docx_file.name, "error": str(e)})
-            results["summary"]["errors"] += 1
-
-    return results
+    return process_legacy_materials(course_root, questions=source_dir, dry_run=dry_run)["questions"]
 
 
 def process_slides(
@@ -151,188 +188,10 @@ def process_slides(
     course_root: Path,
     dry_run: bool,
 ) -> Dict[str, Any]:
-    """Copy and organize PDF slides to module directories.
-
-    Processes both full slides and notes slides, placing them in the
-    appropriate module slides directory.
-
-    Args:
-        slides_full_dir: Directory containing full slides PDFs
-        slides_notes_dir: Directory containing notes slides PDFs
-        course_root: Course root directory (e.g., biol-1)
-        dry_run: If True, only show what would be done without doing it
-
-    Returns:
-        Dictionary with processing results containing:
-            - processed: List of successfully processed files
-            - skipped: List of skipped files with reasons
-            - errors: List of errors encountered
-            - summary: Aggregate counts
-    """
-    results: Dict[str, Any] = {
-        "processed": [],
-        "skipped": [],
-        "errors": [],
-        "summary": {"copied": 0, "skipped": 0, "errors": 0},
-    }
-
-    chapter_mapping = get_chapter_to_module_mapping()
-
-    # Process full slides
-    if slides_full_dir.exists():
-        full_slides = list(slides_full_dir.glob("*.pdf"))
-        logger.info(f"Found {len(full_slides)} full slide PDFs to process")
-
-        for pdf_file in sorted(full_slides):
-            try:
-                chapter_num = extract_chapter_number(pdf_file.name)
-
-                if chapter_num not in chapter_mapping:
-                    logger.warning(
-                        f"Skipping {pdf_file.name}: Chapter {chapter_num} not in mapping"
-                    )
-                    results["skipped"].append(
-                        {
-                            "file": pdf_file.name,
-                            "reason": f"Chapter {chapter_num} not in mapping",
-                        }
-                    )
-                    results["summary"]["skipped"] += 1
-                    continue
-
-                module_num = chapter_mapping[chapter_num]
-
-                # Ensure module exists
-                module_path = ensure_module_exists(course_root, module_num, dry_run)
-                if not module_path.exists() and not dry_run:
-                    continue
-
-                # Create slides directory in module
-                slides_dir = module_path / "slides"
-                if not dry_run:
-                    slides_dir.mkdir(parents=True, exist_ok=True)
-
-                output_filename = f"module-{module_num}-slides-full.pdf"
-                output_path = slides_dir / output_filename
-
-                if dry_run:
-                    logger.info(f"[DRY RUN] Would copy: {pdf_file.name} -> {output_path}")
-                    results["processed"].append(
-                        {
-                            "source": pdf_file.name,
-                            "destination": str(output_path),
-                            "module": module_num,
-                            "chapter": chapter_num,
-                            "type": "full",
-                        }
-                    )
-                else:
-                    logger.info(f"Copying: {pdf_file.name} -> {output_path.name}")
-                    shutil.copy2(pdf_file, output_path)
-                    logger.debug(f"Copied: {output_path}")
-
-                    results["processed"].append(
-                        {
-                            "source": pdf_file.name,
-                            "destination": str(output_path),
-                            "module": module_num,
-                            "chapter": chapter_num,
-                            "type": "full",
-                        }
-                    )
-                    results["summary"]["copied"] += 1
-
-            except ValueError as e:
-                error_msg = f"Error processing {pdf_file.name}: {e}"
-                logger.error(error_msg)
-                results["errors"].append({"file": pdf_file.name, "error": str(e)})
-                results["summary"]["errors"] += 1
-            except Exception as e:
-                error_msg = f"Unexpected error processing {pdf_file.name}: {e}"
-                logger.error(error_msg, exc_info=True)
-                results["errors"].append({"file": pdf_file.name, "error": str(e)})
-                results["summary"]["errors"] += 1
-    else:
-        logger.warning(f"Full slides directory does not exist: {slides_full_dir}")
-
-    # Process notes slides
-    if slides_notes_dir.exists():
-        notes_slides = list(slides_notes_dir.glob("*.pdf"))
-        logger.info(f"Found {len(notes_slides)} notes slide PDFs to process")
-
-        for pdf_file in sorted(notes_slides):
-            try:
-                chapter_num = extract_chapter_number(pdf_file.name)
-
-                if chapter_num not in chapter_mapping:
-                    logger.warning(
-                        f"Skipping {pdf_file.name}: Chapter {chapter_num} not in mapping"
-                    )
-                    results["skipped"].append(
-                        {
-                            "file": pdf_file.name,
-                            "reason": f"Chapter {chapter_num} not in mapping",
-                        }
-                    )
-                    results["summary"]["skipped"] += 1
-                    continue
-
-                module_num = chapter_mapping[chapter_num]
-
-                # Ensure module exists
-                module_path = ensure_module_exists(course_root, module_num, dry_run)
-                if not module_path.exists() and not dry_run:
-                    continue
-
-                # Create slides directory in module
-                slides_dir = module_path / "slides"
-                if not dry_run:
-                    slides_dir.mkdir(parents=True, exist_ok=True)
-
-                output_filename = f"module-{module_num}-slides-notes.pdf"
-                output_path = slides_dir / output_filename
-
-                if dry_run:
-                    logger.info(f"[DRY RUN] Would copy: {pdf_file.name} -> {output_path}")
-                    results["processed"].append(
-                        {
-                            "source": pdf_file.name,
-                            "destination": str(output_path),
-                            "module": module_num,
-                            "chapter": chapter_num,
-                            "type": "notes",
-                        }
-                    )
-                else:
-                    logger.info(f"Copying: {pdf_file.name} -> {output_path.name}")
-                    shutil.copy2(pdf_file, output_path)
-                    logger.debug(f"Copied: {output_path}")
-
-                    results["processed"].append(
-                        {
-                            "source": pdf_file.name,
-                            "destination": str(output_path),
-                            "module": module_num,
-                            "chapter": chapter_num,
-                            "type": "notes",
-                        }
-                    )
-                    results["summary"]["copied"] += 1
-
-            except ValueError as e:
-                error_msg = f"Error processing {pdf_file.name}: {e}"
-                logger.error(error_msg)
-                results["errors"].append({"file": pdf_file.name, "error": str(e)})
-                results["summary"]["errors"] += 1
-            except Exception as e:
-                error_msg = f"Unexpected error processing {pdf_file.name}: {e}"
-                logger.error(error_msg, exc_info=True)
-                results["errors"].append({"file": pdf_file.name, "error": str(e)})
-                results["summary"]["errors"] += 1
-    else:
-        logger.warning(f"Notes slides directory does not exist: {slides_notes_dir}")
-
-    return results
+    """Import full and notes slides after checking both destination sets."""
+    return process_legacy_materials(
+        course_root, slides=(slides_full_dir, slides_notes_dir), dry_run=dry_run
+    )["slides"]
 
 
 def create_for_upload_files(module_path: Path, module_num: int, dry_run: bool) -> Dict[str, Any]:

@@ -137,10 +137,17 @@ def check_required_files_exist(module_path: Path) -> List[str]:
     Returns:
         List of missing required file names
     """
+    required = config.REQUIRED_FILES
+    prefix, separator, _ = module_path.name.partition("_")
+    if separator and prefix.isdigit():
+        # Transcript modules contain the lecture alone, without module guides.
+        transcript = module_path.absolute().parts[-4:-2] == ("course_development", "youtube")
+        required = ["module.md"] if transcript else [*required, "module.md"]
+
     missing = []
-    for file_name in config.REQUIRED_FILES:
+    for file_name in required:
         file_path = module_path / file_name
-        if not file_path.exists() or not file_path.is_file():
+        if file_path.is_symlink() or not file_path.is_file():
             missing.append(file_name)
     return missing
 
@@ -171,6 +178,8 @@ def get_file_type(file_name: str) -> str:
     Returns:
         File type: "assignment", "lecture", "lab", "study_guide", "quiz", or "unknown"
     """
+    if file_name in config.MATERIAL_TYPES:
+        return config.MATERIAL_TYPES[file_name]
     if validate_assignment_name(file_name):
         return "assignment"
     elif validate_lecture_name(file_name):
@@ -239,6 +248,10 @@ def validate_file_name_structure(file_name: str) -> Dict[str, Any]:
         result["file_type"] = "required_file"
         result["valid"] = True
         result["issues"] = []
+        return result
+
+    if file_name in config.MATERIAL_TYPES:
+        result["file_type"] = get_file_type(file_name)
         return result
 
     # Check if it has module prefix

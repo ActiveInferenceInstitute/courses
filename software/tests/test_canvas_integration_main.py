@@ -3,10 +3,62 @@
 import pytest
 
 from src.canvas_integration.main import (
+    _upload_parameters,
+    _upload_plan,
     sync_module_structure,
     upload_module_to_canvas,
     validate_upload_readiness,
 )
+
+
+def test_upload_plan_keeps_units_and_subfolders_distinct(tmp_path):
+    """Test the actual upload parameters for repeated topics and nested basenames."""
+    course = tmp_path / "course_development" / "active_inference_101"
+    targets = set()
+    for unit in ("01_foundations", "02_applications"):
+        module = course / unit / "01_systems"
+        module.mkdir(parents=True)
+        for name in (
+            "module.md",
+            "README.md",
+            "AGENTS.md",
+            "resources/README.md",
+            "output/module.md",
+        ):
+            source = module / name
+            source.parent.mkdir(exist_ok=True)
+            source.write_text(f"{unit} {name}", encoding="utf-8")
+        assert not validate_upload_readiness(str(module))
+        plan = _upload_plan(module)
+        assert len(plan) == 4
+        for source, destination in plan.items():
+            assert destination == source.relative_to(course.parent)
+            params = _upload_parameters(source, destination)
+            assert params["on_duplicate"] == "rename"
+            assert params["name"] == source.name
+            assert params["parent_folder_path"] == destination.parent.as_posix()
+            targets.add((params["parent_folder_path"], params["name"]))
+    assert len(targets) == 8
+
+
+def test_upload_plan_preserves_legacy_subdirectories(sample_module_structure):
+    """The legacy assignments README must not replace the module README."""
+    module = sample_module_structure
+    plan = _upload_plan(module)
+    assert plan[module / "README.md"].as_posix() == "module-1/README.md"
+    assert plan[module / "assignments" / "README.md"].as_posix() == "module-1/assignments/README.md"
+
+
+def test_upload_plan_rejects_case_aliases_before_network(sample_module_structure):
+    """Conflicting names must fail readiness and upload before any request."""
+    module = sample_module_structure
+    for name in ("notes.txt", "NOTES.txt"):
+        (module / name).touch()
+    if (module / "notes.txt").samefile(module / "NOTES.txt"):
+        pytest.skip("Case-insensitive filesystem cannot represent both names")
+    assert any("Conflicting Canvas" in msg for msg in validate_upload_readiness(str(module)))
+    with pytest.raises(ValueError, match="Conflicting Canvas destinations"):
+        upload_module_to_canvas(str(module), "course", "")
 
 
 def test_validate_upload_readiness_valid(sample_module_structure):
@@ -90,9 +142,8 @@ def test_validate_upload_readiness_file_too_large(temp_dir):
     large_file.write_bytes(b"x" * 100)  # Small for test, but tests the path
 
     issues = validate_upload_readiness(str(module_dir))
-    # Small file: no size issue reported for it.
-    assert all("large_file.bin" not in str(i) for i in issues)
-    # But we're testing that the path is covered
+    assert all("File too large" not in issue for issue in issues)
+    assert any("Invalid file extensions" in issue and "large_file.bin" in issue for issue in issues)
 
 
 def test_upload_module_to_canvas_invalid_structure(temp_dir):

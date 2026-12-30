@@ -124,33 +124,62 @@ def clean_vtt_text(raw_text: str) -> str:
     Returns:
         Clean plain text transcript
     """
-    lines = raw_text.split("\n")
+    lines = raw_text.lstrip("\ufeff").splitlines()
+    timestamp = r"(?:\d{2,}:)?\d{2}:\d{2}(?:[.,]\d{1,3})?"
+    timing = re.compile(rf"^({timestamp})\s*-->\s*({timestamp})")
 
-    # Skip WEBVTT header and metadata
+    def seconds(value: str) -> float:
+        total = 0.0
+        for field in value.replace(",", ".").split(":"):
+            total = total * 60 + float(field)
+        return total
+
     content_start = 0
-    for i, line in enumerate(lines):
-        if line.strip() == "" and i > 0:
-            content_start = i + 1
-            break
-    if content_start == 0:
-        content_start = 1  # Skip at least the WEBVTT line
+    if lines and lines[0].startswith("WEBVTT"):
+        content_start = 1
+        while content_start < len(lines):
+            header = lines[content_start].strip()
+            if not header or timing.match(header):
+                break
+            content_start += 1
 
-    text_lines = []
-    seen_lines: set[str] = set()
+    text_lines: list[str] = []
+    previous: list[str] = []
+    cue: list[str] = []
+    timed = False
+    last_end: float | None = None
 
-    for line in lines[content_start:]:
-        line = line.strip()
+    def finish_cue() -> None:
+        """Remove only the previous cue's suffix repeated at this cue's start."""
+        nonlocal previous, cue, timed
+        if not timed and not cue:
+            return
+        # An empty timed cue breaks adjacency. Additional blank lines do not.
+        timed = False
+        overlap = min(len(previous), len(cue))
+        while overlap and previous[-overlap:] != cue[:overlap]:
+            overlap -= 1
+        text_lines.extend(cue[overlap:])
+        previous, cue = cue, []
 
-        # Skip empty lines
+    for i in range(content_start, len(lines)):
+        line = lines[i].strip()
+
+        # Timestamps also delimit cues when a caption file omits blank separators.
+        if match := timing.match(line):
+            finish_cue()
+            if last_end is not None and seconds(match[1]) > last_end:
+                previous = []
+            last_end = seconds(match[2])
+            timed = True
+            continue
         if not line:
+            finish_cue()
             continue
 
-        # Skip timestamp lines (00:00:00.000 --> 00:00:00.000)
-        if re.match(r"\d{2}:\d{2}[:\.]?\d{0,2}[\.,]?\d{0,3}\s*-->", line):
-            continue
-
-        # Skip numeric cue identifiers
-        if re.match(r"^\d+$", line):
+        # Only a label before a timing line can be a cue identifier. A number
+        # inside a cue is spoken text even when the next timestamp follows it.
+        if not timed and not cue and i + 1 < len(lines) and timing.match(lines[i + 1].strip()):
             continue
 
         # Skip position/alignment metadata
@@ -166,11 +195,9 @@ def clean_vtt_text(raw_text: str) -> str:
         if not line:
             continue
 
-        # Deduplicate overlapping segments
-        if line not in seen_lines:
-            seen_lines.add(line)
-            text_lines.append(line)
+        cue.append(line)
 
+    finish_cue()
     return " ".join(text_lines)
 
 

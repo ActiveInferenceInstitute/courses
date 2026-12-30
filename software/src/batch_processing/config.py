@@ -24,6 +24,7 @@ OUTPUT_DIRECTORIES: Dict[str, str] = {
 # - rel_path: path from repo root to the course dir inside course_development/
 # - display_name: human-readable name used in logs and CLI
 # - module_glob: glob pattern to discover module directories inside the course
+# - extra_module_globs: additional complete patterns for other numbering widths
 # - content_files: list of markdown filenames to render per module
 # - syllabus_location: where to find the syllabus (subdir name or filename)
 
@@ -193,6 +194,7 @@ COURSE_REGISTRY: Dict[str, Dict[str, Any]] = {
         "rel_path": "course_development/youtube",
         "display_name": "YouTube Transcripts",
         "module_glob": "[0-9][0-9]_*",
+        "extra_module_globs": ["[0-9][0-9][0-9]_*"],
         "unit_glob": "*",
         "content_files": ["module.md"],
         "syllabus_location": "syllabus.md",

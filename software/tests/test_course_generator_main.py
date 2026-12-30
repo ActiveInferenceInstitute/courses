@@ -1,7 +1,9 @@
 """Tests for course_generator main CLI and orchestration."""
 
 import pytest
+from src.course_generator.config import ALL_CURRICULA
 from src.course_generator.main import main, generate, list_curricula, validate
+from src.course_generator.utils import validate_structure
 
 
 class TestListCurricula:
@@ -58,6 +60,62 @@ class TestGenerate:
 
 class TestValidate:
     """Tests for the validate function."""
+
+    def test_optional_manifest_and_explicit_custom_layout(self, tmp_path):
+        """One-argument validation uses the real schema, never an empty default."""
+        root = tmp_path / "active_inference_es"
+        root.mkdir()
+        (root / "README.md").touch()
+        result = validate_structure(root)
+        assert result == validate_structure(root, None) == validate(str(root))
+        assert result["present"] == ["README.md"]
+        assert len(result["missing"]) == ALL_CURRICULA[root.name].total_files - 1
+        with pytest.raises(ValueError, match="Unknown curriculum"):
+            validate_structure(tmp_path)
+        (tmp_path / "custom.md").touch()
+        assert validate_structure(tmp_path, ["custom.md"]) == {
+            "present": ["custom.md"],
+            "missing": [],
+            "extra": [f"{root.name}/README.md"],
+        }
+
+    def test_validate_empty_and_unknown_directories(self, tmp_path):
+        """An empty recognized curriculum reports every missing path and fails the CLI."""
+        config = ALL_CURRICULA["active_inference_es"]
+        empty = tmp_path / config.id
+        empty.mkdir()
+        result = validate(str(empty))
+        assert result["present"] == []
+        assert len(result["missing"]) == config.total_files
+        assert main(["validate", str(empty)]) == 1
+        assert "error" in validate(str(tmp_path))
+        assert main(["validate", str(tmp_path)]) == 1
+
+    def test_validate_generated_tree_then_remove_files(self, tmp_path):
+        """Check every layer of the scaffold, even under a hidden parent directory."""
+        config = ALL_CURRICULA["active_inference_101"]
+        output = tmp_path / ".build"
+        stats = generate(config.id, output_dir=output)
+        curriculum = output / config.id
+        result = validate(str(curriculum))
+        assert result["missing"] == result["extra"] == []
+        assert len(result["present"]) == stats["files_created"] == config.total_files
+        assert main(["validate", str(curriculum)]) == 0
+
+        course = config.courses[-1]
+        missing = [
+            "OVERVIEW.md",
+            "resources/glossary.md",
+            f"{course.dir_name}/syllabus.md",
+            f"{course.dir_name}/{course.modules[-1].dir_name}/lab.md",
+        ]
+        for name in missing:
+            (curriculum / name).unlink()
+        (curriculum / "notes.md").touch()
+        result = validate(str(curriculum))
+        assert result["missing"] == sorted(missing)
+        assert result["extra"] == ["notes.md"]
+        assert main(["validate", str(curriculum)]) == 1
 
     def test_validate_nonexistent_dir(self):
         """Test validate on non-existent directory."""

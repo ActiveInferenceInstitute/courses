@@ -40,7 +40,6 @@ Scripts do NOT contain business logic. They:
 | `flatten_published.py` | `publish.utils` | Flatten directory structure |
 | `validate_outputs.py` | `validation` | Validate generated outputs |
 | `scan_modules.py` | `content_processing.structure_scan` | Scan for missing files |
-| `fix_structural_issues.py` | — (standalone) | Fix directory structure issues |
 | `renumber_questions.py` | `content_processing` | Question renumbering |
 | `import_legacy_materials.py` | `legacy_import` | Import legacy format |
 | `fix_stub_labs.py` | `content_processing` | Generate labs from module content |
@@ -284,12 +283,21 @@ env vars / cwd / sys.path and does not create mock objects.
 
 ### `import_legacy_materials.py` — Legacy Import
 
-Import materials from a legacy course archive into the standardized structure:
+Supply an archive root containing `files/Chapter Questions/` for DOCX questions
+and `files/Slides/Slides_Full/` or `files/Slides/Slides_Notes/` for PDF slides.
+Filenames include a chapter number such as `Chapter 01`. The importer writes
+legacy `course/module-N/` directories under the selected course. Preview the
+destinations with `--dry-run` before importing. Use `--base` to point to a
+separate `course_development/` tree for staging.
+
+An existing question or slide destination, or duplicate inputs for one chapter
+and material type, stops the entire selection before writing. Preview reports
+the same conflicts. Use a fresh staging tree for a new import.
 
 ```bash
-uv run python scripts/import_legacy_materials.py --course ai-philosophy
-uv run python scripts/import_legacy_materials.py --dry-run
-uv run python scripts/import_legacy_materials.py --skip-questions
+uv run python scripts/import_legacy_materials.py --source-dir /path/to/archive --course ai-philosophy
+uv run python scripts/import_legacy_materials.py --source-dir /path/to/archive --dry-run
+uv run python scripts/import_legacy_materials.py --source-dir /path/to/archive --skip-questions
 ```
 
 | Option | Description |

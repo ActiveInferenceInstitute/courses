@@ -209,25 +209,33 @@ class TestImportLegacyMaterialsCLI:
         assert "usage:" in result.stdout.lower()
         assert "--course" in result.stdout
 
-    def test_valid_course(self):
-        """Test that a valid course from registry is accepted (dry-run)."""
+    def test_valid_course(self, tmp_path):
+        """Run the registered importer against an isolated archive and course."""
+        course = tmp_path / "active_inference" / "01_philosophy"
+        course.mkdir(parents=True)
+        questions = tmp_path / "files" / "Chapter Questions"
+        questions.mkdir(parents=True)
+        (questions / "Chapter 01.docx").touch()
         result = subprocess.run(
             [
                 sys.executable,
                 str(SCRIPTS_DIR / "import_legacy_materials.py"),
+                "--source-dir",
+                str(tmp_path),
+                "--base",
+                str(tmp_path),
                 "--course",
                 "ai-philosophy",
+                "--skip-slides",
                 "--dry-run",
             ],
             capture_output=True,
             text=True,
             cwd=str(SOFTWARE_DIR),
         )
-        assert result.returncode != 2
-        if result.returncode != 0:
-            # Check for generic directory error
-            output = (result.stdout + result.stderr).lower()
-            assert "directory does not exist" in output or "directory not found" in output
+        assert result.returncode == 0, result.stderr
+        assert "Would convert" in result.stderr
+        assert list(course.iterdir()) == []
 
     def test_invalid_course(self):
         """Test that an invalid course is rejected."""

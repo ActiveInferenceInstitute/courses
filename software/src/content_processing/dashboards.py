@@ -11,8 +11,10 @@ from html import escape
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
+from src.batch_processing.config import COURSE_REGISTRY
 from src.batch_processing.utils import (
     extract_course_info_from_path as extract_course_info,
+    module_directories,
     prettify_name,
 )
 
@@ -27,6 +29,7 @@ THEMES = {
     "ai-embodied": {"accent": "#fb7185", "gradient": "135deg, #f43f5e, #a855f7"},
     "ai-organizations": {"accent": "#fbbf24", "gradient": "135deg, #f59e0b, #ef4444"},
     "ai-robotics": {"accent": "#34d399", "gradient": "135deg, #10b981, #0ea5e9"},
+    "ai-inventions": {"accent": "#10b981", "gradient": "135deg, #10b981, #047857"},
 }
 DEFAULT_THEME = {"accent": "#38bdf8", "gradient": "135deg, #6366f1, #a855f7"}
 
@@ -594,11 +597,12 @@ def generate_quiz_from_module(
     return questions[:7]
 
 
-def get_sibling_modules(module_dir: Path) -> List[Dict[str, Any]]:
+def get_sibling_modules(module_dir: Path, course_id: str = "") -> List[Dict[str, Any]]:
     unit_dir = module_dir.parent
     siblings: List[Dict[str, Any]] = []
-    for child in sorted(unit_dir.iterdir()):
-        if not child.is_dir() or not (child / "module.md").exists():
+    metadata = COURSE_REGISTRY.get(course_id, {"module_glob": "*"})
+    for child in module_directories(unit_dir, metadata):
+        if not (child / "module.md").is_file():
             continue
         title = ""
         try:
@@ -684,7 +688,7 @@ def build_module_nav(siblings: List[Dict[str, Any]]) -> str:
         href = "#" if sib["is_current"] else f"../{sib['dir']}/dashboard.html"
         links.append(
             f'<a class="{cls}" href="{href}">'
-            f"<strong>Module {sib['dir'][:2]}: {escape(sib['topic'])}</strong>"
+            f"<strong>Module {escape(sib['dir'].partition('_')[0])}: {escape(sib['topic'])}</strong>"
             f"{escape(sib['title'][:60])}</a>"
         )
     return "\n".join(links)
@@ -700,7 +704,7 @@ def generate_dashboard_html(module_dir: Path, base: Path) -> str:
     course_info = extract_course_info(module_dir / "module.md", base)
 
     theme = get_theme(course_info["course"])
-    siblings = get_sibling_modules(module_dir)
+    siblings = get_sibling_modules(module_dir, course_info["course"])
 
     course_name = course_info["course_name"]
     unit = course_info["unit"]

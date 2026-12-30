@@ -4,6 +4,9 @@ import logging
 import re
 from pathlib import Path
 
+from .config import ALL_CURRICULA
+from .schema import COURSE_FILES, ROOT_FILES
+
 logger = logging.getLogger("course_generator")
 
 
@@ -75,6 +78,23 @@ def count_files(directory: Path, pattern: str = "*") -> int:
     return sum(1 for _ in directory.rglob(pattern) if _.is_file())
 
 
+def _expected_files(curriculum_dir: Path) -> list[str]:
+    """Derive the scaffold manifest for a registered curriculum directory."""
+    config = ALL_CURRICULA.get(curriculum_dir.resolve().name)
+    if config is None:
+        raise ValueError(f"Unknown curriculum directory: {curriculum_dir}")
+
+    expected = list(ROOT_FILES)
+    expected.extend(f"resources/{name}" for name in config.resource_files)
+    for course in config.courses:
+        expected.extend(f"{course.dir_name}/{name}" for name in COURSE_FILES)
+        for module in course.modules:
+            expected.extend(
+                f"{course.dir_name}/{module.dir_name}/{name}" for name in config.files_per_module
+            )
+    return expected
+
+
 def validate_structure(
     curriculum_dir: Path, expected_files: list[str] | None = None
 ) -> dict[str, list[str]]:
@@ -84,26 +104,29 @@ def validate_structure(
 
     Args:
         curriculum_dir: Path to the curriculum root directory.
-        expected_files: Optional list of expected relative file paths.
+        expected_files: Relative file paths. Defaults to the registered curriculum manifest.
 
     Returns:
         Dictionary with 'present', 'missing', and 'extra' file lists.
+
+    Raises:
+        ValueError: No manifest was supplied for an unknown curriculum.
     """
+    if expected_files is None:
+        expected_files = _expected_files(curriculum_dir)
+
     result: dict[str, list[str]] = {
         "present": [],
         "missing": [],
         "extra": [],
     }
 
-    if expected_files is None:
-        logger.warning("No expected files list provided, skipping validation")
-        return result
-
     actual_files = set()
     if curriculum_dir.exists():
         for f in curriculum_dir.rglob("*"):
-            if f.is_file() and not any(part.startswith(".") for part in f.parts):
-                actual_files.add(str(f.relative_to(curriculum_dir)))
+            relative = f.relative_to(curriculum_dir)
+            if f.is_file() and not any(part.startswith(".") for part in relative.parts):
+                actual_files.add(relative.as_posix())
 
     expected_set = set(expected_files)
 

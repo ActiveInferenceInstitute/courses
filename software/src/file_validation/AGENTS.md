@@ -26,7 +26,7 @@ Validate course module structure, file naming conventions, extensions, and provi
 ## Dependencies
 
 ### Internal Dependencies (Other Modules)
-- None (standalone module, Layer 0)
+- Course-level discovery uses `batch_processing.utils.find_modules_for_course`. Individual module checks use only the standard library.
 
 ### External Dependencies (Libraries)
 - None (uses only standard library: pathlib, os)
@@ -364,7 +364,7 @@ Validate and analyze file name structure.
 **File**: `src/file_validation/config.py`
 
 - `REQUIRED_FILES`: List of required files in each module (`["README.md", "AGENTS.md"]`)
-- `REQUIRED_DIRECTORIES`: List of required directories (`["assignments"]`)
+- `REQUIRED_DIRECTORIES`: No directories are required by default.
 - `KEBAB_CASE_PATTERN`: Regex pattern for kebab-case validation
 - `MODULE_PREFIX_PATTERN`: Regex pattern for module prefix (`^module-\d+-`)
 - `VALID_EXTENSIONS`: List of valid file extensions (`[".md", ".pdf", ".pptx", ".docx", ".txt", ".html"]`)
@@ -386,8 +386,9 @@ Validate and analyze file name structure.
 
 ### File Naming Conventions
 
-- All course material files must have module prefix: `module-N-`
-- Files must follow kebab-case naming
+- Current modules use `module.md`, `questions.md`, `practice_quiz.md`, `lab.md`, `dashboard.html` and `syllabus.md` at the module root.
+- Generated `output/` and `published/` directories are excluded from validation and Canvas upload.
+- Legacy materials use the `module-N-` prefix and kebab-case names.
 - Specific patterns for different file types:
   - Assignments: `module-N-assignment-M[-description].(md|pdf)`
   - Lectures: `module-N-lecture-description.(pdf|pptx)`
@@ -397,10 +398,9 @@ Validate and analyze file name structure.
 
 ### Required Structure
 
-- Module directory must contain:
-  - `README.md` file
-  - `AGENTS.md` file
-  - `assignments/` directory
+- A numbered `NN_topic` directory requires `module.md`.
+- Modules require `README.md` and `AGENTS.md`, except for the lecture-only YouTube archive.
+- The `assignments/` directory is optional. Its assignment naming rules apply when present.
 
 ### File Extensions
 

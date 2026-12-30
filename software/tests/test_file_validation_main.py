@@ -67,7 +67,7 @@ def test_verify_required_structure_invalid(temp_dir):
     """Test verifying required structure for invalid module."""
     module_dir = temp_dir / "module-1"
     module_dir.mkdir()
-    # Missing assignments directory
+    # Missing the required module guides
 
     result = verify_required_structure(str(module_dir))
     assert result is False
@@ -353,3 +353,66 @@ def test_check_file_sizes_large_files(temp_dir):
     result = check_file_sizes(str(module_dir), max_size=1000)
     assert len(result) > 0
     assert any("large.txt" in f for f in result)
+
+
+def test_current_course_and_canvas_share_authored_files(tmp_path):
+    """Count both units, permit standard materials, and keep output out of Canvas."""
+    from src.canvas_integration.main import validate_upload_readiness
+    from src.file_validation.main import (
+        check_file_sizes,
+        get_validation_report,
+        iter_module_files,
+        validate_course_structure,
+    )
+    from src.file_validation.utils import validate_file_name_structure
+
+    course = tmp_path / "course_development" / "active_inference_101"
+    materials = {
+        "module.md",
+        "practice_quiz.md",
+        "questions.md",
+        "lab.md",
+        "dashboard.html",
+        "syllabus.md",
+        "README.md",
+        "AGENTS.md",
+    }
+    for unit in ("01_foundations", "02_applications"):
+        module = course / unit / "01_systems"
+        module.mkdir(parents=True)
+        for name in materials:
+            (module / name).write_text("Systems\n", encoding="utf-8")
+            assert validate_file_name_structure(name)["valid"]
+        output = module / "output" / "study-guides"
+        output.mkdir(parents=True)
+        (output / "01_systems-practice_quiz.docx").write_bytes(b"x" * 200)
+        (output / "narration.mp3").touch()
+        assert {path.name for path in iter_module_files(module)} == materials
+        assert check_file_sizes(str(module), max_size=20) == []
+        assert get_validation_report(str(module))["is_valid"]
+        assert validate_upload_readiness(str(module)) == []
+
+    result = validate_course_structure(str(course))
+    assert result["valid"]
+    assert result["valid_modules"] == result["total_modules"] == 2
+    (module / "module.md").unlink()
+    assert "module.md" in validate_module_files(str(module))["missing_files"]
+    assert validate_upload_readiness(str(module))
+    assert not validate_course_structure(str(course))["valid"]
+
+
+def test_supplementary_module_layouts(tmp_path):
+    """Transcript lectures and GNN model names follow their respective layouts."""
+    development = tmp_path / "course_development"
+    lecture = development / "youtube" / "talks" / "01_lecture"
+    lecture.mkdir(parents=True)
+    (lecture / "module.md").touch()
+    assert validate_module_files(str(lecture))["valid"]
+
+    module = development / "gnn" / "01_gnn_syntax"
+    (module / "models").mkdir(parents=True)
+    for name in ("README.md", "AGENTS.md", "module.md", "models/static_perception.md"):
+        (module / name).touch()
+    assert validate_module_files(str(module))["valid"]
+    (module / "bad_name.md").touch()
+    assert validate_module_files(str(module))["naming_violations"] == ["bad_name.md"]

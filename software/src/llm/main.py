@@ -16,6 +16,19 @@ logger = logging.getLogger(__name__)
 _AVAILABILITY_TTL = 30.0
 
 
+def _completion_text(payload: object) -> str:
+    """Reject malformed or explicitly truncated non-streaming completions."""
+    if not isinstance(payload, dict) or not isinstance(payload.get("response"), str):
+        raise RuntimeError("Ollama returned no text response")
+    if (
+        payload.get("error")
+        or payload.get("done") is False
+        or payload.get("done_reason") == "length"
+    ):
+        raise RuntimeError("Ollama returned an incomplete response")
+    return str(payload["response"])
+
+
 class OllamaClient:
     """Robust client for interacting with Ollama."""
 
@@ -114,7 +127,7 @@ class OllamaClient:
                     return self._stream_generation(url, payload)
                 resp = requests.post(url, json=payload, timeout=self.timeout)
                 resp.raise_for_status()
-                return str(resp.json().get("response", ""))
+                return _completion_text(resp.json())
             except requests.RequestException as e:
                 last_exc = e
                 logger.warning(

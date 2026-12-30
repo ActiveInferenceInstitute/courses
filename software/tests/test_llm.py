@@ -151,3 +151,30 @@ class TestLLMUtils:
 
     def test_split_text_into_chunks_empty_input(self):
         assert list(utils.split_text_into_chunks("", max_tokens=10)) == []
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "A" * 100,
+            "Short. " + "B" * 60 + ". " + "C" * 60,
+            "A" * 20 + "\n\n" + "B" * 20 + "\n\n" + "C" * 40,
+            "    print(value)\n" * 12,
+        ],
+    )
+    @pytest.mark.parametrize("overlap", [0, 2, 10, 100])
+    def test_chunks_respect_budget_and_preserve_source(self, text, overlap):
+        """Long sentences, Markdown and separators count toward the same window."""
+        chunks = list(utils.split_text_into_chunks(text, max_tokens=10, overlap_tokens=overlap))
+        assert all(chunk.strip() and len(chunk) <= 40 for chunk in chunks)
+        carried = overlap * 4 if overlap < 10 else 20
+        assert chunks[0] + "".join(chunk[carried:] for chunk in chunks[1:]) == text
+        if carried:
+            for first, second in zip(chunks, chunks[1:]):
+                assert first[-carried:] == second[:carried]
+
+    def test_chunks_reject_invalid_budgets(self):
+        with pytest.raises(ValueError):
+            list(utils.split_text_into_chunks("input", max_tokens=0))
+        with pytest.raises(ValueError):
+            list(utils.split_text_into_chunks("input", overlap_tokens=-1))
+        assert list(utils.split_text_into_chunks(" \n\n\t", max_tokens=1)) == []

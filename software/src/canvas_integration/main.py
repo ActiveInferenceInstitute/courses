@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from typing import Any, Dict, List, cast
+from unicodedata import normalize
 
 import requests  # type: ignore[import-untyped]
 
@@ -12,7 +13,31 @@ from .utils import (
     make_canvas_request,
     validate_file_size,
 )
-from ..file_validation.main import validate_module_files
+from ..file_validation.main import iter_module_files, validate_module_files
+
+
+def _upload_plan(module_dir: Path) -> dict[Path, Path]:
+    """Map authored files to unique, course-relative Canvas file paths."""
+    resolved = module_dir.resolve()
+    root = next((p for p in resolved.parents if p.name == "course_development"), None)
+    if root is not None:
+        folder = resolved.relative_to(root)
+    elif resolved.name.startswith("module-"):
+        # Preserve the legacy flat layout outside the registered source tree.
+        folder = Path(resolved.name)
+    else:
+        folder = Path(resolved.parent.name) / resolved.name
+
+    plan: dict[Path, Path] = {}
+    seen: dict[str, Path] = {}
+    for path in iter_module_files(module_dir):
+        destination = folder / path.relative_to(module_dir)
+        key = normalize("NFC", destination.as_posix()).casefold()
+        if key in seen:
+            raise ValueError(f"Conflicting Canvas destinations for {seen[key]} and {path}")
+        seen[key] = path
+        plan[path] = destination
+    return plan
 
 
 def upload_module_to_canvas(
@@ -35,7 +60,7 @@ def upload_module_to_canvas(
     """
     module_dir = Path(module_path)
 
-    if not module_dir.exists():
+    if not module_dir.is_dir():
         raise ValueError(f"Module path does not exist: {module_path}")
 
     # Validate module structure first
@@ -49,29 +74,30 @@ def upload_module_to_canvas(
         "errors": [],
     }
 
-    # Get or create module folder in Canvas
-    folder_name = module_dir.name
-    folder_id = _get_or_create_folder(course_id, api_key, domain, folder_name)
-
-    # Upload files
-    for file_path in module_dir.rglob("*"):
-        if file_path.is_file() and file_path.name not in [".gitkeep"]:
-            try:
-                if not validate_file_size(file_path):
-                    results["failed_files"].append(str(file_path))
-                    results["errors"].append(f"File too large: {file_path.name}")
-                    continue
-
-                upload_result = _upload_file_to_canvas(file_path, folder_id, api_key, domain)
-                results["uploaded_files"].append(
-                    {
-                        "file": str(file_path),
-                        "canvas_url": upload_result.get("url", ""),
-                    }
-                )
-            except Exception as e:
+    # Resolve every destination before issuing the first request.
+    for file_path, destination in _upload_plan(module_dir).items():
+        try:
+            if not validate_file_size(file_path):
                 results["failed_files"].append(str(file_path))
-                results["errors"].append(f"Error uploading {file_path.name}: {e}")
+                results["errors"].append(f"File too large: {file_path.name}")
+                continue
+
+            upload_result = _upload_file_to_canvas(
+                file_path, destination, course_id, api_key, domain
+            )
+            results["uploaded_files"].append(
+                {
+                    "file": str(file_path),
+                    "canvas_url": upload_result.get("url", ""),
+                    "destination": destination.as_posix(),
+                    "canvas_name": upload_result.get("display_name", upload_result.get("filename")),
+                }
+            )
+        except (requests.ConnectionError, requests.Timeout):
+            raise
+        except Exception as e:
+            results["failed_files"].append(str(file_path))
+            results["errors"].append(f"Error uploading {file_path.name}: {e}")
 
     return results
 
@@ -88,7 +114,7 @@ def validate_upload_readiness(module_path: str) -> List[str]:
     issues = []
 
     module_dir = Path(module_path)
-    if not module_dir.exists():
+    if not module_dir.is_dir():
         issues.append(f"Module path does not exist: {module_path}")
         return issues
 
@@ -101,12 +127,17 @@ def validate_upload_readiness(module_path: str) -> List[str]:
             issues.append(f"Missing required directories: {validation['missing_directories']}")
         if validation.get("naming_violations"):
             issues.append(f"File naming violations: {validation['naming_violations']}")
+        if validation.get("invalid_extensions"):
+            issues.append(f"Invalid file extensions: {validation['invalid_extensions']}")
 
-    # Check for files that are too large
-    for file_path in module_dir.rglob("*"):
-        if file_path.is_file():
-            if not validate_file_size(file_path):
-                issues.append(f"File too large: {file_path}")
+    try:
+        plan = _upload_plan(module_dir)
+    except ValueError as exc:
+        issues.append(str(exc))
+        return issues
+    for file_path in plan:
+        if not validate_file_size(file_path):
+            issues.append(f"File too large: {file_path}")
 
     return issues
 
@@ -131,7 +162,7 @@ def sync_module_structure(
     """
     module_dir = Path(module_path)
 
-    if not module_dir.exists():
+    if not module_dir.is_dir():
         raise ValueError(f"Module path does not exist: {module_path}")
 
     # This is similar to upload_module_to_canvas but focuses on structure
@@ -139,69 +170,32 @@ def sync_module_structure(
     return upload_module_to_canvas(module_path, canvas_course_id, api_key, domain)
 
 
-def _get_or_create_folder(course_id: str, api_key: str, domain: str, folder_name: str) -> str:
-    """Get existing folder or create new one in Canvas.
-
-    Args:
-        course_id: Canvas course ID
-        api_key: Canvas API key
-        domain: Canvas domain
-        folder_name: Name of folder
-
-    Returns:
-        Folder ID
-    """
-    # List existing folders
-    url = get_canvas_api_url(domain, config.ENDPOINTS["list_folders"], course_id=course_id)
-    response = make_canvas_request("GET", url, api_key)
-
-    folders = response.json()
-    for folder in folders:
-        if folder["name"] == folder_name:
-            return str(folder["id"])
-
-    # Create new folder if not found
-    url = get_canvas_api_url(domain, config.ENDPOINTS["create_folder"], course_id=course_id)
-    data = {"name": folder_name}
-    response = make_canvas_request("POST", url, api_key, json=data)
-
-    folder = response.json()
-    return str(folder["id"])
-
-
-def _upload_file_to_canvas(
-    file_path: Path, folder_id: str, api_key: str, domain: str
-) -> Dict[str, Any]:
-    """Upload a single file to Canvas.
-
-    Args:
-        file_path: Path to file to upload
-        folder_id: Canvas folder ID
-        api_key: Canvas API key
-        domain: Canvas domain
-
-    Returns:
-        Upload result dictionary
-    """
-    # Canvas file upload is a two-step process:
-    # 1. Request upload URL
-    # 2. Upload file to that URL
-
-    url = get_canvas_api_url(domain, config.ENDPOINTS["upload_to_folder"], folder_id=folder_id)
-    params = {
-        "name": file_path.name,
+def _upload_parameters(file_path: Path, destination: Path) -> dict[str, str | int]:
+    """Use Canvas's full folder path and retain existing remote files on a repeat."""
+    return {
+        "name": destination.name,
+        "parent_folder_path": destination.parent.as_posix(),
+        "on_duplicate": "rename",
         "size": file_path.stat().st_size,
         "content_type": get_file_mime_type(file_path),
     }
 
-    response = make_canvas_request("POST", url, api_key, params=params)
+
+def _upload_file_to_canvas(
+    file_path: Path, destination: Path, course_id: str, api_key: str, domain: str
+) -> Dict[str, Any]:
+    """Ask Canvas to resolve the full path, then send its form fields and the file."""
+    url = get_canvas_api_url(domain, config.ENDPOINTS["upload_file"], course_id=course_id)
+    params = _upload_parameters(file_path, destination)
+    response = make_canvas_request("POST", url, api_key, data=params)
     upload_data = response.json()
 
-    # Upload file
-    upload_url = upload_data["upload_url"]
-    with open(file_path, "rb") as f:
-        files = {"file": (file_path.name, f, get_file_mime_type(file_path))}
-        upload_response = requests.post(upload_url, files=files)
+    # The storage service receives the supplied upload fields, never our API key.
+    with file_path.open("rb") as stream:
+        files = {"file": (destination.name, stream, get_file_mime_type(file_path))}
+        upload_response = requests.post(
+            upload_data["upload_url"], data=upload_data["upload_params"], files=files
+        )
 
     upload_response.raise_for_status()
     return cast(Dict[str, Any], upload_response.json())

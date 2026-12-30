@@ -152,7 +152,7 @@ def convert_text_to_html(input_path: Path, output_path: Path) -> None:
 def convert_markdown_to_docx(input_path: Path, output_path: Path) -> None:
     """Convert Markdown file to DOCX.
 
-    Keep headings, list items, paragraphs and editable Markdown tables in order.
+    Keep headings, lists, code blocks, paragraphs and editable tables in order.
 
     Args:
         input_path: Path to input Markdown file
@@ -178,6 +178,7 @@ def convert_markdown_to_docx(input_path: Path, output_path: Path) -> None:
             super().__init__()
             self.doc = document
             self.pending: list[str] = []
+            self.pre: list[str] | None = None
             self.in_li = False
             self.list_depth = 0
             self.in_heading = False
@@ -186,6 +187,15 @@ def convert_markdown_to_docx(input_path: Path, output_path: Path) -> None:
             self.cell: list[str] | None = None
 
         def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+            if self.pre is not None:
+                # Pygments splits code into nested spans. Only real line breaks add text.
+                if tag == "br":
+                    self.pre.append("\n")
+                return
+            if tag == "pre" and self.rows is None:
+                self._flush_paragraph()
+                self.pre = []
+                return
             if tag == "table":
                 self.rows = []
                 return
@@ -215,6 +225,13 @@ def convert_markdown_to_docx(input_path: Path, output_path: Path) -> None:
                 self.pending.append(" ")
 
         def handle_endtag(self, tag: str) -> None:
+            if self.pre is not None:
+                if tag == "pre":
+                    # The DOCX paragraph itself supplies the final block break.
+                    code = "".join(self.pre).removesuffix("\n")
+                    self.doc.add_paragraph().add_run(code).font.name = "Courier New"
+                    self.pre = None
+                return
             if self.rows is not None:
                 if tag in ("th", "td") and self.cell is not None and self.rows:
                     self.rows[-1].append(("".join(self.cell).strip(), tag == "th"))
@@ -236,7 +253,9 @@ def convert_markdown_to_docx(input_path: Path, output_path: Path) -> None:
                 self.in_li = False
 
         def handle_data(self, data: str) -> None:
-            if self.cell is not None:
+            if self.pre is not None:
+                self.pre.append(data)
+            elif self.cell is not None:
                 self.cell.append(data)
             elif self.rows is None:
                 self.pending.append(data.strip())

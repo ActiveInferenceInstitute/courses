@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from src.content_processing import generate_questions_content, generate_quiz_content
 from src.content_processing.structure_scan import (
     REQUIRED_FILES,
     check_cross_references,
@@ -75,6 +76,49 @@ class TestStudyQuestions:
         issues, seen = count_study_questions(study_questions(count), tmp_path / "questions.md")
         assert seen == count
         assert len(issues) == 1
+
+
+def test_generated_assessments_round_trip_through_scanner(tmp_path):
+    """Count generated questions once, including free responses with rubric hints."""
+    module = {
+        "title": "Systems",
+        "key_concepts": [
+            ("State", "A condition of the system"),
+            ("Observation", "A measurement of the system"),
+            ("Boundary", "The division between a system and its environment"),
+            ("Input", "A signal received from outside the system"),
+            ("Output", "A signal sent to the environment"),
+        ],
+        "objectives": ["Identify a state", "Draw a boundary", "Describe the inputs"],
+    }
+    info = {
+        "course": "ai-101",
+        "course_name": "Active Inference",
+        "unit": "Foundations",
+        "module_num": "01",
+        "module_topic": "Systems",
+    }
+    generated = generate_quiz_content(module, info)
+    assert check_quiz_structure(generated, tmp_path / "practice_quiz.md") == []
+    questions = generate_questions_content(module, info)
+    assert count_study_questions(questions, tmp_path / "questions.md") == ([], 20)
+
+    # Sparse source material still warrants a count warning, with the actual count.
+    sparse = {"key_concepts": module["key_concepts"][:1], "objectives": module["objectives"][:1]}
+    partial = generate_questions_content(sparse, info)
+    issues, count = count_study_questions(partial, tmp_path / "questions.md")
+    assert issues and count == partial.count("### Question ") > 0
+    partial_quiz = generate_quiz_content(sparse, info)
+    errors = check_quiz_structure(partial_quiz, tmp_path / "practice_quiz.md")
+    assert [e["detail"] for e in errors] == [
+        "Part A has 2 questions (expected 7)",
+        "Part B has 2 questions (expected 3)",
+    ]
+
+    # A rubric must never supply missing questions or even the Part B header.
+    incomplete = generated.split("## Part B:")[0] + "## Answer Key\n### Part B\n**8.** Hint\n"
+    issues = check_quiz_structure(incomplete, tmp_path / "practice_quiz.md")
+    assert [issue["type"] for issue in issues] == ["quiz_structure"]
 
 
 class TestLearningObjectives:

@@ -2,7 +2,7 @@
 """Translate a published course into a target language.
 
 Operates on the published output tree (e.g. published/active-inference/),
-copies the full directory structure, and translates every .md file in-place
+refreshes assets, and translates each source Markdown file into the language tree
 using the repo's OllamaClient and src.translation module.
 
 Usage:
@@ -14,13 +14,16 @@ import argparse
 import logging
 import shutil
 import sys
-import time
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unicodedata import normalize
 
 # Add software/ to path
 software_dir = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(software_dir))
 
+from src.batch_processing.utils import require_contained  # noqa: E402
+from src.llm import OllamaClient  # noqa: E402
 from src.translation import translate_file  # noqa: E402
 from src.translation.config import SUPPORTED_LANGUAGES  # noqa: E402
 from src.translation.utils import get_language_name  # noqa: E402
@@ -40,9 +43,9 @@ def translate_published_course(
     course_name: str,
     lang: str,
     dry_run: bool = False,
-    model: str = None,
-    published_dir: Path = None,
-):
+    model: str | None = None,
+    published_dir: Path | None = None,
+) -> bool:
     """Translate an entire published course tree into a target language.
 
     Args:
@@ -58,85 +61,110 @@ def translate_published_course(
         )
         return False
 
-    published_dir = published_dir or DEFAULT_PUBLISHED
-    source_dir = published_dir / course_name
-
-    if not source_dir.exists():
-        logger.error(f"Published course not found: {source_dir}")
+    if (
+        not course_name
+        or Path(course_name).name != course_name
+        or course_name in {".", ".."}
+        or course_name.casefold() == "translations"
+    ):
+        logger.error("Expected a single published course directory name")
         return False
 
+    published_dir = published_dir or DEFAULT_PUBLISHED
     lang_name = get_language_name(lang)
-    target_dir = published_dir / "translations" / lang_name / course_name
+    try:
+        source_dir = require_contained(published_dir / course_name, published_dir)
+        target_dir = require_contained(
+            published_dir / "translations" / lang_name / course_name, published_dir
+        )
+    except ValueError as exc:
+        logger.error("%s", exc)
+        return False
+    if not source_dir.is_dir():
+        logger.error("Published course not found: %s", source_dir)
+        return False
 
-    logger.info(f"{'[DRY RUN] ' if dry_run else ''}Translating '{course_name}' → {lang_name}")
-    logger.info(f"  Source: {source_dir}")
-    logger.info(f"  Target: {target_dir}")
-
-    # Initialize Ollama client early to fail fast
+    logger.info("Translating %s to %s", source_dir, target_dir)
     client = None
     if not dry_run:
-        from src.llm import OllamaClient
-
         client = OllamaClient(model=model) if model else OllamaClient()
         if not client.is_available():
             logger.error("Ollama is not available. Please run 'ollama serve'.")
             return False
-        logger.info(f"  Model:  {client.model}")
+        logger.info("Model: %s", client.model)
 
-    # Discover all .md files in source
-    md_files = sorted(source_dir.rglob("*.md"))
-    logger.info(f"  Found {len(md_files)} markdown files to translate.")
+    return _refresh_tree(source_dir, target_dir, lang, client)
 
-    if dry_run:
-        for md in md_files:
-            rel = md.relative_to(source_dir)
-            logger.info(f"  [DRY RUN] Would translate: {rel}")
-        return True
 
-    # Copy the full tree (preserving non-MD assets like HTML, CSS, images)
-    if target_dir.exists():
-        logger.info("  Target directory exists — updating in place.")
-    else:
-        logger.info("  Copying directory structure...")
-        shutil.copytree(
-            source_dir,
-            target_dir,
-            dirs_exist_ok=True,
-            ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"),
-        )
-        logger.info("  Directory structure copied.")
+def _refresh_plan(source_dir: Path, target_dir: Path) -> list[tuple[Path, Path]]:
+    """Reject aliased trees and colliding names before refreshing any asset."""
+    source_root, target_root = source_dir.resolve(), target_dir.resolve()
+    if source_root.is_relative_to(target_root) or target_root.is_relative_to(source_root):
+        raise ValueError("Published source and translation trees must be separate")
+    seen: dict[str, Path] = {}
+    plan = []
+    for source in sorted(source_dir.rglob("*")):
+        relative = source.relative_to(source_dir)
+        if "__pycache__" in relative.parts or source.name == ".DS_Store":
+            continue
+        require_contained(source, source_dir)
+        target = require_contained(target_dir / relative, target_dir)
+        key = normalize("NFC", relative.as_posix()).casefold()
+        if key in seen:
+            raise ValueError(f"Conflicting translation destinations for {seen[key]} and {relative}")
+        if target.exists() and (source.is_dir() != target.is_dir() or target.samefile(source)):
+            raise ValueError(f"Invalid translation destination for {relative}")
+        seen[key] = relative
+        plan.append((source, target))
+    return plan
 
-    # Translate each .md file in the target tree
-    total = len(md_files)
-    success_count = 0
-    fail_count = 0
-    start_time = time.time()
 
-    for idx, source_md in enumerate(md_files, 1):
-        rel_path = source_md.relative_to(source_dir)
-        target_md = target_dir / rel_path
-
-        logger.info(f"[{idx}/{total}] Translating {rel_path} ...")
-
+def _refresh_tree(
+    source_dir: Path, target_dir: Path, lang: str, client: OllamaClient | None
+) -> bool:
+    """Update from the published originals. A missing client means preview only."""
+    failures = 0
+    translated = 0
+    copied = 0
+    try:
+        plan = _refresh_plan(source_dir, target_dir)
+    except (OSError, ValueError) as exc:
+        logger.error("Cannot plan translation: %s", exc)
+        return False
+    for source, target in plan:
+        relative = source.relative_to(source_dir)
         try:
-            # translate_file writes to a _lang.md temp path; we move it back
-            temp_out = translate_file(str(target_md), lang, client=client)
-            temp_path = Path(temp_out)
+            require_contained(source, source_dir)
+            require_contained(target, target_dir)
+            if source.is_dir():
+                if client is not None:
+                    target.mkdir(parents=True, exist_ok=True)
+                continue
+            markdown = source.suffix.lower() == ".md"
+            if client is None:
+                logger.info("[DRY RUN] Would %s: %s", "translate" if markdown else "copy", relative)
+                continue
 
-            # Replace the original copy with the translated version
-            temp_path.replace(target_md)
-            success_count += 1
+            # Never use a previous translation as input. Stage each result on
+            # the destination filesystem so a failed update leaves it intact.
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with TemporaryDirectory(dir=target.parent) as staging:
+                temporary = Path(staging) / target.name
+                if markdown:
+                    translate_file(str(source), lang, str(temporary), client=client)
+                else:
+                    shutil.copy2(source, temporary)
+                temporary.replace(target)
+            if markdown:
+                translated += 1
+            else:
+                copied += 1
+        except Exception as exc:
+            failures += 1
+            logger.error("Failed to refresh %s: %s", relative, exc)
 
-        except Exception as e:
-            logger.error(f"  FAILED: {rel_path} — {e}")
-            fail_count += 1
-
-    elapsed = time.time() - start_time
-    logger.info(
-        f"\nTranslation complete: {success_count}/{total} succeeded, "
-        f"{fail_count} failed. Elapsed: {elapsed:.0f}s"
-    )
-    return fail_count == 0
+    logger.info("Translated %d files, copied %d assets, %d failures", translated, copied, failures)
+    return failures == 0
 
 
 def parse_args(argv=None):

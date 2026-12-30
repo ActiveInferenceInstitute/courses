@@ -207,6 +207,33 @@ def generate_questions_content(module_data: Dict[str, Any], course_info: Dict[st
 
     lines.append("---\n")
 
+    # Explore how to distinguish concepts and evaluate evidence for each goal.
+    lines.append("## Compare and Test Ideas\n")
+    for (name, _), (other, _) in zip(concepts[:4], concepts[1:5]):
+        lines.append(f"### Question {q_num}\n")
+        lines.append(
+            f"Describe a situation involving **{name}** and **{other}**. "
+            f"What would change if you removed only **{name}**?\n"
+        )
+        q_num += 1
+
+    for objective in objectives[:3]:
+        lines.append(f"### Question {q_num}\n")
+        lines.append(
+            f"Consider this goal: *{objective}* "
+            "What would you look for in a classmate's work to decide whether they met it? "
+            "Describe one sign of success and one possible mistake.\n"
+        )
+        q_num += 1
+
+    lines.append(f"### Question {q_num}\n")
+    lines.append(
+        f"Make a prediction about {topic} using an example from this module. "
+        "What could you observe that would make you change your prediction?\n"
+    )
+    q_num += 1
+    lines.append("---\n")
+
     # ---- Section 4: Reflect ----
     lines.append("## Reflect and Connect\n")
 
