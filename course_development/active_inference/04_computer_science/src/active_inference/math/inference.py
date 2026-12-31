@@ -35,8 +35,13 @@ def run_state_inference(
 ) -> dict:
     """Run variational state inference: update q(s) given observation.
 
-    Iterates the fixed-point update ``q(s) ∝ P(o|s) · q(s)`` until
-    convergence or *num_iterations* is reached.
+    Iterates the fixed-point update ``q(s) ∝ P(o|s) · P(s)`` until
+    convergence or *num_iterations* is reached.  The prior ``P(s)`` is held
+    fixed across iterations: feeding the updated ``q(s)`` back in as the
+    prior would apply the same likelihood once per iteration.  For a single
+    categorical state factor the fixed point is the exact Bayesian
+    posterior and is reached on the first iteration; the second iteration
+    only confirms convergence.
 
     See glossary.md: "Recognition Density", "Predictive Coding".
 
@@ -60,11 +65,12 @@ def run_state_inference(
         ``converged`` (bool), ``delta_history`` (list of max deltas).
     """
     q_s = prior.copy()
+    log_prior = np.log(prior + LOG_ZERO_GUARD)
     log_A = np.log(A[observation, :] + LOG_ZERO_GUARD)
     delta_history: List[float] = []
 
     for i in range(num_iterations):
-        log_q = log_A + np.log(q_s + LOG_ZERO_GUARD)
+        log_q = log_A + log_prior
         q_s_new = softmax(log_q, tau=1.0)
         delta = float(np.max(np.abs(q_s_new - q_s)))
         delta_history.append(delta)
