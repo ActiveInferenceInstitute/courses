@@ -108,7 +108,10 @@ class ActiveInferenceAgent:
         """Update beliefs q(s) given a new observation by minimising F.
 
         Uses fixed-point iteration (see glossary: "Predictive Coding"):
-            ``q(s) ∝ P(o|s) · q(s)``  →  normalise
+            ``q(s) ∝ P(o|s) · q_prev(s)``  →  normalise
+
+        ``q_prev(s)`` is the belief held before this observation and is
+        kept fixed, so one observation contributes its likelihood once.
 
         Parameters
         ----------
@@ -134,10 +137,13 @@ class ActiveInferenceAgent:
             )
 
         log_A = np.log(self.model.A[observation, :] + 1e-16)
+        # The belief held before this observation is the prior.  It stays
+        # fixed inside the loop: reusing the updated q(s) as the prior would
+        # multiply the same likelihood in once per iteration.
+        log_prior = np.log(self.q_s + 1e-16)
 
         for _ in range(num_iterations):
-            log_q = log_A + np.log(self.q_s + 1e-16)
-            self.q_s = softmax(log_q, tau=1.0)
+            self.q_s = softmax(log_A + log_prior, tau=1.0)
 
         vfe = compute_vfe(self.q_s, observation, self.model.A, self.model.D)
 

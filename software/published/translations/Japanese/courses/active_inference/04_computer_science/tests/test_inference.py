@@ -33,6 +33,29 @@ class TestStateInference:
         )
         assert result["q_s"][0] > 0.5
 
+    def test_flat_prior_returns_normalised_likelihood(self):
+        """One observation applies its likelihood once (Bayes' rule)."""
+        A = np.array([[0.8, 0.2], [0.2, 0.8]])
+        result = run_state_inference(
+            prior=np.array([0.5, 0.5]), observation=0, A=A,
+        )
+        np.testing.assert_allclose(result["q_s"], [0.8, 0.2], atol=1e-12)
+
+    def test_posterior_is_bayes_rule(self):
+        """Posterior equals likelihood times prior, normalised."""
+        A = np.array([[0.7, 0.4, 0.1], [0.3, 0.6, 0.9]])
+        prior = np.array([0.2, 0.5, 0.3])
+        result = run_state_inference(prior=prior, observation=1, A=A)
+        expected = A[1] * prior / np.sum(A[1] * prior)
+        np.testing.assert_allclose(result["q_s"], expected, atol=1e-12)
+
+    def test_posterior_independent_of_iteration_count(self, simple_model):
+        """More iterations must not sharpen the posterior further."""
+        prior = np.array([0.5, 0.5])
+        few = run_state_inference(prior, 0, simple_model.A, num_iterations=1)
+        many = run_state_inference(prior, 0, simple_model.A, num_iterations=16)
+        np.testing.assert_allclose(few["q_s"], many["q_s"], atol=1e-12)
+
     def test_delta_history_tracked(self, simple_model):
         """Delta history should have one entry per iteration."""
         result = run_state_inference(
