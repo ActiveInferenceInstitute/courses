@@ -50,6 +50,19 @@ class TestStateInference:
         agent.infer_states(0)
         assert agent.q_s[0] > 0.5
 
+    def test_single_observation_is_one_bayes_update(self, simple_model):
+        """One observation applies its likelihood once, whatever the iteration count."""
+        agent = ActiveInferenceAgent(simple_model)
+        prior = agent.q_s.copy()
+        agent.infer_states(0)
+        likelihood = simple_model.A[0, :]
+        expected = likelihood * prior / np.sum(likelihood * prior)
+        np.testing.assert_allclose(agent.q_s, expected, atol=1e-12)
+
+        other = ActiveInferenceAgent(simple_model)
+        other.infer_states(0, num_iterations=1)
+        np.testing.assert_allclose(agent.q_s, other.q_s, atol=1e-12)
+
     def test_repeated_observation_increases_precision(self, simple_model):
         """Multiple consistent observations should increase precision."""
         agent = ActiveInferenceAgent(simple_model)
