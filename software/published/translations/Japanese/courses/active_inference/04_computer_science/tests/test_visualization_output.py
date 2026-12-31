@@ -334,7 +334,7 @@ class TestGroup10_Perception:
         
         fig = plot_prediction_errors(
             agent.history["observations"], preds,
-            title="Prediction Errors"
+            title="Absolute index gap |o − argmax q(o)|"
         )
         _save_output(name, fig, {
             "observations": agent.history["observations"],

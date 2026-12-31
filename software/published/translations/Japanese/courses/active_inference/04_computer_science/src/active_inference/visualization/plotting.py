@@ -122,10 +122,10 @@ def plot_free_energy(
 def plot_prediction_errors(
     observations: List[int],
     predictions: List[np.ndarray],
-    title: str = "Prediction Errors ε = o − E_q[o]",
+    title: str = "Absolute index gap |o − argmax q(o)|",
     save_path: Optional[str] = None,
 ) -> plt.Figure:
-    """Plot prediction errors (actual vs predicted observations).
+    """Plot the absolute gap between the observed and most probable indices.
 
     Parameters
     ----------
@@ -143,13 +143,13 @@ def plot_prediction_errors(
     matplotlib.figure.Figure
     """
     T = len(observations)
-    expected_o = [int(np.argmax(pred)) for pred in predictions]
-    errors = [abs(observations[t] - expected_o[t]) for t in range(T)]
+    modal_o = [int(np.argmax(pred)) for pred in predictions]
+    errors = [abs(observations[t] - modal_o[t]) for t in range(T)]
 
     fig, axes = plt.subplots(2, 1, figsize=(10, 7), sharex=True)
 
     axes[0].step(range(T), observations, "r-", label="Actual o", linewidth=2)
-    axes[0].step(range(T), expected_o, "b--", label="Predicted argmax q(o)", linewidth=2)
+    axes[0].step(range(T), modal_o, "b--", label="Predicted argmax q(o)", linewidth=2)
     axes[0].set_ylabel("Observation Index")
     axes[0].set_title("Observations vs Predictions")
     axes[0].legend()
@@ -157,7 +157,7 @@ def plot_prediction_errors(
 
     axes[1].bar(range(T), errors, color="orange", alpha=0.7)
     axes[1].set_xlabel("Timestep t")
-    axes[1].set_ylabel("|ε|")
+    axes[1].set_ylabel("Absolute index gap")
     axes[1].set_title(title)
     axes[1].grid(True, alpha=0.3)
 

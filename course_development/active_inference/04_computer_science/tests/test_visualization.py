@@ -133,6 +133,12 @@ class TestPlotPredictionErrors:
                  np.array([0.8, 0.2])]
         fig = plot_prediction_errors(obs, preds)
         assert _is_figure(fig)
+        assert fig.axes[1].get_title() == "Absolute index gap |o − argmax q(o)|"
+
+    def test_index_gap_is_not_a_probability_difference(self):
+        preds = [np.array([0.6, 0.3, 0.1])]
+        fig = plot_prediction_errors([2], preds)
+        assert fig.axes[1].patches[0].get_height() == 2
 
     def test_save_path(self, tmp_path):
         path = str(tmp_path / "pe.png")
@@ -564,6 +570,14 @@ class TestPlotBmrResults:
             state_labels=["left", "right"],
         )
         assert _is_figure(fig)
+    def test_legend_matches_the_pruning_rule(self):
+        # bayesian_model_reduction prunes where delta_F < 0; the legend must say so.
+        delta_F = np.array([0.5, -0.3])
+        should_prune = delta_F < 0
+        fig = plot_bmr_results(delta_F, should_prune)
+        labels = [text.get_text() for text in fig.axes[0].get_legend().get_texts()]
+        assert labels == ["Prune (ΔF < 0)", "Keep (ΔF ≥ 0)"]
+
     def test_save_path(self, tmp_path):
         path = str(tmp_path / "bmr.png")
         fig = plot_bmr_results(np.array([0.1]), np.array([True]), save_path=path)

@@ -475,8 +475,8 @@ def plot_bmr_results(
     # Legend
     from matplotlib.patches import Patch
     legend_elements = [
-        Patch(facecolor="#C44E52", alpha=0.8, label="Prune (ΔF > 0)"),
-        Patch(facecolor="#55A868", alpha=0.8, label="Keep (ΔF ≤ 0)"),
+        Patch(facecolor="#C44E52", alpha=0.8, label="Prune (ΔF < 0)"),
+        Patch(facecolor="#55A868", alpha=0.8, label="Keep (ΔF ≥ 0)"),
     ]
     ax.legend(handles=legend_elements, loc="best")
 
