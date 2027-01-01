@@ -1,8 +1,8 @@
 name: CI
 
-# Hosted GitHub Actions is currently unavailable for the organization, so this
-# workflow does not run. Local evidence: `./run.sh all` and `./run.sh gnn`
-# (see docs/operations/gate.md). The file stays as the contract.
+# Hosted GitHub Actions is advisory for this public repository: runs are not
+# required status checks. Start a trial run with workflow_dispatch; local
+# evidence remains `./run.sh all` and `./run.sh gnn` (see docs/operations/gate.md).
 
 # Every check below is one `./run.sh` arm. The arms are the same commands a
 # contributor runs locally (docs/RUN_GUIDE.md); this workflow adds no second
@@ -16,6 +16,11 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Weekly schedule runs the full suite including gnn-conformance; manual
+  # dispatch makes an advisory hosted trial run on demand.
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -111,6 +116,9 @@ jobs:
 
   gnn-conformance:
     name: gnn conformance (pinned)
+    # Cross-repo checkout and raw downloads stay off pull requests; run after
+    # merge, on the weekly schedule, and on manual dispatch.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
